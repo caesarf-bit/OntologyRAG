@@ -1,0 +1,773 @@
+<!-- PAGE 1 -->
+
+
+
+<!-- PAGE 2 -->
+
+# **Table of contents** 
+
+|**Introduction**|**2**|
+|---|---|
+|Overview<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>2|
+|Target Audience<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>2|
+|Scope<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>2|
+|**Notice**|**3**|
+|Release<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>3|
+|Project Leaders . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>3|
+|Copyright and License . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>3|
+|**About OWASP**|**4**|
+|**Top 10 2023 List**|**5**|
+|**ML01:2023 Input Manipulation Attack**|**6**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>6|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>6|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>6|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>6|
+|Scenario #1: Input manipulation of Image Classification systems . . . . . . . . . . . . . . . . . .|. . . . . . .<br>6|
+|Scenario #2: Manipulation of network traffic to evade intrusion detection systems<br>. . . . . . . .|. . . . . . .<br>7|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>7|
+|**ML02:2023 Data Poisoning Attack**|**8**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>8|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>8|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>8|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>9|
+|Scenario #1: Training a spam classifier<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>9|
+|Scenario #2: Training a network traffic classification system . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>9|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>9|
+|**ML03:2023 Model Inversion Attack**|**10**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>10|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>10|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>10|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>10|
+|Scenario #1: Stealing personal information from a face recognition model . . . . . . . . . . . . .|. . . . . . .<br>10|
+|Scenario #2: Bypassing a bot detection model in online advertising . . . . . . . . . . . . . . . . .|. . . . . . .<br>11|
+|<br>References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>11|
+|**ML04:2023 Membership Inference Attack**|**12**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . .<br>12<br> . . . . . . .<br>12|
+
+
+
+
+
+<!-- PAGE 3 -->
+
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>|. . . . . . . . . . .<br>12<br><br>|
+|---|---|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>Scenario #1: Inferencing financial data from a machine learning model . . . . . . . . . . .|. . . . . . . . . . .<br>12<br> . . . . . . . . . . .<br>12|
+|**ML05:2023 Model Theft**|**14**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>14|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>14|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>14|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>|. . . . . . . . . . .<br>15<br><br>|
+|Scenario #1: Stealing a machine learning model from a competitor . . . . . . . . . . . . .|. . . . . . . . . . .<br>15|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>15|
+|**ML06:2023 AI Supply Chain Attacks**|**16**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>16|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>|. . . . . . . . . . .<br>16<br><br>|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>16|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>17|
+|Scenario #1: Attack on a machine learning project in an organization<br>. . . . . . . . . . .|. . . . . . . . . . .<br>17|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>17|
+|**ML07:2023 Transfer Learning Attack**|**18**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>18|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>|. . . . . . . . . . .<br>18<br>|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>18|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>19|
+|Scenario #1: Training a model on a malicious dataset . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>19|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>19|
+|**ML08:2023 Model Skewing**|**20**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>20|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>20|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>20|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>21|
+|Scenario #1: Financial gain through model skewing<br>. . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>21|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>21|
+|**ML09:2023 Output Integrity Attack**|**22**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>22|
+|How to Prevent . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>22|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>22|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>23|
+|Scenario #1: Modification of patient health records . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>23|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>23|
+|**ML10:2023 Model Poisoning**|**24**|
+|Description . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>24|
+|HowtoPrevent|24|
+|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>|. . . . . . . . . . .<br><br><br>|
+|Risk Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>|. . . . . . . . . . .<br>24<br><br>|
+|Example Attack Scenarios . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>24|
+|Scenario #1: Financial gain through model poisoning<br>. . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>24|
+|References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>25|
+|**Appendices**|**26**|
+|**Acknowledgements**<br>|**26**<br>|
+|Contributors<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . <br>How to contribute<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . .<br>26<br> . . . . . . . . . . .<br>26|
+
+
+
+
+
+<!-- PAGE 4 -->
+
+|**Glossary**|**27**|
+|---|---|
+|0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|4 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|5 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|6 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|7 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|8 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|9 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|A . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|B . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|C . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|D . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|E . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|F . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|G . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|H . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|I . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|J . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|K . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|L . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|M<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|N . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|O . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|P . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|Q . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|R . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|S . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|T . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|U . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|V . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|W<br>. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|X . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|Y . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+|Z . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .|. . . . . . . . . . . . . . . . . . . . . . . . . . . . . .<br>28|
+
+
+
+
+
+<!-- PAGE 5 -->
+
+# **Introduction** 
+
+- Important 
+
+_The current version of this work is in draft and is being modified frequently. Please refer to the project wiki for information on how to contribute and project release timelines._ 
+
+## **Overview** 
+
+The primary aim of of the OWASP Machine Learning Security Top 10 project is to deliver an overview of the top 10 security issues of machine learning systems. As such, a major goal of this project is to develop a high quality deliverable, reviewed by industry peers. 
+
+## **Target Audience** 
+
+The primary audience for the deliverables in this project are developers, machine learning engineering and operational practitioners, and application security experts. While each of these roles build, operate and secure machine learning systems, the content is not aimed to be exclusively at them. The content will aim to specify where appropriate the level of understanding required for specific technology domains. 
+
+## **Scope** 
+
+This project will provide an overview of the top 10 security issues of machine learning systems. Due to the rapid adoption of machine learning systems, there are related projects within OWASP and other organisations, that may have narrower or broader scope than this project. As an example, while adversarial attacks is a category of threats, this project will also cover non-adversarial scenarios, such as security hygiene of machine learning operational and engineering workflows. 
+
+
+
+<!-- PAGE 6 -->
+
+# **Notice** 
+
+## **Release** 
+
+This document is currently at v0.3 draft release. 
+
+- Release Notes 
+
+- Changelog 
+
+## **Project Leaders** 
+
+- Shain Singh 
+
+- Sagar Bhure 
+
+- Ben Kereopa-Yorke 
+
+## **Copyright and License** 
+
+
+
+Copyright © 2003-2023 The OWASP Foundation. This document is released under the Creative Commons Attribution Share-Alike 4.0 license. For any reuse or distribution, you must make it clear to others the license terms of this work. 
+
+
+
+<!-- PAGE 7 -->
+
+# **About OWASP** 
+
+The Open Worldwide Application Security Project (OWASP) is an open community dedicated to enabling organizations to develop, purchase, and maintain applications and APIs that can be trusted. 
+
+At OWASP, you’ll find free and open: 
+
+- Application security tools and standards. 
+
+- Complete books on application security testing, secure code development, and secure code review. 
+
+- Presentations and videos. 
+
+- Cheat sheets on many common topics. 
+
+- Standard security controls and libraries. 
+
+- Local chapters worldwide. 
+
+- Cutting edge research. 
+
+- Extensive conferences worldwide. 
+
+- Mailing lists (archive). 
+
+Learn more at: https://www.owasp.org. 
+
+All OWASP tools, documents, videos, presentations, and chapters are free and open to anyone interested in improving application security. 
+
+We advocate approaching application security as a people, process, and technology problem, because the most effective approaches to application security require improvements in these areas. 
+
+OWASP is a new kind of organization. Our freedom from commercial pressures allows us to provide unbiased, practical, and cost-effective information about application security. 
+
+OWASP is not affiliated with any technology company, although we support the informed use of commercial security technology. OWASP produces many types of materials in a collaborative, transparent, and open way. 
+
+The OWASP Foundation is the non-profit entity that ensures the project’s long-term success. Almost everyone associated with OWASP is a volunteer, including the OWASP board, chapter leaders, project leaders, and project members. We support innovative security research with grants and infrastructure. 
+
+Come join us! 
+
+
+
+<!-- PAGE 8 -->
+
+# **Top 10 2023 List** 
+
+
+
+<!-- PAGE 9 -->
+
+$$$ **ML01:2023 Input Manipulation Attack** 
+
+## **Description** 
+
+Input Manipulation Attacks is an umbrella term, which include Adversarial Attacks, a type of attack in which an attacker deliberately alters input data to mislead the model. 
+
+## **How to Prevent** 
+
+**Adversarial training:** One approach to defending against input manipulation attack is to train the model on adversarial examples. This can help the model become more robust to attacks and reduce its susceptibility to being misled. 
+
+**Robust models:** Another approach is to use models that are designed to be robust against manipulative attacks, such as adversarial training or models that incorporate defense mechanisms. 
+
+**Input validation:** Input validation is another important defense mechanism that can be used to detect and prevent input manipulation attacks. This involves checking the input data for anomalies, such as unexpected values or patterns, and rejecting inputs that are likely to be malicious. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 5 (Easy) _ML Application Specific:_<br>_i_|Detectability: 3 (Moderate) _The_|Technical: 5 (Difficult) _The_|
+|_4 ML Operations Specific: 3_|_manipulated image may not be_<br>_noticeable to the naked eye, making_<br>_it difficult to detect the attack._|_attack requires technical_<br>_knowledge of deep learning and_<br>_image processing techniques._<br>i|
+|Threat Agent: Attacker with knowledge of deep|Vulnerability in the deep learning|Misclassification of the image,|
+|learning and image processing techniques.|model’s ability to classify images|leading to security bypass or|
+|Attack Vector: Deliberately crafted manipulated|accurately.|harm to the system.|
+|image that is similar to a legitimate image.|||
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Input manipulation of Image Classification systems** 
+
+A deep learning model is trained to classify images into different categories, such as dogs and cats. An attacker manipulates the original image that is very similar to a legitimate image of a cat, but with small, carefully crafted perturbations that cause the model to misclassify it as a dog. When the model is deployed in a real-world setting, the attacker can use the manipulated image to bypass security measures or cause harm to the system. 
+
+
+
+<!-- PAGE 10 -->
+
+### **Scenario #2: Manipulation of network traffic to evade intrusion detection systems** 
+
+A deep learning model is trained to detect intrusions in a network. An attacker manipulates network traffic by carefully crafting packets in such a way that they will evade the model's intrusion detection system. The attacker can alter the features of the network traffic, such as the source IP address, destination IP address, or payload, in such a way that they are not detected by the intrusion detection system. For example, the attacker may hide their source IP address behind a proxy server or encrypt the payload of their network traffic. This type of attack can have serious consequences, as it can lead to data theft, system compromise, or other forms of damage. 
+
+## **References** 
+
+
+
+<!-- PAGE 11 -->
+
+$$$ **ML02:2023 Data Poisoning Attack** 
+
+## **Description** 
+
+Data poisoning attacks occur when an attacker manipulates the training data to cause the model to behave in an undesirable way. 
+
+## **How to Prevent** 
+
+**Data validation and verification:** Ensure that the training data is thoroughly validated and verified before it is used to train the model. This can be done by implementing data validation checks and employing multiple data labelers to validate the accuracy of the data labeling. 
+
+**Secure data storage:** Store the training data in a secure manner, such as using encryption, secure data transfer protocols, and firewalls. 
+
+**Data separation:** Separate the training data from the production data to reduce the risk of compromising the training data. 
+
+**Access control:** Implement access controls to limit who can access the training data and when they can access it. 
+
+**Monitoring and auditing:** Regularly monitor the training data for any anomalies and conduct audits to detect any data tampering. 
+
+**Model validation:** Validate the model using a separate validation set that has not been used during training. This can help to detect any data poisoning attacks that may have affected the training data. 
+
+**Model ensembles:** Train multiple models using different subsets of the training data and use an ensemble of these models to make predictions. This can reduce the impact of data poisoning attacks as the attacker would need to compromise multiple models to achieve their goals. 
+
+**Anomaly detection:** Use anomaly detection techniques to detect any abnormal behavior in the training data, such as sudden changes in the data distribution or data labeling. These techniques can be used to detect data poisoning attacks early on. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 3 (Moderate) _ML Application_|Detectability: 2|Technical: 4 (Moderate)|
+|_Specific: 4 ML Operations Specific: 3_|(Difficult)||
+|Threat Agent: Attacker who has access to the|Lack of data validation|The model will make incorrect predictions|
+|training data used for the model. Attack Vector:|and insufficient|based on the poisoned data, leading to|
+|The attacker injects malicious data into the training|monitoring of the|false decisions and potentially serious|
+|data set.|training data.|consequences.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+
+
+<!-- PAGE 12 -->
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Training a spam classifier** 
+
+An attacker poisons the training data for a deep learning model that classifies emails as spam or not spam. The attacker executed this attack by injecting the maliciously labeled spam emails into the training data set. This could be done by compromising the data storage system, for example by hacking into the network or exploiting a vulnerability in the data storage software. The attacker could also manipulate the data labeling process, such as by falsifying the labeling of the emails or by bribing the data labelers to provide incorrect labels. 
+
+### **Scenario #2: Training a network traffic classification system** 
+
+An attacker poisons the training data for a deep learning model that is used to classify network traffic into different categories, such as email, web browsing, and video streaming. They introduce a large number of examples of network traffic that are incorrectly labeled as a different type of traffic, causing the model to be trained to classify this traffic as the incorrect category. As a result, the model may be trained to make incorrect traffic classifications when the model is deployed, potentially leading to misallocation of network resources or degradation of network performance. 
+
+## **References** 
+
+
+
+<!-- PAGE 13 -->
+
+$$$ **ML03:2023 Model Inversion Attack** 
+
+## **Description** 
+
+Model inversion attacks occur when an attacker reverse-engineers the model to extract information from it. 
+
+## **How to Prevent** 
+
+**Access control:** Limiting access to the model or its predictions can prevent attackers from obtaining the information needed to invert the model. This can be done by requiring authentication, encryption, or other forms of security when accessing the model or its predictions. 
+
+**Input validation:** Validating the inputs to the model can prevent attackers from providing malicious data that can be used to invert the model. This can be done by checking the format, range, and consistency of the inputs before they are processed by the model. 
+
+**Model transparency:** Making the model and its predictions transparent can help to detect and prevent model inversion attacks. This can be done by logging all inputs and outputs, providing explanations for the model’s predictions, or allowing users to inspect the model’s internal representations. 
+
+**Regular monitoring:** Monitoring the model’s predictions for anomalies can help to detect and prevent model inversion attacks. This can be done by tracking the distribution of inputs and outputs, comparing the model’s predictions to ground truth data, or monitoring the model’s performance over time. 
+
+**Model retraining:** Regularly retraining the model can help to prevent the information leaked by model inversion attacks from becoming outdated. This can be done by incorporating new data and correcting any inaccuracies in the model’s predictions. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 4 (Moderate) _ML Application Specific: 5 ML_<br>_Operations Specific: 3_|Detectability: 2 (Difficult)|Technical: 4 (Moderate)|
+|Threat Agents: Attackers who have access to the model and|Model’s output can be used to|Confidential information|
+|input data. Attack Vectors: Submitting an image to the<br>model and analyzing the model’s response.|infer sensitive information<br>about the input data.|about the input data<br>can be compromised.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Stealing personal information from a face recognition model** 
+
+An attacker trains a deep learning model to perform face recognition. They then use this model to perform a model inversion attack on a different face recognition model that is used by a company or organization. The attacker inputs images of 
+
+
+
+<!-- PAGE 14 -->
+
+individuals into the model and recovers the personal information of the individuals from the model's predictions, such as their name, address, or social security number. 
+
+The attacker executed this attack by training the model to perform face recognition and then using this model to invert the predictions of another face recognition model. This could be done by exploiting a vulnerability in the model's implementation or by accessing the model through an API. The attacker would then be able to recover the personal information of the individuals from the model's predictions. 
+
+### **Scenario #2: Bypassing a bot detection model in online advertising** 
+
+An advertiser wants to automate their advertising campaigns by using bots to perform actions such as clicking on ads and visiting websites. However, online advertising platforms use bot detection models to prevent bots from performing these actions. To bypass these models, the advertiser trains a deep learning model for bot detection and uses it to invert the predictions of the bot detection model used by the online advertising platform. The advertiser inputs their bots into the model and is able to make the bots appear as human users, allowing them to bypass the bot detection and successfully execute their automated advertising campaigns. 
+
+The advertiser executed this attack by training their own bot detection model and then using it to reverse the predictions of the bot detection model used by the online advertising platform. They were able to access this other model through a vulnerability in its implementation or by using an API. The end result of the attack was the advertiser successfully automating their advertising campaigns by making their bots appear as human users. 
+
+## **References** 
+
+
+
+<!-- PAGE 15 -->
+
+$$$ **ML04:2023 Membership Inference Attack** 
+
+## **Description** 
+
+Membership inference attacks occur when an attacker manipulates the model’s training data in order to cause it to behave in a way that exposes sensitive information. 
+
+## **How to Prevent** 
+
+**Model training on randomized or shuffled data:** Training machine learning models on randomized or shuffled data can make it more difficult for an attacker to determine whether a particular example was included in the training dataset. 
+
+**Model Obfuscation:** Obfuscating the model’s predictions by adding random noise or using differential privacy techniques can help prevent membership inference attacks by making it harder for an attacker to determine the model’s training data. 
+
+**Regularisation:** Regularisation techniques such as L1 or L2 regularization can help prevent overfitting of the model to the training data, which can reduce the model’s ability to accurately determine whether a particular example was included in the training dataset. 
+
+**Reducing the training data:** Reducing the size of the training dataset or removing redundant or highly correlated features can help reduce the information an attacker can gain from a membership inference attack. 
+
+**Testing and monitoring:** Regularly testing and monitoring the model’s behavior for anomalies can help detect and prevent membership inference attacks by detecting when an attacker is attempting to gain access to sensitive information. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 4 (Moderate) _ML Application_<br>_Specific: 5 ML Operations Specific: 3_|Detectability: 3 (Moderate)|Technical: 4 (Moderate)|
+|Threat Actors: Hackers or malicious actors who|Lack of proper data access controls.|Unreliable or incorrect model|
+|have access to the data and the model. Insiders|Lack of proper data validation and|predictions. Loss of|
+|who have malicious intent or are bribed to<br>interfere with the data. Attact Vectors:|sanitization techniques. Lack of<br>proper data encryption. Lack of|confidentiality and privacy of<br>sensitive data. Legal and|
+|Unsecured data transmission channels that|proper data backup and recovery|regulatory compliance violations.|
+|allow unauthorized access to the data.|techniques.|Reputational damage.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Inferencing financial data from a machine learning model** 
+
+A malicious attacker wants to gain access to sensitive financial information of individuals. They do this by training a machine learning model on a dataset of financial records and using it to query whether or not a particular individual’s record 
+
+
+
+<!-- PAGE 16 -->
+
+was included in the training data. The attacker can then use this information to infer the financial history and sensitive information of individuals. 
+
+The attacker executed this attack by training a machine learning model on a dataset of financial records obtained from a financial organization. They then used this model to query whether or not a particular individual's record was included in the training data, allowing them to infer sensitive financial information. 
+
+**References:** 
+
+
+
+<!-- PAGE 17 -->
+
+$$$ **ML05:2023 Model Theft** 
+
+## **Description** 
+
+Model theft attacks occur when an attacker gains access to the model’s parameters. 
+
+## **How to Prevent** 
+
+**Encryption:** Encrypting the model’s code, training data, and other sensitive information can prevent attackers from being able to access and steal the model. 
+
+**Access Control:** Implementing strict access control measures, such as two-factor authentication, can prevent unauthorized individuals from accessing and stealing the model. 
+
+**Regular backups:** Regularly backing up the model’s code, training data, and other sensitive information can ensure that it can be recovered in the event of a theft. 
+
+**Model Obfuscation:** Obfuscating the model’s code and making it difficult to reverse engineer can prevent attackers from being able to steal the model. 
+
+**Watermarking:** Adding a watermark to the model’s code and training data can make it possible to trace the source of a theft and hold the attacker accountable. 
+
+**Legal protection:** Securing legal protection for the model, such as patents or trade secrets, can make it more difficult for an attacker to steal the model and can provide a basis for legal action in the event of a theft. 
+
+**Monitoring and auditing:** Regularly monitoring and auditing the model’s use can help detect and prevent theft by detecting when an attacker is attempting to access or steal the model. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 4 (Moderate) _ML_<br>_Application Specific: 4 ML Operations_<br>_Specific: 3_|Detectability: 3 (Moderate)|Technical: 4 (Moderate)|
+|Threat Agent: This refers to the entity|Unsecured model deployment:|The impact of a model theft could be both|
+|that carries out the attack, in this case,|The unsecured deployment of the|on the confidentiality of the data used to|
+|it is an attacker who wants to steal the<br>machine learning model.|model makes it easier for the<br>attacker to access and steal the<br>model.|train the model and the reputation of the<br>organization that developed the model.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+
+
+<!-- PAGE 18 -->
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Stealing a machine learning model from a competitor** 
+
+A malicious attacker is working for a competitor of a company that has developed a valuable machine learning model. The attacker wants to steal this model so that their company can gain a competitive advantage and start using it for their own purposes. 
+
+The attacker executed this attack by reverse engineering the company’s machine learning model, either by disassembling the binary code or by accessing the model’s training data and algorithm. Once the attacker has reverse engineered the model, they can use this information to recreate the model and start using it for their own purposes. This can result in significant financial loss for the original company, as well as damage to their reputation. 
+
+## **References** 
+
+
+
+<!-- PAGE 19 -->
+
+$$$ **ML06:2023 AI Supply Chain Attacks** 
+
+## **Description** 
+
+AI Supply Chain Attacks occur when an attacker modifies or replaces a machine learning library or model that is used by a system. This can also include the data associated with the machine learning models. 
+
+## **How to Prevent** 
+
+**Verify Package Signatures:** Before installing any packages, verify the digital signatures of the packages to ensure that they have not been tampered with. 
+
+**Use Secure Package Repositories:** Use secure package repositories, such as Anaconda, that enforce strict security measures and have a vetting process for packages. 
+
+**Keep Packages Up-to-date:** Regularly update all packages to ensure that any vulnerabilities are patched. 
+
+**Use Virtual Environments:** Use virtual environments to isolate packages and libraries from the rest of the system. This makes it easier to detect any malicious packages and remove them. 
+
+**Perform Code Reviews:** Regularly perform code reviews on all packages and libraries used in a project to detect any malicious code. 
+
+**Use Package Verification Tools:** Use tools such as PEP 476 and Secure Package Install to verify the authenticity and integrity of packages before installation. 
+
+**Educate Developers:** Educate developers on the risks associated with AI Suppy Chain Attacks and the importance of verifying packages before installation. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security<br>Weakness|Impact|
+|---|---|---|
+|Exploitability: 5 (Easy) _ML Application Specific: 5 ML_<br>_Operations Specific: 3_|Detectability: 5<br>(Easy)|Technical: 4 (Moderate)|
+|Threat Actor: Malicious attacker. Attack Vector: Modifying<br>code of open-source package used by the machine learning|Relying on<br>untrusted|Compromise of the machine learning<br>project and potential harm to the|
+|project.|third-party code.|organization.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+
+
+<!-- PAGE 20 -->
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Attack on a machine learning project in an organization** 
+
+A malicious attacker wants to compromise a machine learning project being developed by a large organization. The attacker knows that the project relies on several open-source packages and libraries and wants to find a way to compromise the project. 
+
+The attacker executed the attack by modifying the code of one of the packages that the project relies on, such as NumPy or Scikit-learn. The attacker then uploads this modified version of the package to a public repository, such as PyPI, making it available for others to download and use. When the victim organization downloads and installs the package, the attacker’s malicious code is also installed and can be used to compromise the project. 
+
+This type of attack can be particularly dangerous as it can go unnoticed for a long time, since the victim may not realize that the package they are using has been compromised. The attacker’s malicious code could be used to steal sensitive information, modify results, or even cause the machine learning model to fail. 
+
+## **References** 
+
+
+
+<!-- PAGE 21 -->
+
+$$$ **ML07:2023 Transfer Learning Attack** 
+
+## **Description** 
+
+Transfer learning attacks occur when an attacker trains a model on one task and then fine-tunes it on another task to cause it to behave in an undesirable way. 
+
+## **How to Prevent** 
+
+**Regularly monitor and update the training datasets:** Regularly monitoring and updating the training datasets can help prevent the transfer of malicious knowledge from the attacker's model to the target model. 
+
+**Use secure and trusted training datasets:** Using secure and trusted training datasets can help prevent the transfer of malicious knowledge from the attacker’s model to the target model. 
+
+**Implement model isolation:** Implementing model isolation can help prevent the transfer of malicious knowledge from one model to another. For example, separating the training and deployment environments can prevent attackers from transferring knowledge from the training environment to the deployment environment. 
+
+**Use differential privacy:** Using differential privacy can help protect the privacy of individual records in the training dataset and prevent the transfer of malicious knowledge from the attacker’s model to the target model. 
+
+**Perform regular security audits:** Regular security audits can help identify and prevent transfer learning attacks by identifying and addressing vulnerabilities in the system. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 5 (Easy)_ML Application Specific:_<br>_4_ The attack specifically targets the machine<br>learning application and can cause significant|Detectability: 1 (Difficult) _The_<br>_attack may be difficult to detect as_<br>_the results produced by the_|Technical: 5 (Difficult) _The attack_<br>_requires a high level of technical_<br>_expertise in machine learning and_|
+|harm to the model and the organization. _ML_<br>_Operations Specific: 3_ The attack requires<br>knowledge of machine learning operations but<br>can be executed with relative ease.|_compromised model may appear to_<br>_be correct and consistent with_<br>_expectations._|_a willingness to compromise the_<br>_integrity of the training dataset or_<br>_pre-trained models._|
+|Threat Actor: Malicious actor. Attack Vector:|Lack of proper data protection|Misleading or incorrect results|
+|Attacker with knowledge of machine learning|measures for the training dataset|from the machine learning model.|
+|and access to the training dataset or pre-trained<br>models.|and pre-trained models. Insecure<br>storage and sharing of pre-trained<br>models. Lack of proper data<br>protection measures for the<br>pre-trained models and training<br>dataset.|Confidentiality breach of sensitive<br>information in the training<br>dataset. Reputational harm to the<br>organization. Legal or regulatory<br>compliance issues.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+
+
+<!-- PAGE 22 -->
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Training a model on a malicious dataset** 
+
+An attacker trains a machine learning model on a malicious dataset that contains manipulated images of faces. The attacker wants to target a face recognition system used by a security firm for identity verification. 
+
+The attacker then transfers the model’s knowledge to the target face recognition system. The target system starts using the attacker’s manipulated model for identity verification. 
+
+As a result, the face recognition system starts making incorrect predictions, allowing the attacker to bypass the security and gain access to sensitive information. For example, the attacker could use a manipulated image of themselves and the system would identify them as a legitimate user. 
+
+## **References** 
+
+
+
+<!-- PAGE 23 -->
+
+$$$ **ML08:2023 Model Skewing** 
+
+## **Description** 
+
+Model skewing attacks occur when an attacker manipulates the distribution of the training data to cause the model to behave in an undesirable way. 
+
+## **How to Prevent** 
+
+**Implement robust access controls:** Ensure that only authorized personnel have access to the MLOps system and its feedback loops, and that all activities are logged and audited. 
+
+**Verify the authenticity of feedback data:** Use techniques such as digital signatures and checksums to verify that the feedback data received by the system is genuine, and reject any data that does not match the expected format. 
+
+**Use data validation and cleaning techniques:** Clean and validate the feedback data before using it to update the training data, to minimize the risk of incorrect or malicious data being used. 
+
+**Implement anomaly detection:** Use techniques such as statistical and machine learning-based methods to detect and alert on anomalies in the feedback data, which could indicate an attack. 
+
+**Regularly monitor the model’s performance:** Continuously monitor the performance of the model, and compare its predictions with actual outcomes to detect any deviation or skewing. 
+
+**Continuously train the model:** Regularly retrain the model using updated and verified training data, to ensure that it continues to reflect the latest information and trends. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 5 (Easy) _ML Application_<br>_Specific: 4_ The attacker has a clear<br>understanding of the machine learning<br>project and its vulnerabilities. _ML_<br>_Operations Specific: 3_ Manipulation of<br>the training data requires knowledge of<br>the machine learning process.|Detectability: 2 (Difficult) _The_<br>_model skewing might not be easily_<br>_noticeable during the testing phase._|Technical: 5 (Difficult) _Manipulation of_<br>_the training data is a technically complex_<br>_task._<br>i|
+|Threat Actors: Malicious actors or a<br>third-party with a vested interest in<br>manipulating the outcomes of a model.|Inability of the model to<br>accurately reflect the underlying<br>distribution of the training data.<br>This can occur due to factors such<br>as data bias, incorrect sampling of<br>the data, or manipulation of the<br>data or training process by an<br>attacker.|Significant risk which can lead to<br>incorrect decisions being made based on<br>the output of the model. This can result<br>in financial loss, damage to reputation,<br>and even harm to individuals if the<br>model is being used for critical<br>applications such as medical diagnosis or<br>criminal justice.|
+
+
+
+
+
+<!-- PAGE 24 -->
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Financial gain through model skewing** 
+
+A financial institution is using a machine learning model to predict the creditworthiness of loan applicants, and the model’s predictions are integrated into their loan approval process. An attacker wants to increase their chances of getting a loan approved, so they manipulate the feedback loop in the MLOps system. The attacker provides fake feedback data to the system, indicating that high-risk applicants have been approved for loans in the past, and this feedback is used to update the model’s training data. As a result, the model’s predictions are skewed towards low-risk applicants, and the attacker’s chances of getting a loan approved are significantly increased. 
+
+This type of attack can compromise the accuracy and fairness of the model, leading to unintended consequences and potential harm to the financial institution and its customers. 
+
+## **References** 
+
+
+
+<!-- PAGE 25 -->
+
+$$$ **ML09:2023 Output Integrity Attack** 
+
+## **Description** 
+
+In an Output Integrity Attack scenario, an attacker aims to modify or manipulate the output of a machine learning model in order to change its behavior or cause harm to the system it is used in. 
+
+## **How to Prevent** 
+
+**Using cryptographic methods:** Cryptographic methods like digital signatures and secure hashes can be used to verify the authenticity of the results. 
+
+**Secure communication channels:** Communication channels between the model and the interface responsible for displaying the results should be secured using secure protocols such as SSL/TLS. 
+
+**Input Validation:** Input validation should be performed on the results to check for unexpected or manipulated values. 
+
+**Tamper-evident logs:** Maintaining tamper-evident logs of all input and output interactions can help detect and respond to any output integrity attacks. 
+
+**Regular software updates:** Regular software updates to fix vulnerabilities and security patches can help reduce the risk of output integrity attacks. 
+
+**Monitoring and auditing:** Regular monitoring and auditing of the results and the interactions between the model and the interface can help detect any suspicious activities and respond accordingly. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 5 (Easy) _ML_<br>_Application Specific: 4 ML_<br>_Operations Specific: 4_|Detectability: 3 (Moderate)|Technical: 3 (Moderate)<br>i|
+|Threat Actors: Malicious|Lack of proper authentication and|Loss of confidence in the model’s|
+|attackers or insiders who have|authorization measures to ensure the|predictions and results. Financial loss or|
+|access to the model’s inputs and|integrity of the inputs and outputs.<br>i|damage to reputation if the model’s|
+|outputs. Third-party entities|Inadequate validation and verification of|predictions are used to make important|
+|who have access to the inputs<br>and outputs and may tamper|inputs and outputs to prevent tampering.<br>Insufficient monitoring and logging of|decisions. Security risks if the model is<br>used in a critical application such as<br>i|
+|with them to achieve a certain<br>outcome.|inputs and outputs to detect tampering.|financial fraud detection or cybersecurity.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+
+
+<!-- PAGE 26 -->
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Modification of patient health records** 
+
+An attacker has gained access to the output of a machine learning model that is being used to diagnose diseases in a hospital. The attacker modifies the output of the model, making it provide incorrect diagnoses for patients. As a result, patients are given incorrect treatments, leading to further harm and potentially even death. 
+
+## **References** 
+
+
+
+<!-- PAGE 27 -->
+
+$$$ **ML10:2023 Model Poisoning** 
+
+## **Description** 
+
+Model poisoning attacks occur when an attacker manipulates the model's parameters to cause it to behave in an undesirable way. 
+
+## **How to Prevent** 
+
+**Regularisation:** Adding regularisation techniques like L1 or L2 regularization to the loss function helps to prevent overfitting and reduce the chance of model poisoning attacks. 
+
+**Robust Model Design:** Designing models with robust architectures and activation functions can help reduce the chances of successful model poisoning attacks. 
+
+**Cryptographic Techniques:** Cryptographic techniques can be used to secure the parameters and weights of the model, and prevent unauthorized access or manipulation of these parameters. 
+
+## **Risk Factors** 
+
+|Threat Agents/Attack Vectors|Security Weakness|Impact|
+|---|---|---|
+|Exploitability: 5 (Easy) _ML_<br>_Application Specific: 4 ML_<br>_Operations Specific: 4_|Detectability: 3 (Moderate)<br>fi|Technical: 3 (Moderate)|
+|Threat Actor: Malicious|Insufficient access controls to|Model’s predictions can be manipulated to achieve<br>i|
+|individuals or organizations with|the model’s code and|desired results. Confidential information within|
+|knowledge and resources to|parameters. Lack of proper|the model can be extracted. Decisions based on|
+|manipulate deep learning models.|secure coding practices.|the model’s predictions can be impacted|
+|Malicious insiders within the<br>organization developing the deep<br>learning model.|Inadequate monitoring and<br>logging of model’s activity.|negatively. Reputation and credibility of the<br>organization can be affected.|
+
+
+
+It is important to note that this chart is only a sample based on the scenario below only. The actual risk assessment will depend on the specific circumstances of each machine learning system. 
+
+## **Example Attack Scenarios** 
+
+### **Scenario #1: Financial gain through model poisoning** 
+
+Consider a scenario where a bank is using a machine learning model to identify handwritten characters on cheques to automate their clearing process. The model has been trained on a large dataset of handwritten characters, and it has been designed to accurately identify the characters based on specific parameters such as size, shape, slant, and spacing. 
+
+An attacker who wants to poison a machine learning model may manipulate the parameters of the model by altering the images in the training dataset or directly modifying the parameters in the model. This can result in the model being 
+
+
+
+<!-- PAGE 28 -->
+
+reprogrammed to identify characters differently. For example, the attacker could change the parameters so that the model identifies the character “5” as the character “2”, leading to incorrect amounts being processed. 
+
+The attacker can exploit this vulnerability by introducing forged cheques into the clearing process, which the model will process as valid due to the manipulated parameters. This can result in significant financial loss to the bank. 
+

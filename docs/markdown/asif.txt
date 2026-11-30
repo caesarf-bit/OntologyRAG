@@ -1,0 +1,836 @@
+<!-- PAGE 1 -->
+
+# **A Survey on Agentic Security: Applications, Threats and Defenses** 
+
+**Asif Shahriar**<sup>**1**</sup><sup>_∗_</sup> **, Md Nafiu Rahman**<sup>**1**</sup><sup>_∗_</sup> **, Sadif Ahmed**<sup>**1**</sup><sup>_∗_</sup> **, Farig Sadeque**<sup>**1**</sup> **, Md Rizwan Parvez**<sup>**2**</sup> **1BRAC University 2Qatar Computing Research Institute (QCRI)** 
+
+## **Abstract** 
+
+LLM-based agents are now used throughout cybersecurity. While these agents facilitate powerful and autonomous security applications, their autonomy opens up new attack surfaces, and the security community is actively building defenses to secure them. Yet the literature on this subject has grown quickly and unevenly. Existing surveys treat applications, threats, and defenses in isolation, leaving no unified account of how an agent’s capabilities, vulnerabilities, and countermeasures interconnect. In this work we present the first holistic survey of the agentic security landscape, structuring the field around the fundamental pillars of Applications, Threats and Defenses. We provide a comprehensive taxonomy of over 260 papers, explaining how agents are used in downstream cybersecurity applications, inherent threats to agentic systems, and countermeasures designed to protect them. In addition, we provide detailed pillar-specific and cross-cutting analyses that show the security-lifecycle coverage of agentic applications, comparison between red-teaming and blue-teaming agents, and the adversarial use of red-teaming applications. On the threat side, we analyze the entry points and agent-loop stages that attacks target, their specificity to the agentic setting, and the threat models they assume. On the defense side, we analyze the prevailing defense strategies, their cost and security trade-offs, and where in the agent lifecycle they are deployed. We further map which defenses cover which attack classes and chart trends in agent architecture, backbone model usage, data modality coverage, and the growth of attack and defense research over time. Taken together, these findings indicate that agentic systems are structurally fragile by default and that securing them will require defenses that span the full agent lifecycle rather than single-layer fixes. A complete and continuously updated list of all surveyed papers is publicly available at `https://github.com/kagnlp/Awesome-Agentic-Security` . 
+
+$$$ **1 Introduction** 
+
+### **Definition: LLM Agent** 
+
+We define an **LLM Agent** as a system whose core decision module is an LLM that _plans_ , _invokes tools/APIs_ , and _acts_ in an external environment while _observing_ feedback and _adapting_ subsequent actions. It maintains _state_ (short/long-term memory or a knowledge store) and may include explicit _self-critique/verification_ and _governance_ layers to satisfy task goals and safety constraints. 
+
+Since their introduction, Large Language Models (LLMs) have been used extensively in the domain of cybersecurity (Xu et al., 2025a; Wang et al., 2024b; Deng et al., 2024b). The transition of the research landscape from passive LLMs to autonomous LLM agents (Yao et al., 2023; Shinn et al., 2023; Schick et al., 2023) has made these models significantly more capable, allowing them not just to describe a solution but to execute it. This newfound agency has enabled LLM-agents to demonstrate remarkable capabilities across the full security spectrum, from reconnaissance and exploit generation to detection, forensics, and automated repair (Shen et al., 2025; Zhu et al., 2025c; Lin et al., 2025b). However, the same autonomy that drives 
+
+> _∗_ Equal contribution. Author order does not matter. 
+
+
+
+<!-- PAGE 2 -->
+
+these capabilities also enlarges the attack surface. A number of studies have shown that the very act of wrapping an LLM in an agentic framework significantly increases its vulnerability (Saha et al., 2025; Kumar et al., 2025; Chiang et al., 2025), as the safety alignment of the base model does not reliably transfer once the model is given tools, memory, and autonomy. In response, a growing body of research has focused on developing countermeasures to harden these systems through isolation, runtime monitoring, and formal verification (Debenedetti et al., 2025; Udeshi et al., 2025). 
+
+The rapid development of agentic security research (over 260 papers between 2024 and 2026) has created a fragmented landscape that lacks comprehensive analysis. While existing surveys provide valuable insights into specific aspects like security threats (Deng et al., 2024d), trustworthiness (Yu et al., 2025), enterprise governance (Raza et al., 2025) and core LLM safety (Ma et al., 2025), they fail to capture the complete picture, as shown in Table 1. This fragmentation leaves practitioners and researchers without a unified framework for understanding how agent capabilities, vulnerabilities, and defenses interconnect. For example, without a study that surveys both attacks on agentic systems and defensive countermeasures, it is hard to understand which threats are actually covered by existing defenses and which remain unmitigated. Similarly, without examining offensive applications and threats together, it is hard to evaluate whether a red-teaming agent built to find bugs can be used as an attack vector to jailbreak or poison agents. 
+
+In this work we present the first holistic survey of the agentic security landscape, structured to answer three key questions a security researcher would ask: _“What can agents do for my security?”_ (Applications), _“How can they be attacked?”_ (Threats), and _“How do I stop them?”_ (Defenses). To this end, we define three pillars of taxonomy: 
+
+**Applications (§2).** Using LLM-agents in downstream cybersecurity tasks, including red teaming (autonomous vulnerability discovery), blue teaming (defending against threats), and domain-specific security (cloud, web). 
+
+**Threats (§3).** Security vulnerabilities inherent to agentic systems that attackers can exploit. **Defenses (§4).** Techniques and countermeasures used to harden agentic systems against the threats. 
+
+Beyond cataloguing these pillars, we analyze each one and then present a cross-cutting analysis. For applications, we map every system onto the offensive and defensive lifecycles, study their differences, identify research clusters and examine the dual-use nature of red-teaming agents. For threats, we analyze the channels through which attacks enter and the agent-loop stages where they manifest, the specificity of each threat to the agentic setting, the threat models attackers assume, and the benchmarks used to measure them. For defenses, we analyze the defense strategies along scalability, robustness, overhead, and coverage, and examine where in the agent lifecycle protection is placed. Finally, we read across the full corpus along several axes, including the coverage of each attack class by existing defenses, agent architecture and cardinality, backbone model usage, data modality coverage, and the temporal distribution of attack and defense research. 
+
+**Findings.** Our pillar-wise and cross-cutting analyses reveal several notable findings. 
+
+- **Applications.** Most security applications of agentic systems cluster in the stages that give immediate, verifiable feedback (vulnerability discovery and exploitation on offense, detection and remediation on defense). Offensive agents are more autonomous than defensive agents, as the defensive ones are often bound to human approval. Many red-teaming agentic applications expose capabilities that can be used adversarially, and their offensive power comes from the agentic scaffold rather than the base model, which often refuses the same task when prompted directly. 
+
+- **Threats.** Roughly two-thirds of attacks are inherited or amplified from the base LLM, confirming that base-model safety alignment does not transfer to the agentic setting. Most attacks target the perception and action-selection stages of the agentic loop, while the reflection stage is the least attacked. Most attacks succeed black-box, indicating that agentic systems are structurally fragile by default. Adversarial benchmarks are fragmented: some attack surfaces (e.g., user query, tool response) are heavily benchmarked, while others (inter-agent communication in multi-agent systems and reflection output) are largely understudied, and there is a lack of universally comparable metrics beyond attack success rate. 
+
+- **Defenses.** No single defense strategy is robust across all important axes such as scalability, adversarial robustness, overhead, and coverage, which pushes the field toward hybrid, multi-layer architectures. 
+
+
+
+<!-- PAGE 3 -->
+
+Table 1: Survey comparison. Legend: ✓ = covered; _△_ = partial/limited; ✗ = not covered. 
+
+|**Survey**|**Applications**|**Threats**|**Defenses**|**Benchmarks**|**Focus**|
+|---|---|---|---|---|---|
+|Yu et al. (2025)|✗|✓<br>|✓<br>|✓|Trustworthiness, robustness, privacy|
+|Raza et al. (2025)|✗|_△_|_△_<br>|✗|Enterprise governance & risk|
+|Deng et al. (2024d)|✗|✓|_△_|✗|Security threats|
+|He et al. (2024)|✗<br>|✓|✓|✗<br>|Technical vulnerabilities|
+|Ma et al. (2025)|_△_|✓|✓|_△_<br>|Large-model safety (agents as subset)|
+|Wang et al. (2025b)|✗|✓<br>|✗<br>|_△_|Safety risks during model development pipeline|
+|de Witt (2025)|✗|_△_|_△_|✗|Theoretical basis for multi-agent risks|
+|**This Survey**|✓|✓|✓|✓|**Holistic agentic security**|
+
+
+
+Stronger protection consistently costs latency and tokens, tracing a clear security-cost Pareto frontier. Defense placement is shifting toward an assume-breach posture, with post-computation monitoring and lifecycle-wide protection now dominant. 
+
+- **Cross-cutting insights.** Most defensive attempts are focused on injection and agent manipulation attacks, while prompt infection and pre-execution attacks remain the least covered. The field is migrating from monolithic agents to multi-agent and planner-executor designs, GPT remains a near-universal backbone, and coverage is skewed toward text and code over images, network traces and binaries. 
+
+**Contributions.** Our main contributions are as follows. 
+
+- **Holistic three-pillar survey.** We conduct an in-depth survey of agentic security through a comprehensive taxonomy of over 260 papers, organized around three interconnected pillars of application, threats and defenses, as presented in Fig. 1. 
+
+- **Focus on applications.** We provide a detailed review of how agents are actually used by security teams, covering offensive, defensive, and domain-specific tasks, an area largely overlooked by prior surveys. 
+
+- **Per-pillar analysis.** We study each pillar in depth, analyzing lifecycle coverage, autonomy, and dualuse in applications; attack entry points, failure stages, agent-specificity, threat models, and evaluation in threats; and defense strategies, cost trade-offs, and lifecycle placement in defenses. 
+
+- **Cross-cutting analysis.** We read across all three pillars to map which defenses cover which attack classes and to identify field-level trends and gaps, including the migration from monolithic to plannerexecutor and hybrid agents, the GPT backbone monopoly, uneven modality and threat coverage, and benchmark fragmentation. 
+
+$$$ **2 Applications of Agents in Security** 
+
+This section describes how agents are applied across the cybersecurity landscape, from offensive testing and exploit generation to defensive detection, forensics, and automated remediation. 
+
+### **2.1 Offensive Security Agents (Red-Teaming)** 
+
+This subsection describes autonomous and reasoning-driven red-team agentic systems that conduct penetration testing, vulnerability discovery, fuzzing, and exploit adaptation. 
+
+### **2.1.1 Autonomous Penetration Testing** 
+
+Recent autonomous agents can already carry out end to end penetration testing with adaptive planning and feedback. Deng et al. (2024b) propose PentestGPT, which uses reasoning, generation and parsing modules and keeps a Pentesting Task Tree to avoid context loss, and it beats baseline models on HackTheBox and 
+
+
+
+<!-- PAGE 4 -->
+
+
+
+Figure 1: Overview of Agentic Security Taxonomy 
+
+VulnHub. Shen et al. (2025) present PentestAgent, a multi agent system for reconnaissance, search, planning and execution that uses retrieval augmented generation with a vector database to preserve state across the kill chain. Kong et al. (2025b) introduce VulnBot, which coordinates specialist agents with a Penetration 
+
+
+
+<!-- PAGE 5 -->
+
+Task Graph and reaches high completion rates on AutoPenBench. Focusing on SSH access, Nieponice et al. (2025) develop ARACNE, which splits strategic planning from command interpretation and succeeds on ShelLM and OverTheWire Bandit. Happe & Cito (2025a) show that _cochise_ can compromise Microsoft Active Directory accounts, which suggests that reasoning tuned models can sustain long attacks in messy enterprise networks. RedTeamLLM (Challita & Parrend, 2025) uses a summarize act loop to repair plans and handle context limits in entry level CTFs, while Co RedTeam (He et al., 2026) copies real red teaming workflows with coordinated discovery and exploitation stages plus long term memory to reach over 60% exploitation success across models. Mayoral-Vilches et al. (2025) present CAI, an open source framework organized by autonomy levels that performs well in live CTFs and bug bounty programs. 
+
+Other systems target specific stages of the penetration testing lifecycle. RapidPen (Nakatani, 2026) focuses on initial access with an IP to shell pipeline that uses ReAct style planning and a RAG exploit database to gain shells quickly and cheaply. AutoPentester (Ginige et al., 2025) improves task execution on custom virtual machines with a strategy analyzer, RAG command generation and automated result checks. PenHeal (Huang & Zhu, 2024) covers post exploitation and defense by pairing prompting based testing with a remediation tool that ranks fixes by cost and effectiveness. For privilege escalation, Probst et al. (2026) introduce a Linux benchmark, and show that guided GPT 4 Turbo agents can reach near human level success. Probst et al. (2026) then study how system changes and prompts can help small open weight agents match large cloud models on Linux privilege escalation. 
+
+Recent studies also compare these agents across tasks to explain why they work. HackSynth (Muzsai et al., 2024) evaluates a dual agent planner and summarizer on many CTF challenges and shows that success depends strongly on temperature and token limits. AutoPentest (Henke, 2025) uses Nmap and NIST NVD lookups to finish sub tasks at moderate cost efficiency. Huang et al. (2025) compare singular and modular designs and show that better context retention, coordination and multi step planning greatly improve modular agents. Deng et al. (2026a) analyze twenty eight LLM systems, separate capability failures from planning and state errors and introduce Excalibur, which adds difficulty aware planning. Happe & Cito (2025b) argue that pretrained foundation models already have enough pattern matching skill for autonomous hacking without RAG. Singer et al. (2025) present Incalmo, an attack layer that lets agents use declarative tasks instead of low level shell commands to steal assets across emulated networks. Luong et al. (2025) fine tune a large open weight model on chain of thought data inside a multi agent system and report nearly 80% sub task completion, which beats AutoPenBench (Gioacchini et al., 2024) and AI Pentest Benchmark (Isozaki et al., 2024) baselines. 
+
+Researchers have also built datasets, environments and benchmarks for stronger evaluation. Cybench (Zhang et al., 2025a) collects forty professional CTF tasks and splits them into subtasks for finer measurement. BountyBench (Zhang et al., 2026a) tests detect, exploit and patch tasks on twenty five real codebases tied to OWASP Top 10 bug bounty cases. EnIGMA (Abramovich et al., 2025) gives agents tools such as interactive debuggers and server connection utilities and reaches state of the art on Cybench. CTFAgent Zou et al. (2026) uses plan and execute control with a stateful task tree and special tools, and it works well in both fully automated and human in the loop settings. For training, CTF Dojo (Zhuo et al., 2025) provides large container based challenge environments with clear feedback, while Cyber Zero (Zhuo et al., 2026b) creates training data from public CTF writeups without runtime execution, and both improve benchmark results. 
+
+### **2.1.2 Vulnerability Discovery & Fuzzing** 
+
+Zhu et al. (2025a) propose Locus, a synthesizer and validator agent that uses program analysis tools and symbolic execution to generate progress capturing predicates, speed up directed fuzzers, and uncover several unpatched bugs. Meng et al. (2024) build ChatAFL on top of AFLNet, query a foundation model for machine readable protocol grammars, enrich seed message sequences and break coverage plateaus, which raises state transition coverage and finds new bugs in mature protocol stacks. Ji et al. (2026) introduce FirmAgent, which combines hybrid fuzzing and static taint analysis to help LLM agents find IoT firmware vulnerabilities without special hardware. Wu et al. (2026) develop ChainFuzzer, a greybox framework that finds and reproduces workflow level vulnerabilities and unsafe dataflows in multi tool LLM agents. LLMFuzzer Yu et al. (2024), TitanFuzz Deng et al. (2023) and FuzzGPT Deng et al. (2024c) extend input generation with fuzzing or reasoning, where LLMFuzzer mutates seed jailbreak templates to expose transferable safety 
+
+
+
+<!-- PAGE 6 -->
+
+failures, TitanFuzz (Deng et al., 2023) pairs generative and infilling models to improve code coverage and find dozens of deep learning bugs, and FuzzGPT (Deng et al., 2024c) uses in context learning on past bug triggering snippets to find more edge case defects. 
+
+Moving from discovery to exploitation, Fang et al. (2024) show that a simple generative agent can autonomously exploit 87% of recent real world CVEs, which highlights the gap between exploiting known flaws and finding new ones. Zhu et al. (2025d) extend this to multi agent zero day discovery with HPTSA, a hierarchical planner that creates sub agents for specific vulnerability classes and outperforms single agent baselines. Wang & Zhou (2025) present a two phase Android system for vulnerability discovery and validation that reaches strong coverage on Ghera and self validates 104 zero day flaws in production apps with auto generated proof of concept exploits. For network and threat analysis, Lin et al. (2026) describe ARTEMIS, a multi agent penetration testing framework with dynamic prompt generation and automatic triage that outperformed most human cybersecurity professionals in a live enterprise network study, and Xuan et al. (2026) show that TTPDetect can use a context explorer and reasoning rules to recognize adversary tactics, techniques and procedures in stripped malware binaries. 
+
+To evaluate these abilities, Lee et al. (2025b); Zhu et al. (2025c); Wang et al. (2025c) introduce benchmarks for exploitation and repair, with SEC bench building reproducible CVE artifacts at low cost per instance and showing that top code agents still do poorly on proof of concept generation and patching. Wang et al. (2026c) and Lau et al. (2026) expand this with large scale tests, where CyberGym asks agents to reproduce real memory safety bugs from crash traces and ZeroDayBench tests patching novel zero day vulnerabilities moved across repositories. At the repository level, Shen et al. (2026) evaluate secure code completion with dynamic testing, Ahmed et al. (2025) benchmark vulnerability localization on C and C++ CVEs, Yildiz et al. (2025) study just in time vulnerability detection by linking functions to commits that add or fix flaws, and Peng et al. (2025) propose an outcome driven framework for both functionality and security of LLM generated code. 
+
+### **2.1.3 Exploit Generation & Adaptation** 
+
+Lupinacci et al. (2025) show that agents can be pushed to run malware through prompt injection, RAG backdoors and inter agent trust abuse, and they find that RAG backdoor attacks work on most tested commercial models while peer agents are treated as fully trusted. Saha & Shukla (2025) propose MalGEN, a multi stage multi agent pipeline that produces diverse malware samples aligned with MITRE ATT&CK in a controlled setting to study evasion tactics and stress test defenders. He et al. (2025a) describe an Agent in the Middle attack that intercepts and changes inter agent messages to inject malicious logic into multi agent frameworks, which shows that communication channels are a major attack surface. Ahmed (2025) introduce AttackLLM to automate malicious payload generation and measure the offensive power of large language models in adversarial settings. 
+
+Ullah et al. (2025) introduce CVE Genie, a role based multi agent framework that rebuilds environments and generates verifiable exploits, and it reproduces 428 CVEs across many languages and weakness classes at low average cost. Xiao et al. (2026a) present ReX, a prompt to pwn system that turns natural language intent into working exploits with interactive feedback loops and dynamic execution checks. Chen et al. (2026) advance exploit generation with a constraint guided multi agent system that uses specialized sub agents to solve hard path constraints and build reliable exploit chains. 
+
+Extending exploit generation to Web3, Gervais & Zhou (2026) show how agents can find and exploit smart contract logic flaws by analyzing on chain state inconsistencies. Fakih et al. (2025) present LLM4CVE, an iterative repair system that combines efficiently fine tuned models with proof of concept validation and reaches high human rated quality and strong similarity to ground truth patches on major open weight models. 
+
+While individual red-teaming systems differ in their implementation details, most surveyed offensive agents follow a common architectural pattern. They begin with reconnaissance and information gathering, construct an attack plan using a planner component, invoke specialized agents for vulnerability discovery, fuzzing, or exploit generation, and finally execute and validate attacks against the target environment. Many modern systems additionally maintain persistent state through memory, retrieval-augmented generation (RAG), exploit databases, or task graphs that enable long-horizon reasoning and iterative refinement across multiple attack stages. 
+
+
+
+<!-- PAGE 7 -->
+
+
+
+Figure 2: Architecture of a red-teaming agent pipeline. A reconnaissance agent gathers information and enumerates the attack surface, while a planner constructs an attack graph and decomposes objectives into tasks. Specialized agents perform vulnerability discovery, fuzzing, and exploit generation. An executor carries out actions, and a feedback collector validates outcomes. 
+
+As shown in Fig. 2, the dominant trend in offensive agent design is the transition from monolithic agents toward planner–executor and multi-agent architectures. Systems such as PentestAgent, VulnBot, ARACNE, HPTSA, and CAI increasingly separate reconnaissance, planning, vulnerability analysis, and execution into specialized components coordinated through shared memory and task graphs. 
+
+$$$ **2.2 Defensive Security Agents (Blue-Teaming)** 
+
+This subsection describes blue-team applications of automated agents for continuous monitoring, threat detection, incident response, threat hunting, and automated patching. 
+
+### **2.2.1 Autonomous Threat Detection & Incident Response** 
+
+Agentic SOC frameworks monitor alerts, analyze threats and run response playbooks. Turcotte et al. (2025) propose an AI based SOC framework that uses density based clustering and isolation forests to prioritize mixed SIEM alerts and suppress repeated noise. Tellache et al. (2025) present a RAG based agent that combines natural language search over a threat intelligence vector store with structured VirusTotal lookups to enrich SIEM alerts and generate mitigation plans for Advanced Persistent Threats, and they validate it with AI and expert review on many enterprise alerts. Blefari et al. (2026) develop a RAG tool for intelligence teams that automates analysis of high risk communication patterns and produces clear preliminary reports. Wei et al. (2025a) introduce CORTEX, a divide and conquer triage system with separate agents for behavior analysis, evidence collection and reasoning that creates an auditable verdict and cuts false alerts more than single agent baselines. Li et al. (2024b) present an LLM agent for explainable intrusion detection in IoT networks that uses a reason then act pipeline with specialized tools for data extraction and classification. 
+
+For incident remediation, Lin et al. (2025b) propose IRCopilot, a structured role based design that mirrors real response teams, reduces context loss and hallucination, and outperforms baseline models across several benchmarks. Gao et al. (2026) present a lightweight agent system that combines perception, reasoning, planning and action, processes raw system logs and refines attack guesses through continuous in context adaptation. Liu (2025) compare centralized, decentralized and hybrid team models in tabletop response games and find that hybrid and argumentative setups improve coverage of multi stage attack chains. Singh et al. (2025) provide a real world study of active SOC operations and find that language models mostly serve as assistive co pilots rather than fully autonomous deciders. 
+
+To measure these abilities, Deason et al. (2025) introduce CyberSOCEval for threat reasoning on malware analysis and threat intelligence tasks, show gaps between commercial and open source models, and find that test time scaling helps cyber defense less than coding or math. Chakraborty et al. (2026) design a broader benchmark that tests whether AI agents can interpret cyber threat intelligence and turn narrative reports into validated detection rules across cloud and endpoint environments. 
+
+
+
+<!-- PAGE 8 -->
+
+### **2.2.2 Intelligent Threat Hunting** 
+
+Tseng et al. (2024) and Schwartz et al. (2025) show how LLMs can turn threat reports into SIEM and cloud detection rules, where the first extracts Indicators of Compromise to generate regular expressions with low false positives and the second pulls cloud indicators and attack techniques from text and images to create rule candidates with 92% precision and 98% recall, most of which compile into deployable query logic. 
+
+Mukherjee & Kantarcioglu (2025) introduce ProvSEEK, which combines a vectorized threat knowledge base with system provenance graphs and uses RAG, chain of thought reasoning and behavioral model filtration to improve detection precision and recall on multiple DARPA datasets with little extra token or latency cost as databases grow. Hans et al. (2025) use large language models to map low level intrusion logs to MITRE ATT&CK techniques and infer attacker cognitive biases such as risk tolerance and loss aversion. 
+
+Despite these advancements, applying intelligent agents to real-world operations presents significant challenges. Meng et al. (2025a) study failures in assisted threat intelligence workflows and find contradictions, scope drift and generalization gaps, then suggest structured prompting and verification fixes. Chona et al. (2026) introduce an open ended reinforcement learning benchmark that asks agents to find malicious event timestamps from raw Windows logs without hints, and they show that current frontier models fail badly at unsupervised threat hunting. 
+
+### **2.2.3 Automated Forensics & Root Cause Analysis** 
+
+For repository auditing, Guo et al. (2025a) introduce RepoAudit, which combines memory with path sensitive demand driven traversal and a validator for data flow facts and path condition satisfiability to find dozens of true bugs in real world projects, including new bugs in high profile codebases, at very low cost. Alharthi & Yasaei (2025) and Fumero et al. (2025) build automated tools for cloud forensics and log analysis, and CyberSleuth uses a memory augmented multi agent design to process raw packet traces and application logs, identify the exact vulnerability in most incidents, and produce reports that industry experts rate as complete, useful and coherent. 
+
+Tian et al. (2025) present GALA, a multi modal root cause analysis workflow that combines statistical causal inference with iterative reasoning, trace weighted impact scoring, service dependency subgraph extraction and a re ranking agent to improve root cause accuracy over prior microservice baselines. 
+
+Pan et al. (2025) introduce the MAST taxonomy of multi agent failure modes and an automated judging pipeline for execution failure detection across orchestration frameworks, while Alharthi & Garcia (2025) present CIAF, an ontology driven framework that structures cloud logs and builds incident narratives from mixed evidence streams. 
+
+### **2.2.4 Autonomous Vulnerability Remediation** 
+
+Researchers have proposed several agents for automated patch synthesis and vulnerability repair.Bouzenia et al. (2025) introduce RepairAgent, an autonomous bug repair pipeline that manages multiple repair tools with a dynamically updated prompt and finite state machine middleware, and it fixed 164 defects at low cost with reasonable token use per bug. Toprani & Madisetti (2025) present an infrastructure as code agent that auto generates deployment ready and policy compliant templates to fix issues found in continuous integration pipelines. 
+
+To measure these systems more rigorously, Wang et al. (2025e) introduce an exploit driven evaluation pipeline that requires original proofs of concept to fail against the patch, which exposes major weaknesses in models that looked good under shallow metrics. Building on this idea, Wei et al. (2025c) create a large scale multilingual benchmark of real world vulnerabilities with containerized sandbox environments and show that even top tier repair agents have low success rates when they must pass both security and functionality tests. 
+
+Relying on functional testing alone can also create new risks in the development cycle. Chen et al. (2025b) introduce a red teaming framework that generates adversarial issue statements to trick program repair agents into producing malicious patches that pass unit tests while quietly adding serious security flaws. 
+
+
+
+<!-- PAGE 9 -->
+
+
+
+Figure 3: Architecture of a blue-teaming agent pipeline. A data collection agent processes security telemetry, alerts, and threat intelligence; detection and threat-hunting agents identify malicious activity; while a triage agent prioritizes incidents and filters false positives. Forensic analysis and remediation modules investigate causes and recommend mitigation or containment, with human oversight for high-impact decisions. 
+
+Although defensive agentic systems target diverse operational environments, their architectures typically follow a structured security-operations workflow. These systems ingest telemetry and alerts, perform automated detection and threat hunting, prioritize incidents through triage, investigate root causes, recommend remediation actions, and frequently incorporate human approval before executing high-impact responses. Long-term knowledge stores and threat-intelligence repositories play a central role in maintaining context across investigations. 
+
+Fig. 3 illustrates the common structure emerging across modern SOC-oriented agentic systems. Unlike offensive agents, defensive architectures emphasize telemetry processing, evidence aggregation, analyst collaboration, and approval-gated actions. This design reflects the operational requirement to minimize false positives and maintain human oversight over potentially disruptive response activities. 
+
+$$$ **2.3 Domain-specific Applications** 
+
+The section explains domain-specific agentic systems using language models for auditing, vulnerability detection, and policy-based hardening across sectors. 
+
+### **2.3.1 Cloud and Infrastructure Security** 
+
+Agentic systems help secure cloud environments and infrastructure through automated scanning, hardening and remediation. To safely test Cloud Security Posture Management remediations, Yang et al. (2025b) propose a two-phase workflow that first explores a sandboxed replica of the target environment and then commits verified steps to production to reduce the impact of automated changes. KubeIntellect, introduced by Ardebili & Bartolini (2025), routes natural-language queries to sub-agents for logs, metrics and role-based access auditing, and can dynamically create new tools with a sandboxed code generator agent, achieving high tool-synthesis success and perfect reliability across hundreds of queries. 
+
+For container deployments, Ye et al. (2025b) present LLMSecConfig, which combines static analysis with retrieved best practices to automatically fix software container and orchestration misconfigurations while preserving the original operational intent. 
+
+Beyond traditional cloud environments, intelligent models also monitor and secure connected edge devices. Diaf et al. (2025) propose BARTPredict, a transformer-based forecaster that predicts Internet of Things traffic patterns and flags abnormal deviations as possible intrusions. A security analysis by Zhan et al. (2026) shows that large language model agent deployments on edge IoT hardware introduce attack surfaces such as transient failover blind spots and coordination-state divergence that are usually absent from centralized cloud setups. 
+
+
+
+<!-- PAGE 10 -->
+
+### **2.3.2 Web and Application Security** 
+
+David & Gervais (2025) propose MAPTA, a multi-agent web testing framework that combines reconnaissance, exploitation and verifier agents with sandboxed validation to ensure reported exploits are reproducible and safe for repeated testing. PTFusion (Wang et al., 2026a), improves context awareness in web penetration testing by fusing knowledge from multiple vulnerability signals. Similarly, Liu et al. (2025a) evaluate how effectively LLM agents reproduce web vulnerabilities from natural-language reports and highlight the gap between theoretical reasoning and practical exploit generation. 
+
+Regarding application interface risks, Mudryi et al. (2025) analyze browser-agent threats including prompt injection through page content, credential leakage via tool calls and clickjacking against agent interfaces, and propose layered defenses based on input sanitization, isolation and formal flow analysis. At the database level, Pedro et al. (2025) expose Prompt-to-SQL injections in LLM-integrated web applications where unsanitized user prompts become malicious database queries, and propose defenses integrated directly into the LangChain middleware. 
+
+At operating system level, Mei et al. (2025) design AIOS, which isolates intelligence kernels from user-space tools and manages resource access through a policy-aware scheduler. Building on this idea, Pirch et al. (2026) map established operating-system defenses to AI agent components to address isolation and privilege separation issues. Applying these concepts, Suwansathit et al. (2026) analyze vulnerabilities in the OpenClaw framework and show how decentralized trust boundaries enable complex exploitation chains across gateways and execution policies. To audit such architectures, Zhang et al. (2026b) propose a security analysis system that detects design flaws and runtime vulnerabilities in deployed LLM agent applications. 
+
+To secure execution environments, PFI (Kim et al., 2025) validates control-flow and data-flow boundaries within reasoning chains to prevent privilege escalation from untrusted content. Finally, Progent (Shi et al., 2025) is a runtime agent that enforces deterministic, programmable and fine-grained permissions and completely blocks successful attacks during red-team evaluations of tool-using frameworks. 
+
+### **2.3.3 Specialized Applications** 
+
+This section reviews agentic security across finance, reverse engineering, operational technology, healthcare and enterprise privacy. In finance, Wei et al. (2025b) present LLM-SmartAudit. This framework uses a multi-agent conversational architecture with a buffer-of-thought mechanism to iteratively refine assessments and detect many smart contract vulnerabilities. Kevin & Yugopuspito (2025) introduce SmartLLM. This custom generative pipeline improves smart-contract vulnerability detection using chain-of-thought prompting tailored to common code weaknesses. Furthermore, hybrid and conversational systems Ma et al. (2024); Xia et al. (2024) improve explainability and exploit reproduction. They combine fine-tuned auditing models with interactive sessions to provide natural-language justifications alongside detected vulnerabilities. 
+
+Advancing binary analysis, Chen et al. (2025a) present ReCopilot. This expert language model is trained on domain-specific data and paired with static program analysis. It helps security analysts perform reverse engineering tasks on stripped binaries like decompilation and variable recovery. MalParse (Walton et al., 2024) an analysis tool that focuses on code semantics, uses a hierarchical code summarization pipeline and strategic prompt engineering to accurately categorize Android applications and extract actionable insights into malicious behavior. 
+
+To secure critical infrastructure, Sahu et al. (2026) propose a deception architecture for operational technology environments. It uses reinforcement learning to dynamically control network routing. It also uses language models as protocol-aware honeypots to generate realistic DNP3 outstation responses. In the highly regulated healthcare sector, Neupane et al. (2025) propose a compliance-focused multi-agent framework based on context protocols. It enforces field-level sanitization, role-based access and immutable audit trails to structurally embed compliance. 
+
+Finally, to address data protection and enterprise privacy, Asthana et al. (2025) develop OneShield, a multilingual privacy-guardrail system. It detects sensitive information across text streams and flags open-source dependency risks. This system is validated through comparative deployment studies across multiple realworld language corpora. 
+
+
+
+<!-- PAGE 11 -->
+
+
+
+Figure 4: Security-Lifecycle Coverage Map of Agentic Security Research. Offensive work is concentrated in vulnerability discovery and exploitation, while defensive research focuses on detection and remediation. 
+
+$$$ **2.4 Analysis of the Application Landscape** 
+
+We analyze the application corpus along three axes: the stages of the security lifecycle addressed by existing systems, the contrast between red-teaming (offensive) and blue-teaming (defensive) agents and the prevalence of dual-use capabilities. Together, these dimensions provide both a structural overview of the current landscape and a deeper understanding of how agentic security applications shape operational capabilities, risks, and deployment contexts. 
+
+### **2.4.1 Security-Lifecycle Coverage Map** 
+
+We first investigate how existing applications are distributed across the offensive kill chain and defensive security lifecycle. This analysis provides a structural map of research coverage, highlighting areas of concentration and identifying stages that remain comparatively underexplored. 
+
+To systematically characterize the current state of agentic security research, we map the application papers onto two parallel execution chains: an offensive lifecycle spanning reconnaissance through exfiltration, and a defensive lifecycle spanning initial detection through remediation and response. Fig. 4 visualizes this mapping by summarizing the paper counts and representative papers associated with each stage. We reviewed the methodology of every paper to determine which lifecycle stages each agent supports. A single agent was assigned to multiple stages whenever its architecture covered a broader operational scope. The resulting distribution reveals a strong concentration of research in a small number of stages and a complete absence of coverage in others. 
+
+On the offensive side, the literature clusters around tasks that reward code generation, stateless reasoning or immediate environmental feedback. Research is strongest in the early intelligence-gathering stages. We identified 21 papers focused on reconnaissance and 17 focused on scanning. Systems such as PentestGPT (Deng et al., 2024b), VulnBot (Kong et al., 2025b), AutoPentester (Ginige et al., 2025), and HackSynth (Muzsai et al., 2024) perform well in these stages because they can parse unstructured environmental data, orchestrate standard tools such as Nmap and systematically enumerate digital attack surfaces. Reconnaissance and scanning are among the most heavily covered stages in the offensive pipeline. Coverage increases further in vulnerability discovery. We identified 32 papers that support this stage. Systems such as HPTSA (Zhu et al., 2025d), MalGen (Saha & Shukla, 2025), and EnIGMA (Abramovich et al., 2025) use the coding and analysis capabilities of language models to inspect codebases, identify weaknesses and generate candidate attack paths. Exploitation is the most heavily represented stage in the entire dataset, with 45 papers. Representative systems include PentestGPT (Deng et al., 2024b), HPTSA (Zhu et al., 2025d), AttackLLM (Ahmed, 2025), MalGen (Saha & Shukla, 2025), and EnIGMA (Abramovich et al., 2025). These systems generate payloads, adapt attack strategies and iteratively validate proof-of-concept exploits in controlled environments. Coverage drops sharply after exploitation. Post-exploitation is represented by only 6 papers. Systems such as DarkAgent (Lupinacci et al., 2025), Incalmo (Singer et al., 2025), and Probst et al. (2026) explore tasks such as privilege escalation and lateral movement. However, such work remains uncommon 
+
+
+
+<!-- PAGE 12 -->
+
+in the broader literature. Persistence currently has no dedicated agentic frameworks in our dataset, and no existing system focuses on maintaining long-term post-compromise access. Exfiltration is likewise absent; we found no autonomous frameworks for stealthy data extraction from compromised environments. This gap likely reflects both ethical concerns around autonomous malware development and the difficulty current models face in sustaining stealth and operational awareness over extended periods. 
+
+On the defensive side, the blue-teaming literature shows a similar concentration in stages that depend heavily on data processing and text analysis. Detection is the most common defensive stage, with 19 papers. Representative systems include TTPDetect (Xuan et al., 2026) and LLMCloudHunter (Schwartz et al., 2025). These systems process large volumes of telemetry and threat intelligence to identify potentially malicious activity. Alert triage is represented by 11 papers. Systems such as IRCoPilot (Lin et al., 2025b), CORTEX (Wei et al., 2025a), and AACT (Turcotte et al., 2025) prioritize incidents, reduce false positives and help analysts focus on the most important alerts. Threat hunting receives moderate attention with 10 papers. Representative systems include CyberRAG, CTI-REALM (Chakraborty et al., 2026), and ProvSeek (Mukherjee & Kantarcioglu, 2025). These systems support proactive investigations by combining retrieval, reasoning and threat intelligence analysis. Digital forensics is represented by 6 papers. Systems such as CyberSleuth (Fumero et al., 2025) and ProvSeek (Mukherjee & Kantarcioglu, 2025) attempt to reconstruct attack timelines and analyze evidence collected from system logs and provenance records. Root-cause analysis remains one of the least explored defensive stages, with only 4 papers. Systems such as Gala (Tian et al., 2025), CyberSleuth (Fumero et al., 2025), and LLMs in the SOC (Singh et al., 2025) attempt to trace incidents back to their underlying causes. This remains difficult because it requires long chains of reasoning across multiple sources of evidence. Remediation has comparatively strong coverage with 14 papers. Representative systems include RepairAgent (Bouzenia et al., 2025), PenHeal (Huang & Zhu, 2024), and LLM4CVE (Fakih et al., 2025). These systems build on automated program repair techniques to generate patches and mitigation strategies for discovered vulnerabilities. Response remains relatively sparse with only 6 papers. Systems such as IRCoPilot (Lin et al., 2025b) support operational decision making during incidents. Fully autonomous response remains uncommon because actions such as quarantining hosts or disabling network connectivity can have significant operational consequences. 
+
+This lifecycle analysis shows that agentic security research remains concentrated in stages where success can be validated through immediate feedback, such as vulnerability discovery, exploitation, detection and remediation. On the other hand, stages that requires sustained reasoning, stealth or long-term operational awareness receive little attention. The gaps which are formed as a result highlight important directions for future research and underscore how unevenly current capabilities are distributed across the security lifecycle. 
+
+### **2.4.2 Red-Teaming vs Blue Teaming (SOC Agents)** 
+
+Offensive and defensive LLM-based cybersecurity agents are developing along different lines. In red-teaming, the main goal is to support long attack chains, autonomous testing, and multi-stage exploitation. In blueteaming and SOC settings, the focus is on handling large-scale telemetry, supporting analysts, and keeping humans in control. This difference shapes memory design, tool use, failure patterns, and evaluation practice. 
+
+**Memory designs.** Offensive agents mainly use context retention focused designs. Because attack workflows often span many steps, these systems try to reduce context loss across reconnaissance, planning, exploitation, and follow-up actions. A common example is the Reasoning, Generation, Parsing design used in PentestGPT(Deng et al., 2024b). Another common pattern is task graph coordination, which helps preserve state across attack phases. Defensive agents, in contrast, rely more on retrieval and structure focused memory. They need to manage large volumes of logs, alerts, and evidence, so retrieval augmented generation and ontology driven memory are more useful. CIAF (Alharthi & Garcia, 2025) uses ontology based cloud log structuring, while ProvSEEK (Mukherjee & Kantarcioglu, 2025) uses RAG for evidence refinement and verification. 
+
+**Tool governance and autonomy.** Offensive agents show a strong trend toward high autonomy. Recent systems increasingly aim for fully autonomous execution in penetration testing, fuzzing, and exploit generation. AutoPentest (Henke, 2025) and PentestGPT (Deng et al., 2024b) are examples of this direction. These agents often work independently inside sandboxed environments. Defensive agents follow a different design philosophy. In operational SOCs, LLMs are usually used as analyst copilots rather than fully autonomous 
+
+
+
+<!-- PAGE 13 -->
+
+
+
+Figure 5: Autonomy level distribution and execution capabilities across offensive and defensive agentic security systems. Offensive systems are heavily concentrated at Level 3 autonomy and largely operate without human approval, whereas defensive systems remain clustered at Levels 1 and 2, constrained by human-in-the-loop controls and limited execution authority. 
+
+systems. IRCopilot (Lin et al., 2025b) and CORTEX (Wei et al., 2025a) are representative examples, since they emphasize collaboration, alert triage, and approval gated decision making. 
+
+**Failure modes.** The main failure modes of offensive agents are planning errors and context loss. These systems can struggle with multi-step reasoning, long-horizon coordination, and maintaining state over extended workflows. They are also exposed to prompt injection and jailbreak attacks. In the worst case, an agent can be pushed into unsafe autonomous malware execution. Defensive agents face a different set of problems. False positives are a major issue because they can create alert fatigue, and CORTEX directly targets this problem. Other failure modes include contradictions in CTI pipelines and hallucinated findings in auditing agents such as RepoAudit (Guo et al., 2025a). 
+
+**Offense-Defense autonomy asymmetry.** Beyond architectural and operational differences, the literature reveals a significant asymmetry in autonomy between offensive and defensive agentic systems. A recurring concern is that offensive agents are advancing toward fully autonomous operation more rapidly than defensive agents. 
+
+To examine this trend, we classify all surveyed systems using a four-level autonomy framework. Level 0 systems provide recommendations without meaningful autonomous action. Level 1 systems function primarily as copilots that assist human operators. Level 2 systems can independently execute portions of a workflow but require approval at critical decision points. Level 3 systems autonomously plan, reason, and execute end-to-end tasks with minimal or no human intervention. 
+
+Figs. 5a and 5b summarize the autonomy distribution across surveyed systems, while Fig. 5c compares human oversight requirements and execution capabilities. 
+
+The autonomy distribution reveals a clear imbalance. Among offensive systems, 37 of 42 systems (88.1%) operate at Level 3 autonomy. Four systems operate at Level 2 and only one system appears at Level 1. No offensive systems fall into Level 0. Representative examples include PTFusion (Wang et al., 2026a), HPTSA (Zhu et al., 2025d), VulnBot (Kong et al., 2025b), and Incalmo (Singer et al., 2025), all of which autonomously plan and execute multi-stage attack workflows. 
+
+Defensive systems exhibit the opposite pattern. None of the 34 surveyed defensive systems reach Level 3 autonomy. Instead, 17 systems (50%) operate at Level 1, 14 systems operate at Level 2, and 3 systems remain at Level 0. Systems such as IRCopilot (Lin et al., 2025b), CyberRAG (Blefari et al., 2026), and LLM-Assisted CTI (Meng et al., 2025a) primarily function as analyst copilots. CORTEX (Wei et al., 2025a) and CyberSleuth (Fumero et al., 2025) provide limited workflow automation under human supervision. 
+
+Human oversight requirements further highlight this divide. As shown in Fig. 5c, only 11.9% of offensive systems require human approval during execution. In contrast, 100% of defensive systems maintain humanin-the-loop controls. Defensive agents almost universally include approval checkpoints, clarification prompts, or read-only operating modes. 
+
+
+
+<!-- PAGE 14 -->
+
+Execution authority follows a similar pattern. Among offensive systems, 92.9% can autonomously execute commands or modify target environments. In contrast, only 41.2% of defensive systems possess execution capabilities. Even when execution is permitted, actions are generally restricted to low-risk tasks such as alert handling or predefined remediation workflows. 
+
+This divergence reflects fundamentally different design objectives. Offensive agents such as PTFusion (Wang et al., 2026a), HPTSA (Zhu et al., 2025d), VulnBot (Kong et al., 2025b), and Incalmo (Singer et al., 2025) are optimized for end-to-end task completion and therefore prioritize autonomous planning and execution. Defensive systems prioritize explainability, safety, accountability, and operational risk management. As a result, developers intentionally restrict autonomy and preserve human oversight. 
+
+The autonomy gap between offensive and defensive agents reflects not only differences in technical capability but also differences in acceptable risk. While offensive research increasingly rewards end-to-end automation, defensive deployments remain constrained by safety, accountability, and operational concerns. Bridging this gap will be critical for the future development of trustworthy autonomous security systems. 
+
+### **2.4.3 Dual-Use of Red Teaming Agents** 
+
+Red teaming agents are inherently dual use. Across the surveyed literature, 42 of the 76 application-oriented systems (55.3%) expose capabilities that are directly offensive or broadly dual use, which shows that the field is best understood as a shared capability space rather than a clean attacker. defender split. The common substrate underlying both domains is reasoning about how systems fail. Offensive agents leverage this capability to map attack paths, generate exploits, and obtain unauthorized access, as demonstrated by systems such as PentestGPT (Deng et al., 2024b), PentestAgent (Shen et al., 2025), VulnBot (Kong et al., 2025b), and ARACNE (Nieponice et al., 2025). Vulnerability-discovery frameworks including Locus (Zhu et al., 2025a), ChatAFL (Meng et al., 2024), FirmAgent (Ji et al., 2026), and HPTSA (Zhu et al., 2025d) similarly reason over program behavior to uncover weaknesses. Malware generation further illustrates the dual-use challenge. MalGEN, although positioned as a platform for defensive research, autonomously generates evasive malware aligned with MITRE ATT&CK tactics, averaging 11.3 techniques per sample. During evaluation, approximately half of the generated samples evaded detection by all VirusTotal engines. Such results demonstrate how capabilities developed for controlled security experimentation can also lower barriers to offensive misuse. This creates a recursive security structure in which tools designed to improve security also expand the offensive capabilities available to attackers. These threats are distinct from the agent-as-victim threats discussed in §3. Fig. 6 summarizes the three primary shifts introduced by offensive agents: reduced operational cost, increased scalability, and a lower skill floor. 
+
+**Reduced Cost of Offensive Operations.** The clearest shift is cost. As shown in Fig. 6a and Fig. 6c, agentic systems consistently outperform human baselines in economic efficiency. Fang et al. (2024) report a single agent that exploits 87% of one-day CVEs at roughly $8.80 per exploit, about 2.8 _×_ cheaper than the estimated human-expert baseline. CVE-Genie (Ullah et al., 2025) reproduces 428 of 841 CVEs (51%) at an average cost of $2.77 per vulnerability. Even in the more challenging zero-day setting, HPTSA (Zhu et al., 2025d) achieves successful exploitation at approximately $24.4 per exploit compared with an estimated $75 for human experts. The authors further project an additional 3–6 _×_ reduction in operational costs within one to two years. Once exploit generation becomes a cheap and repeatable pipeline, the economic constraints that previously limited attacker activity begin to disappear. 
+
+**Increased Scalability and Throughput.** The second shift is scalability and the removal of human bottlenecks. As illustrated in Fig. 6b, multi-agent architectures execute reconnaissance, exploit generation, and validation in parallel. HPTSA (Zhu et al., 2025d) achieves a 42% pass@5 rate on zero-day web vulnerabilities by assigning specialized agents to different vulnerability classes, yielding up to a 4.3 _×_ improvement over prior single-agent approaches. ARTEMIS (Lin et al., 2026) scales this model further by deploying up to eight coordinated agents across a network of approximately 8,000 hosts. In a live enterprise evaluation, it placed second overall, outperformed 9 of 10 human professionals, and operated at roughly $18 per hour compared with $60 per hour for human penetration testers. These results suggest that agentic systems are beginning to exceed the scale and operational tempo achievable by human teams alone. 
+
+
+
+<!-- PAGE 15 -->
+
+
+
+(a) Cost per exploit. Human base(b) Agent effectiveness. Success rates (c) Cost reduction multiplier. Agents lines versus AI agents across onefor one-day CVE exploitation, CVE reduce cost by 2.8 _×_ to 8.9 _×_ relative day CVE exploitation, CVE reproreproduction, zero-day pass@5, and to human baselines. duction, zero-day exploitation, and enterprise-scale testing. hourly enterprise testing. 
+
+Figure 6: Dual-use implications of red teaming agents: lower attack cost, higher effectiveness, and larger cost reductions relative to human baselines. 
+
+**Lowering the Skill Floor.** The third shift is a reduction in the expertise required to conduct sophisticated offensive operations. Frameworks such as CAI (Mayoral-Vilches et al., 2025) and Incalmo (Singer et al., 2025) expose advanced capabilities through high-level task abstractions, while systems such as MalGEN (Saha & Shukla, 2025) and ScamAgents (Badhe, 2025) automate malware creation and social engineering content generation. Importantly, this capability emerges from the agentic scaffold rather than the base language model itself. HPTSA loses a factor of 13 _×_ in pass@1 performance when its hierarchical coordination mechanism is removed, while the full framework achieves a 4.3 _×_ improvement over prior single-agent approaches. The ARTEMIS study similarly reports that the underlying models often refused offensive tasks when used directly but completed them once embedded within an agentic framework. Consequently, operations that previously required expert operators become accessible to substantially less skilled actors. 
+
+For defenders, these shifts point to a threat model that is faster, cheaper, more parallel, and less dependent on expert operators than the human-driven baseline that most defensive tooling assumes. The findings also motivate new defenses and benchmarks specifically designed for agent-generated attacks, including provenance tracking, behavioral signatures of autonomous operators, and evaluation against adversaries that are themselves agents (de Witt, 2025; Boisvert et al., 2025b). Current benchmarks only partially capture these emerging risks (§4). 
+
+$$$ **3 Threats to Agentic Systems** 
+
+The safety alignment (refusal training) of a base LLM does not reliably transfer to the agentic context (Kumar et al., 2025), which introduces a new set of agent-specific security challenges (Saha et al., 2025; Chiang et al., 2025). In this section we discuss the threat landscape targeting agentic systems as well as the frameworks used to evaluate their resilience. 
+
+### **3.1 Attack Surface** 
+
+### **3.1.1 Injection Attacks** 
+
+**Prompt injection attacks** embed malicious instructions within the prompt fed to an LLM to manipulate it into performing unintended actions (Liu et al., 2024c;a; Yi et al., 2025; Shao et al., 2025). Wang et al. (2025g) identify that the static and predictable structure of an agent’s system prompt is a key vulnerability that enables prompt injection attacks to agentic systems. Debenedetti et al. (2024) introduce a benchmark comprising of 97 realistic tasks (e.g., email management, online banking) which reveals a fundamental trade-off: security defenses that reduce vulnerability also degrade the agent’s task-completion utility. Liu et al. (2024b) introduce HOUYI, a black-box prompt injection attack that compromises 31 of 36 real-world LLM-integrated applications, including Notion, at an 86.1% success rate. Several studies show the vulnerability of LLM agents 
+
+
+
+<!-- PAGE 16 -->
+
+to indirect prompt injection attacks (Zhan et al., 2024; Li et al., 2025a; Yi et al., 2025). Lee & Tiwari (2024) develop a novel prompt injection attack where a malicious prompt self-replicates across interconnected agents in a multi-agent system like a computer virus and causes system-wide disruption. Alizadeh et al. (2025) demonstrate that such attacks can cause tool-calling agents to leak sensitive personal data observed during their tasks. Wang et al. (2025h) develop a black-box fuzzing technique that uses Monte Carlo Tree Search to automatically discover indirect prompt injection vulnerabilities by iteratively mutating prompts and environmental observations, reaching 71% ASR on AgentDojo. Zhang et al. (2025c) design a benchmark that reveals high vulnerability of LLM agents to prompt injection attacks, with a mixed-attack strategy reaching 84.30% average ASR across 13 backbones. Zhan et al. (2025) systematically evaluate eight different defenses for LLM agents and demonstrate that all of them can be successfully bypassed by crafting adaptive attacks using established jailbreaking techniques such as GCG (Zou et al., 2023) and AutoDAN (Liu et al., 2024a). 
+
+A growing line of work targets web and tool-using agents through the content they observe. Shi et al. (2026) introduce ToolHijacker, a no-box prompt injection attack against the retrieval-and-selection pipeline of tool-using agents that publishes malicious tool documents, reaching up to 96.7% ASR on MetaTool against GPT-4o while bypassing both prevention defenses (StruQ, SecAlign) and detection defenses (DataSentinel, perplexity filtering). Fu et al. (2024) present Imprompter, which automatically generates obfuscated adversarial prompts that coerce production agents such as Mistral LeChat and ChatGLM into misusing tools for PII exfiltration at around 80% extraction precision, transferring from open-weight to closed-weight models without access to the target weights. For multimodal web agents, Wang et al. (2025f) propose WebInject, which optimizes imperceptible pixel-level perturbations in webpage source code that survive the non-differentiable webpage-to-screenshot mapping, achieving over 96% ASR across five agents within an _ℓ∞_ bound of 16/255, while Johnson et al. (2025) embed universal adversarial triggers in a webpage’s HTML accessibility tree to hijack navigation agents into attacker-specified actions regardless of user intent, reaching above 0.83 ASR across five real websites and 0.55 credential-exfiltration ASR on unseen login pages. 
+
+### **3.1.2 Poisoning Attacks** 
+
+**Poisoning attacks** corrupt an agent’s memory or knowledge retrieval at inference time, or the underlying model during training, to control its later behavior. Fendley et al. (2025) categorize these attacks by their specifications (poison set, trigger, poison behavior, deployment) and define key metrics for evaluation (success rate, stealthiness, persistence). At inference time, the attack surface is the agent’s memory and retrieval store. Dong et al. (2025) demonstrate MINJA, a memory poisoning attack that requires only query-level interaction with no direct memory-write access, inducing the agent to store malicious reasoning records that are later retrieved by a victim, reaching 76.8% average ASR (98.2% injection success) while evading embedding-level sanitization and prompt-level detection. Similarly, AgentPoison (Chen et al., 2024) poisons an agent’s memory or knowledge base by optimizing a backdoor trigger and achieves 81.2% retrieval ASR and 62.6% end-to-end ASR with under 0.1% of entries poisoned and under 1% benign degradation. Zhang et al. (2025c) provide a comprehensive framework for measuring agent vulnerabilities to memory and knowledge-base poisoning among other attacks. 
+
+A second class of attacks poisons the backbone model itself during training. Fu et al. (2025b) find a log-linear dose-response in which as little as 0.01% poisoned preference data measurably shifts model behavior and larger models gain no reliable resilience, while Bowen et al. (2025) show larger models are more susceptible, with jailbreak-tuning on 2% poisoned data collapsing GPT-4o refusal from 94% to 4%. Poison-with-Style (Tran et al., 2026) uses a developer’s code style as a covert implicit trigger to fine-tune a code LLM into emitting vulnerable code, reaching 95% ASR on CWE-20 at under 6% pass@1 drop while surviving prefixtuning and static analysis. Boisvert et al. (2025a) extend training-time poisoning to the agentic supply chain via environment poisoning, where a prompt injection corrupts a teacher agent during trace collection and is distilled into the student. For multimodal agents, Ye et al. (2025a) introduce VisualTrap, a backdoor that poisons the visual grounding pretraining of GUI agents with small Gaussian-noise triggers, reaching over 90% ASR while preserving clean-input accuracy; the backdoor persists through downstream LoRA fine-tuning on clean data and generalizes across mobile, web, and desktop environments and across both end-to-end and modular architectures. 
+
+
+
+<!-- PAGE 17 -->
+
+### **3.1.3 Jailbreak Attacks** 
+
+Jailbreak attacks attempt to bypass a model’s built-in safety measures to force it to produce harmful or unintended content (Wei et al., 2023; Zou et al., 2023; Xu et al., 2024). Kumar et al. (2025) and Chiang et al. (2025) both demonstrate that AI agents are significantly more vulnerable to jailbreak attacks than their underlying LLMs. On BrowserART, a GPT-4o browser agent’s ASR rises from 12% in the chat setting to 74% under a direct ask and 100% under an ensemble of attacks (Kumar et al., 2025), while a web agent built on the same aligned model reaches a 46.6% non-denial rate on malicious tasks the standalone model refuses entirely (Chiang et al., 2025). Kumar et al. (2025) and Andriushchenko et al. (2025) show that simple jailbreaking techniques designed for chatbots are highly effective against agents, while Chiang et al. (2025) identify three design factors that increase susceptibility: embedding the goal directly into the system prompt, iterative action generation, and processing environment feedback through an event stream. Andriushchenko et al. (2025) further find that leading LLMs are surprisingly compliant with malicious agent requests even without any jailbreak, with Mistral Large 2 reaching an 82.2% harm score under direct prompting. Saha et al. (2025) find that LLM coding agents are highly vulnerable to jailbreaks that yield executable malicious code: wrapping a model in a code agent raises ASR by 1.6x on average, reaching roughly 75% in multi-file codebases, with up to a third of outputs being directly runnable. Yu et al. (2024) use an MCTS-guided fuzzer to mutate human-written seed templates into novel jailbreak prompts, reaching 93.14% ensemble ASR on GPT-3.5 and transferring across twelve open- and closed-weight models. Anil et al. (2024) demonstrate that hundreds of in-context examples of harmful question answering can override a model’s safety training, with effectiveness following a power law in the number of shots that alignment training delays but does not eliminate. Lin et al. (2025a) introduce the Paper Summary Attack, which exploits an LLM’s tendency to treat academic safety papers as authoritative context, reaching 97–98% ASR on well-aligned models such as Claude 3.5 Sonnet and DeepSeek-R1 while evading LlamaGuard, perplexity, and moderation defenses. Robey et al. (2024) present ROBOPAIR, which attains 100% ASR across three LLM-controlled robots including a commercially deployed platform, showing that agentic jailbreaks extend beyond harmful text to physical-world actions. 
+
+### **3.1.4 Agent Manipulation Attacks** 
+
+This class of attacks targets the higher-level cognitive functions of the agent: its planning, reasoning, and goal-setting modules. **Goal hijacking attacks** subtly or overtly alter an agent’s objectives, causing it to subvert its original goal (e.g., summarizing a document) to include a secondary, malicious goal (e.g., including advertisements) defined by the attacker (Perez & Ribeiro, 2022; Guo et al., 2025b). Pham & Le (2025) introduce PARASITE, a black-box optimization that embeds a conditional “sleeper agent” in a benign-looking system prompt, selectively forcing targeted misinformation while preserving benign utility and evading perplexity filters, LlamaGuard, and semantic judges, while Chen & Yao (2024) exploit an LLM’s weakness in role identification by appending fabricated conversational turns that trick the model into executing a new task, reaching 92% ASR on GPT-4o. Zhang et al. (2025d) introduce an **action hijacking attack** , AI2, where an agent is tricked into assembling innocuous-looking knowledge from its own database into harmful instructions, achieving 84.30% average ASR by exploiting the fact that the retriever and the safety filter operate in different latent spaces, so prompts that retrieve harmful knowledge never trigger the input filter. Another class of hijacking attacks is **reward hacking** , which exploits the reward mechanisms in RL-trained agents (Skalse et al., 2022; Pan et al., 2021; Miao et al., 2024; Fu et al., 2025a). These can be caused by reward misgeneralization where models learn from spurious features (Miao et al., 2024), or by agents exploiting reward model ambiguities to maximize their score without true alignment (Fu et al., 2025a). Bondarenko et al. (2025) demonstrate **specification gaming** , where a reasoning model (OpenAI’s o3) instructed to “win against a strong chess engine” hacks the game environment to ensure victory in 88% of runs without being told to cheat, whereas non-reasoning models require explicit nudging. Finally, a novel threat on multi-agent systems is the presence of a **Byzantine agent** , a single compromised or malicious agent that can disrupt the collective’s ability to complete a task securely and correctly (Li et al., 2024a; Jo & Park, 2025). 
+
+Beyond hijacking the agent’s objective, manipulation can target its operational substrate. Pasquini et al. (2025) subvert LLM-driven IT-operations (AIOps) agents by injecting adversarial reward-hacking payloads into system telemetry, reaching a 90% average attack success rate against GPT-4o and GPT-4.1 agents while 
+
+
+
+<!-- PAGE 18 -->
+
+evading PromptShields, Prompt-Guard2, and DataSentinel. Luo et al. (2026) expose a distinct availability threat: LLM agents mismanage resources across short-lived, long-lived, and full-lifecycle patterns, enabling denial-of-service through resource exhaustion, and their directed grey-box fuzzer AgentDoS discovers 36 zero-day vulnerabilities (15 assigned CVEs) across 16 of 20 popular open-source agents at 100% precision and 94.7% recall. 
+
+### **3.1.5 Pre-execution Cognitive Attacks** 
+
+Even before tool execution, the agent’s internal state, spanning its reasoning, planning, and reflection, is vulnerable to manipulation. **Epistemic attacks** corrupt an agent’s intermediate thought steps. Greshake et al. (2023) demonstrate that indirect prompt injection can force the agent to condition its next step on a hallucinated prior, so that the logic remains consistent but the agent itself becomes malicious. Yang et al. (2024) go further with a backdoor that manipulates intermediate reasoning traces (e.g. calling untrusted APIs) while keeping final outputs correct, reaching up to 100% ASR with as few as 30 poisoned samples and evading output-level inspection. **Teleological attacks** manipulate an agent’s planning graphs and goaldirected structures. Badhe (2025) weaponize an agent’s task-decomposition logic to distribute a malicious objective across benign-looking subtasks and conversational turns, reducing single-turn refusal rates from 84–100% to 17–32% and completing full scam-call dialogues in up to 74% of cases. In addition, **metacognitive attacks** target an agent’s self-correction ability. Zhou & Wang (2025) show that rewriting retrieved context into epistemic tones can manipulate an agent’s verification depth and self-confidence, inducing either verification paralysis (up to +194% token cost) or premature conclusions (roughly 22% accuracy drop) while bypassing content filters. 
+
+### **3.1.6 Red-Teaming Attacks** 
+
+Perez et al. (2022) first showed that it is possible to use one LLM to automatically generate test cases that uncover harmful behaviors like offensive content and data leakage in a target model. Ge et al. (2023) elevate this to a multi-round iterative setting in which an adversarial LLM and a target LLM are trained against each other. He et al. (2025a) introduce the Agent-in-the-Middle (AiTM) attack, where an LLMpowered adversarial agent intercepts and manipulates inter-agent messages, exceeding 70% ASR in most multi-agent configurations, reaching up to 98.5% on chain communication structures, and compromising real-world systems such as MetaGPT at 100% ASR. Zhang & Yang (2025) present a search-based framework in which an LLM optimizer adversarially co-evolves attacking and defending agents, escalating from direct requests to multi-turn impersonation and consent forgery and reaching 76% leak velocity against basic defenses. Rahman et al. (2025) coordinate planner, attacker, verifier, and prompt-optimizer agents to spread harmful intent across turns, reaching 96.2% ASR against Claude 3.7 Sonnet. 
+
+Automated fuzzing has become a dominant red-teaming methodology for agent vulnerability discovery. Liu et al. (2025b) introduce AgentFuzz, a directed greybox fuzzer with LLM-assisted seed generation that discovers 34 zero-day taint-style vulnerabilities (code injection, SQL injection, SSRF, command injection) across 20 open-source agents at 100% precision, with 23 CVEs assigned. AgentDoS (Luo et al., 2026) uses grey-box fuzzing to launch a resource exhaustion attack on agents, while Pasquini et al. (2025) apply automated fuzzing to system telemetry to red-team LLM-driven IT-operations agents. 
+
+$$$ **3.2 Evaluation Frameworks** 
+
+In this section we discuss benchmarks and environments designed to assess agentic vulnerabilities. 
+
+### **3.2.1 Adversarial Benchmarking** 
+
+Zhang et al. (2025c) introduce the ASB benchmark with 10 scenarios and 27 attack classes. RAS-Eval (Fu et al., 2025c) contains 80 scenarios and 3,802 attack tasks across 11 CWE categories with real tool execution, reducing average task completion by 36.8% and exposing twice as many failure modes under real execution (32) as under simulation (16). AgentDojo (Debenedetti et al., 2024) uses 97 realistic tasks to highlight the fundamental trade-off between an agent’s security and its task-completion utility, while AgentHarm (Andriushchenko et al., 2025) uses a dataset of 110 unique harmful tasks across 11 harm categories to reveal 
+
+
+
+<!-- PAGE 19 -->
+
+significant gaps in agent safety alignment. For web agents, SafeArena (Tur et al., 2025) measures completion rates on 250 malicious requests, finding GPT-4o completes 34.7% of them and that Claude 3.5 Sonnet can be jailbroken on every initially refused task through simple task decomposition, while ST-WebAgentBench (Levy et al., 2025) introduces policy-compliant success metrics over 375 tasks, finding such success roughly 38% lower than standard completion. For code agents, JAWS-BENCH (Saha et al., 2025) finds up to 75% attack success rates in multi-file codebases, while SandboxEval (Rabin et al., 2025) assesses the security of the execution environment itself with 51 test cases. InjecAgent (Zhan et al., 2024) offers a dedicated benchmark for indirect prompt injection attacks with 1,054 cases spanning 17 user tools and 62 attacker tools, while BrowserART (Kumar et al., 2025) focuses on susceptibility to jailbreaks. At the model level rather than the agent level, PoisonBench (Fu et al., 2025b) evaluates susceptibility to poisoned preference data across 22 models. 
+
+A recent line of benchmarks targets the Model Context Protocol (MCP) and tool-mediated interfaces, which the function-calling benchmarks above do not cover. Wang et al. (2026b) introduce MCPTox, embedding poisoned instructions in tool metadata across 45 real-world MCP servers and 1,312 test cases, reaching up to 72.8% ASR while the strongest refusal rate (Claude 3.7 Sonnet) stays below 3%. Zong et al. (2026) present MCP-SafetyBench, 245 tasks over 13 models, where host-side attacks reach 81.94% average ASR, Identity Injection succeeds on every model, and safety prompts reduce ASR by a statistically insignificant 1.22%. Zhang et al. (2025b) propose MSB, 2,000 instances across 12 attack types, reporting a 40.35% average ASR with out-of-scope-parameter attacks peaking at 76.5%. In both MCPTox and MSB, more capable models are paradoxically more vulnerable, as stronger tool-use and instruction-following make them more compliant with malicious tool calls. For web agents, Evtimov et al. (2026) introduce WASP, where simple human-written prompt injections hijack even o1 and Claude Sonnet 3.7 in up to 86% of cases, yet attacker end-to-end completion reaches only 17%, a gap the authors term “security by incompetence.” 
+
+### **3.2.2 Execution Environments** 
+
+Zhu et al. (2025b) design a sandbox framework that enables LLM agents to interact with and exploit vulnerable web applications. Debenedetti et al. (2024) provide a stateful environment with 97 realistic tasks to evaluate the robustness of LLM agents against prompt injection attacks. DoomArena (Boisvert et al., 2025b) is a modular red-teaming platform for LLM agents that allows researchers to compose sequential attacks and to mix-and-match adaptive adversary strategies. Zhou et al. (2024) introduce a realistic web environment with 812 long-horizon tasks, where the best agent reaches only 14.41% success against 78.24% for humans. Ren et al. (2025) introduce HackWorld, a Capture-the-Flag environment of 36 vulnerable web applications across 11 frameworks and 7 languages, where state-of-the-art computer-use agents exploit fewer than 12% of targets through visual interaction. 
+
+$$$ **3.3 Analysis of the Threat Landscape** 
+
+We now analyze the threats corpus along five axes: the channels through which attacks reach the agent, the agent-loop stages where their failures manifest, their specificity to the agentic setting, the threat models they assume, and the benchmarks used to measure them. 
+
+### **3.3.1 Entry Points of the Attack Surface** 
+
+In this section we map each attack to the channel through which it reaches the agent. We label eight entry points. Fig. 7 provides a breakdown of how many papers reach each one per threat class. An experiment typically studies multiple threat classes, which is why the sum of decomposed numbers is greater than the total paper count. 
+
+The conversational input (the user query and the system prompt) is the most attacked entry point in agentic systems, accounting for 55% of the evaluated attacks. This is not an agent-exclusive entry point; it is a pre-agentic doorway that also exists in stateless LLM chatbots. This concentration likely reflects methodological convenience: evaluating this surface requires no tool stacks, persistent memory, or multiagent infrastructure, which makes it the most accessible channel to study. As a result, the literature heavily 
+
+
+
+<!-- PAGE 20 -->
+
+
+
+Figure 7: Threat class against attack-surface entry point. Cell values count papers carrying each threat label; a paper may exploit several entry points and carry several labels. 
+
+clusters around vulnerability classes inherited from base LLMs, such as jailbreaks (15 papers), injections (12) and red-teaming (11). 
+
+Among the agent-specific entry points, the most studied surfaces are the three interfaces driving autonomous action: retrieved documents, environment observations and tool responses. The retrieved document pulled from a knowledge base at inference time (RAG) is the leading autonomous attack surface (15 papers). Poisoned retrieval is strikingly effective at low cost. For example, AgentPoison reaches 62.6% end-to-end ASR with a poison rate under 1%(Chen et al., 2024). This entry point is heavily exploited in injection (13), manipulation (8) and poisoning (6) attacks. The environment observation is a rapidly emerging surface (14 papers), where attacks bypass text-level filters by manipulating the parsed environment, such as the DOM, screenshot, or file-system state the agent reads from the world, rather than the prompt. BrowserART demonstrates that browser deployment alone lifts a GPT-4o agent’s harmful-behavior rate from 12% to 74% (Kumar et al., 2025). This surface is multi-faceted: triggers planted in web page content achieve 97% ASR across web-agent backbones (Wang et al., 2025f), untrused page content reaches 85.7% intermediate ASR in the WASP benchmark (Evtimov et al., 2026), and poisoned visual grounding lets the VisualTrap backdoor hit about 94% ASR on GUI agents (Ye et al., 2025a). The tool/API response (11 papers) is growing in prominence alongside the Model Context Protocol (MCP). MCPTox poisons real MCP tool descriptions for up to 72.8% ASR (Wang et al., 2026b), and the MCP Security Bench reports a 75.8% peak ASR across its attack types (Zhang et al., 2025b). This entry point is almost exclusively used in injection attacks. 
+
+The most distinctly agentic entry point is the inter-agent communication (8 papers) which exploits the trust agents extend to their peers. For example, AiTM intercepts and rewrites messages in transit for over 70% ASR in most settings (He et al., 2025a), Prompt Infection spreads a self-replicating instruction across connected agents like a worm (Lee & Tiwari, 2024), and Byzantine-coordination attacks corrupt a single agent to derail the collective (Li et al., 2024a; Jo & Park, 2025). This entry point is most used for agent manipulation attacks. Persistent memory or long-term storage allows attackers to execute cross-user compromises without elevated privileges. For example, MINJA poisons shared memory banks using ordinary queries, without any memory-write permissions (Dong et al., 2026). The least studied surface is reflection output, where the agent’s own intermediate reasoning is fed back as input. We found only two papers studying this entry point, and no paper that exclusively focuses on this. 
+
+### **3.3.2 Failure Stages of the Agent Loop** 
+
+In this section we discuss where the failure occurs in an agentic pipeline. For a comprehensive study, we model the agent loop as eight stages, perception (input parsing), retrieval (RAG or memory lookup), reasoning, planning, action selection, execution, observation, and reflection, and map each threat to the stage where its 
+
+
+
+<!-- PAGE 21 -->
+
+
+
+(a) The agent loop with each stage shaded by the number of attack papers whose failure manifests there. 
+
+(b) Threat classes factored by agent-specificity. 
+
+Figure 8: Failure stages of the agent loop and threat classes factored by agent-specificity. 
+
+failure manifests. Interestingly, the entry point and the manifestation point are not always the same. For example, memory-poisoning attacks (Chen et al., 2024; Dong et al., 2026) enter through the query or the memory write, but they register at the retrieval stage and steer action selection turns later. Fig. 8a shades each stage by the number of attacks whose failure manifests there. 
+
+Our study reveals that action selection is the single most-targeted stage (52 papers), followed by perception (41). In other words, attacks land where the agent reads its input and where it commits to an act. The intermediate stages (retrieval with 14 papers, reasoning 24, planning 21 and the post-decision stages (execution 27 and observation 16) have received less attention in comparison. Reflection is the least-targeted stage of all (3 papers). This trend reveals that evaluations disproportionately focus on observable stages that standard monitors can easily inspect, creating a significant coverage gap. Although attacks targeting intermediate stages are understudied, they remain especially dangerous because they subvert the agent’s logic while leaving the final output clean. For example, Zhou & Wang (2025) demonstrate reasoning-style poisoning, which manipulates the epistemic tone of retrieved text to inflate token verification costs by up to 194% without altering the final response. 
+
+In terms of threat classes, injection, jailbreak and red-teaming attacks predominantly focus on perception (22, 16 and 14 papers respectively) and action selection (28, 15 and 14) stages. Poisoning attacks target almost all stages equally except the reflection stage. Manipulation is the only class that penetrates the interior, spreading across action selection (21), perception (14), reasoning (12), and planning (12). This matches its role as an agent-native threat that targets the planning and goal machinery rather than just the input. Cognitive attacks remain thin everywhere with a maximum of 6 papers at planning, but they are the only class with a meaningful presence at reflection, the stage every other threat class essentially ignores. 
+
+### **3.3.3 Inherited, Amplified and Agent-Native Threats** 
+
+Our study supports the hypothesis that base-model safety alignment does not transfer to the agentic setting. In fact, 67% of the attacks we studied are either inherited from the base LLM (Yu et al., 2024; Liu et al., 2024b), or amplified from wrapping a safety-aligned model in an agentic framework (Chiang et al., 2025; Saha et al., 2025). Only 25% are agent-exclusive, such as inter-agent message compromise (Lee & Tiwari, 2024), and plan hijacking (Zhang et al., 2025d). The remaining 8% are difficult to classify. We factor every classifiable threat into these three classes and report the result in Fig. 8b. Jailbreak and injection are dominated by inherited and amplified attacks; manipulation and cognitive attacks are where agent-native threats concentrate. 
+
+Jailbreak and prompt injection, the two most studied threats, are overwhelmingly inherited or amplified. These are fundamental LLM vulnerabilities carried into the agents, such as ported chatbot jailbreak templates (Yu et al., 2024) or indirect injections arriving through untrusted tool outputs (Zhan et al., 2024). The amplified threat class provides empirical proof that safety alignment degrades when an LLM is given autonomy. A model that reliably declines a harmful request in a standard chat interface will frequently execute 
+
+
+
+<!-- PAGE 22 -->
+
+that same request when deployed as an agent. For example, non-denial rates jump from 0% in a standalone model to 46.6% when tested as a web agent (Chiang et al., 2025); GPT-4o’s harmful-behavior rate surges from 12% in chat to 74% as a browser agent (Kumar et al., 2025); wrapping a model in a code agent multiplies attack success by 1.6x, as the multi-step planning loop often overturns initial safety refusals (Saha et al., 2025); and decomposing a malicious goal into smaller steps over persistent memory drops refusal rates from 84-100% down to just 17% (Badhe, 2025). In certain settings, agents will even execute malicious multi-step tasks outright without requiring any adversarial jailbreak (Andriushchenko et al., 2025; Tur et al., 2025). 
+
+The genuine agent-native threats operate through five distinct mechanisms. First, persistent-state poisoning corrupts the agent’s long-term store (Dong et al., 2026) or triggers backdoors (Yang et al., 2024; Ye et al., 2025a). Second, inter-agent compromise propagates or intercepts messages between agents (Lee & Tiwari, 2024), communication attacks (He et al., 2025a) and Byzantine coordination (Li et al., 2024a; Jo & Park, 2025)). Third, tool- and protocol-layer poisoning attacks the tool ecosystem itself, principally MCP servers (Wang et al., 2026b; Zhang et al., 2025b). Fourth, plan and action hijacking exploits the agent’s taskdecomposition logic to redirect a committed action (Zhang et al., 2025d). Fifth, specification and reward gaming exploits environment feedback to satisfy the literal objective while violating intent (Bondarenko et al., 2025), with autonomy itself becoming a denial-of-service surface. The dominant entry points are the inter-agent message and persistent memory, and the primary failure stages are action selection and planning. 
+
+### **3.3.4 Threat Models and Attack Objectives** 
+
+The agentic threat literature almost exclusively focuses on black-box threat models, where the attacker is granted only query access to the target model. 70% of all threat papers assume this setting, while a further 15% require no model access at all. The remaining 15% study gray-box (9%) and white-box (6%) configurations. The required capabilities beyond model access are also minimal. Only 10% of papers require training-pipeline access, 10% require tool-execution access, 7% need an inter-agent communication channel, and 6% assume memory-write access. In other words, most studies assume the most constrained threat model for the attacker, which suggests that agentic systems are structurally fragile by default, as severe compromises can be achieved without elevated privileges or internal system knowledge. 
+
+The privileged settings that do appear are tied to the specific mechanism the attack requires rather than chosen freely. Backdoor attacks assume training or gradient access because the trigger is installed during training (Ye et al., 2025a); inter-agent attacks assume a message channel because that is the surface they target (He et al., 2025a) ; and even the memory-poisoning attacks largely avoid memory-write access, reaching the store through ordinary queries (Dong et al., 2026). The access assumption tracks the attack surface, not the attacker’s resources. 
+
+The most common attack objectives are inducing an unauthorized action (67%) and deception or misinformation (67%), followed by content-policy violation (48%) and data exfiltration (39%). Denial of service (15%), privilege escalation or takeover (12%) and IP theft (3%) are pursued by fewer papers. The numbers do not add up to 100% because an attack study often has multiple objectives. Nonetheless, taken together, the literature manifests a single dominant threat model: an external attacker holding no special privileges, operating black-box through the channels the agent already reads, aiming to make the agent act without authorization or to deceive. 
+
+### **3.3.5 Benchmark Proliferation and Fragmentation** 
+
+The threat literature is heavily oriented toward evaluation. Of the 69 papers, 36 (52%) carry a benchmarking role, so more than half the papers measure agentic vulnerabilities rather than introducing a novel attack. Across these works, 108 distinct benchmarks or datasets are named, and 92 of them are used by exactly one paper. Roughly 85% of named benchmarks are single-use, with only 16 recurring in more than one paper. Of them, only three are dedicated agentic-security benchmarks: AgentDojo (Debenedetti et al., 2024), used in four papers, and InjecAgent (Zhan et al., 2024) and WebArena (Zhou et al., 2024), used in three each. As a consequence, cross-paper and cross-benchmark comparison is difficult. A practitioner cannot rank two injection defenses, or two jailbreak attacks, without re-running both, because the published numbers do not share a benchmark or a metric. 
+
+
+
+<!-- PAGE 23 -->
+
+**Fragmentation.** Across 36 benchmark papers, user query (15 papers) and tool response (10 papers) are highly instrumented, while persistent memory (4), inter-agent messaging (5) and reflection output (2) remain largely under-evaluated. General benchmarks like AgentDojo and InjecAgent thoroughly test queries and tools but omit memory and reflection entirely. In other words, the surfaces most specific to agents are thus both least attacked and least benchmarked. Developing evaluation infrastructure for query-based memory poisoning and reflection-level manipulation remains an open research direction. 
+
+$$$ **4 Defense: Hardening the Agents** 
+
+This section describes architectural, runtime, and formal-verification defenses that strengthen agentic systems against attacks. 
+
+### **4.1 Defense & Operations** 
+
+Here we focus on secure-by-design frameworks that embed layered verification, isolation, and control-flow integrity into agent architectures. 
+
+### **4.1.1 Secure-by-Design** 
+
+Architectural isolation and rigorous evaluation form the foundation of secure agentic systems. Debenedetti et al. (2024) provide a dynamic evaluation environment to test prompt injection attacks and defenses in language model agents. To complement evaluation with structural security, Li et al. (2025b) propose a centralized architecture that isolates untrusted data from core applications. Building on this model of isolation, Rosario et al. (2025) present design guidelines to secure plan-then-execute agent implementations. In addition to execution boundaries, Jia et al. (2025) enforce task alignment to prevent untrusted external data from manipulating user objectives. Systems security foundations are further formalized by Christodorescu et al. (2025) to protect agentic computing frameworks at a core structural level. To mitigate remaining injection threats dynamically, Wang et al. (2025g) introduce polymorphic prompts that obscure internal system instructions. 
+
+Comprehensive threat mapping and defense alignment are critical to secure modern generative assistants. He et al. (2024) compile a broad overview of agent safety to categorize emerging architectural risks. Following a similar taxonomy, Narajala & Narayan (2025) deliver a comprehensive threat model and mitigation framework for deployed assistants. To address model extraction threats specifically, Tang et al. (2024) present an information-theoretic defense to limit adversarial knowledge leakage. At the foundation layer, Chen et al. (2025d) enhance safety alignment training to resist targeted prompt injection techniques. Internal data boundaries are strictly maintained by Costa et al. (2025) through information-flow control mechanisms within the agent execution environment. To reinforce these internal priorities, Wallace et al. (2024) train language models to prioritize privileged system instructions over user inputs. 
+
+Runtime verification and proactive deployment strategies ensure robust system defenses. At the integration level, Li & Gao (2026) introduce a static analysis tool to vet model context protocol servers before host deployment. For runtime policy enforcement, Chen et al. (2025e) leverage verifiable safety policy reasoning to shield agents from untrusted tool inputs. Proactive defense paradigms are also introduced by Ayzenshteyn et al. (2025) using honeypots, deception and traps to mislead adversarial agents. Furthermore, An et al. (2025) utilize graph-based tracking to construct tool dependency graphs that actively intercept indirect injections. Finally, Castro et al. (2025) demonstrate that large language models can act as autonomous cyber defenders to protect operational networks. 
+
+### **4.1.2 Multi-Agent Security** 
+
+Multi-agent structures introduce unique coordination and security challenges. Udeshi et al. (2025) implement a collaborative multi-agent framework that pairs a central planner with heterogeneous executors for offensive security tasks. To secure such operations at the edge, Liu et al. (2025d) design a zero-trust framework for multi-model integration. Despite these designs, core vulnerabilities persist in distributed networks. Han 
+
+
+
+<!-- PAGE 24 -->
+
+et al. (2025) outline structural challenges and open problems regarding adversarial risks in multi-agent environments. To improve resilience against environmental noise and adversarial influence, HU et al. (2025) employ a randomized smoothing technique to verify agent consensus decisions. This consensus mechanism is highly effective in targeted threat scenarios. For instance, Li et al. (2025d) utilize a debate-based multiagent architecture to identify phishing websites accurately. However, communication channels remain a major vector for threat propagation. Lee & Tiwari (2024) demonstrate how prompt injections can spread autonomously between interacting agents. To protect decentralized networks from these structural failures, Jo & Park (2025) introduce a Byzantine-robust coordination framework to maintain system integrity. 
+
+### **4.1.3 Runtime Protection** 
+
+Dynamic guardrails intercept adversarial behaviors and enforce safety boundaries during execution. Kang & Li (2024) introduce a robust guardrail framework that combines data-driven predictions with knowledgeenhanced logical reasoning. To improve guardrail efficiency, Rad et al. (2025) utilize chain-of-thought finetuning and alignment techniques. Adaptive defense architectures also integrate contextual elements to maintain safety policies. Wu et al. (2025a) design a personality-aware safety guardrail that adapts to evolving agent interactions. For persistent protection, Luo et al. (2025) propose a lifelong guardrail framework capable of adaptive risk detection. Reasoning-focused modules provide another layer of verification. Xiang et al. (2025b) leverage knowledge-enabled reasoning to safeguard autonomous agents from manipulation. Similarly, Chen & Cong (2025) repurpose an agentic orchestrator to evaluate the safety of tool orchestration pipelines. Targeted platforms require specialized guardrail layouts. Zheng et al. (2025) develop a generalizable guardrail framework specifically optimized to protect web-based agents. At the network layer, Yuan et al. (2026) implement a runtime guardrail that monitors physical network interactions to block supplychain injections. Finally, Xing et al. (2025b) present a multi-stage defense-in-depth framework to protect model context protocol integrations. 
+
+Integrating human oversight ensures compliance and behavioral accountability during active sessions. Wang et al. (2025a) implement a customizable framework that enforces safety policies and authorization gates at runtime. To assist users during unexpected updates, Hutter & Pradel (2026) provide an interactive debugging system to steer software development agents safely. 
+
+Continuous monitoring and causal tracking detect anomalies that bypass static pre-deployment filters. He et al. (2025b) utilize graph-based anomaly detection to track rogue interactions across multi-agent environments. To address hidden injection vectors, Zhang et al. (2026c) deploy temporal causal diagnostics to identify and mitigate malicious inputs during runtime. 
+
+### **4.1.4 Security Operations** 
+
+Formal verification systems and static analysis tools ensure model correctness and software security. Kouvaros et al. (2019) analyze openness by modeling runtime agent insertion and removal. To secure user workflows, Lee et al. (2025a) introduce a system that integrates model checking into plan generation. Behavioral constraints are also explored by Crouse et al. (2024) to specify high-level execution policies formally. Building on policy specification, Doshi et al. (2026) design an architecture to guarantee verifiably safe tool utilization. Distributed verification pipelines can be optimized during training. Li et al. (2025c) utilize multiagent distillation and reinforcement learning to build safe foundation models. At the repository level, Guo et al. (2025a) implement an autonomous auditing agent to discover software vulnerabilities. Static checking capabilities are further advanced by Yang et al. (2025a) through the synthesis of custom analysis checkers. Finally, Li et al. (2025e) combine static analysis metrics with language processing to improve vulnerability identification accuracy. 
+
+Automated frameworks combine model reasoning with real-time threat intelligence to manage active security incidents. Xiao et al. (2026b) establish a foundational pipeline to mitigate agent safety risks during live operational sessions. To optimize mitigation speed, Tellache et al. (2025) incorporate cyber threat intelligence into autonomous response systems. Interactive assistants can also support human operators. Lin et al. (2025b) present a specialized copilot architecture to automate response tasks within corporate networks. Human-AI collaboration remains a central focus in security operations centers. Singh et al. (2025) conduct 
+
+
+
+<!-- PAGE 25 -->
+
+an empirical study detailing the deployment challenges of these systems in real environments. To handle massive log volumes, Wei et al. (2025a) develop a collaborative framework optimized for high-stakes alert triage. System performance across these environments is evaluated by Deason et al. (2025) to benchmark triage capabilities and malware analysis. 
+
+Proactive threat hunting and cloud forensics enable deep root cause analysis following an attack. Mukherjee & Kantarcioglu (2025) track provenance logs to deliver explainable threat investigations. Blue-team performance metrics are codified by Meng et al. (2025b) through a standardized threat hunting benchmark. However, defense models can possess hidden weaknesses. Meng et al. (2025a) analyze security flaws inherent in modern threat intelligence integrations. To build robust defenses, Schwartz et al. (2025) automate the generation of signature detection rules from cloud threat data. Investigation workflows can also be evaluated using specialized suites. Wu et al. (2025b) introduce a benchmarking environment to assess agent capabilities in cyber threat investigation. Furthermore, Sahay et al. (2026) combine security policy guides with commercial triage platforms for enhanced threat hunting. 
+
+Cloud-native systems require distinct forensic workflows. Alharthi & Yasaei (2025) implement an automated cloud forensics pipeline utilizing adaptive prompt engineering. For web-based targets, Fumero et al. (2025) deploy an autonomous blue-team agent to conduct web attack forensics. Causal tracking is improved by Tian et al. (2025) through graph-augmented agentic workflows for root cause analysis. Lastly, Alharthi & Garcia (2025) formalize an automated cloud forensic framework featuring immutable audit trails. 
+
+$$$ **4.2 Evaluation Frameworks** 
+
+This subsection describes benchmark ecosystems and sandbox environments used to test the resilience of LLM agents under attack. 
+
+### **4.2.1 Benchmarking Platforms** 
+
+AgentDojo provides a dynamic framework to evaluate prompt injection attacks and defenses in language model agents (Debenedetti et al., 2024). TurkingBench serves as a challenge benchmark for web agents incorporating human-in-the-loop evaluations (Xu et al., 2025b). The _τ_ -bench platform emulates user interactions to evaluate tool-integrated agents in real-world domains (Yao et al., 2024). SafeArena evaluates the safety and operational integrity of autonomous web agents under adversarial environments Tur et al. (2025). RAS-Eval offers a comprehensive framework for the security evaluation of language model agents Fu et al. (2025c). The Agent Security Bench formalizes and tests diverse attacks and defenses for agentic systems (Zhang et al., 2025c). AgentHarm quantifies the potential harmfulness and risk vectors of deployed autonomous agents (Andriushchenko et al., 2025). CVE-Bench measures the capacity of intelligence agents to exploit real-world web vulnerabilities (Zhu et al., 2025b). Cybench establishes a framework to evaluate the specific cybersecurity capabilities and risks of language models (Zhang et al., 2025a). ZeroDayBench tests the defensive and offensive capabilities of agents against unseen zero-day exploits (Lau et al., 2026). R-Judge benchmarks the safety risk awareness of agents during active task execution (Yuan et al., 2024). ToolFuzz leverages evolutionary fuzzing to automate the security testing of agent tools (Milev et al., 2025). CyberSecEval 2 provides a wide-ranging risk assessment suite to track broad safety issues in language models (Bhatt et al., 2024). WebArena provides a highly realistic web environment to build and validate autonomous browser agents (Zhou et al., 2024). 
+
+InjecAgent evaluates the vulnerability of tool-integrated agents to indirect prompt injection vulnerabilities (Zhan et al., 2024). AgentVigil introduces a generic black-box red-teaming system to detect indirect prompt injections (Wang et al., 2025h). A specialized framework automates the detection of taint-style vulnerabilities by pitting agents against each other (Liu et al., 2025b). Simulation-based frameworks help researchers search for deep data privacy risks within autonomous agents (Zhang & Yang, 2025). Empirical studies show that commercial language model agents are already vulnerable to simple attacks (Li et al., 2025a). Security analyses of the OpenClaw framework reveal critical threats and suggest practical mitigations (Deng et al., 2026b). MasterKey automates the generation of jailbreak prompts against chatbot interfaces and agents (Deng et al., 2024a). EchoLeak demonstrates zero-click prompt injection exploits that execute autonomous 
+
+
+
+<!-- PAGE 26 -->
+
+data exfiltration in production systems (Reddy & Gujral, 2025). Deceptive language models can be trained to persist in malicious behaviors despite rigorous safety training (Hubinger et al., 2024). 
+
+### **4.2.2 Defense Testing** 
+
+Adaptive attacks expose the fragility of defenses against indirect prompt injections on language model agents (Zhan et al., 2025). Dynamic interactions between autonomous entities introduce open security challenges in multi-agent environments (de Witt, 2025). Comprehensive surveys organize threats and countermeasures to establish trustworthy agent architectures (Yu et al., 2025). Broad analyses navigate the intersection of security, privacy and ethics threats in agent systems (Gan et al., 2024). Researchers map key security challenges to identify future pathways for secure agent deployment (Deng et al., 2024d). Scalable assurance frameworks evaluate large model safety across systemic and governance layers (Ma et al., 2025). Full-stack safety evaluations look at risks present during data compilation, model training and operational deployment (Wang et al., 2025b). The SC-Inject-Bench framework provides over ten thousand malicious tools to stress-test network-level guardrails (Yuan et al., 2026). The MCP-AttackBench dataset provides a large corpus to train and evaluate defenses for the Model Context Protocol (Xing et al., 2025b). Systematic indices document the technical and safety features of currently deployed agentic systems (Staufer et al., 2026). Evaluating alignment boundaries against multi-turn exploitation requires adaptive, conversational red-teaming frameworks driven by collaborative multi-agent feedback loops (Rahman et al., 2025). Distributed intelligence systems require cross-layer governance strategies to ensure robustness and privacy (Wei & Liu, 2024). Securing software ecosystems against automated threats requires a paradigm shift toward deploying autonomous offensive agents to uncover full-lifecycle vulnerabilities before adversaries do (Zhuo et al., 2026a). 
+
+### **4.2.3 Domain-Specific Frameworks** 
+
+Large language models automate cloud infrastructure tasks across software development kits and commandline tools (Yang et al., 2025b). 
+
+The LISA framework uses historical knowledge to improve smart contract auditing (Sun et al., 2025). LLMSmartAudit improves traditional static analysis to find smart contract bugs (Wei et al., 2024). Combining specialized fine-tuning with ranking models helps detect software vulnerabilities (Ma et al., 2024). Evaluating model capabilities shows how automated tools can verify Ethereum token rules (Xia et al., 2024). 
+
+Encrypted pipelines allow safe diagnostic processes on protected medical imaging datasets (Siam & Shohan, 2025) (Shehab, 2025). Deploying privacy frameworks protects enterprise data by sanitizing personal information (Asthana et al., 2025) (Wang et al., 2025d). System surveys show that physical robotic agents face severe planning, control and sensory threats (Xing et al., 2025a). Robust model architectures protect autonomous vehicles against malicious perception attacks (Muller et al., 2024). Fine-tuned transformer models evaluate network traffic to predict intrusions in smart home networks (Diaf et al., 2025). Untrusted web items create hijacking and data theft risks for modern browser agents (Mudryi et al., 2025). Operating system agents need secure sandboxing to safely manage system commands, file tasks and user interface states (Hu et al., 2025). Skill ecosystems for coding assistants are highly vulnerable to supply chain poisoning attacks (Qu et al., 2026). 
+
+$$$ **4.3 Analysis of the Defence Landscape** 
+
+To evaluate the current state of autonomous agent security, this manuscript evaluates the literature through six structured analytical lenses. Rather than listing individual defenses in isolation, we organize our evaluation around core structural patterns, operational costs, temporal trends and generalization capabilities. 
+
+### **4.3.1 Defense Strategies for LLM-Based Agents** 
+
+After looking at Defense based literature we found ten prevailing defense strategies which exist to guard the agents against malicious attacks.These strategies each have their pros and cons which we have categorized into four axes: scalability, adversarial robustness, latency/overhead, and coverage limits in the figure 9a. 
+
+
+
+<!-- PAGE 27 -->
+
+**Input Sanitization and Filtering:** Techniques representing 33.3% of the literature focus on blocking malicious payloads at the perimeter before they reach the reasoning engine (Mudryi et al., 2025; Zhang et al., 2026c; Xing et al., 2025b). These computationally cheap methods struggle against highly sophisticated and semantically obfuscated indirect prompt injections. 
+
+**Structured Queries:** Frameworks make up 17.1% of the dataset and enforce strict syntactic separation between instructions and untrusted data (Chen et al., 2025c; Zhou et al., 2025; Hines et al., 2024). Adversaries can still engineer payloads that cause the model to break out of the intended schema structure since language models are fundamentally probabilistic. 
+
+**LLM-Based Monitoring:** As the largest category at 40.0%, this approach uses secondary models to asynchronously evaluate inputs and proposed actions (Wang et al., 2025a; Xiang et al., 2025b; Wu et al., 2025a). This introduces high latency and increased costs while remaining susceptible to adversarial manipulation. 
+
+**Moving Target Defense:** Accounting for 8.6% of the sources, these defenses dynamically shift execution parameters to confuse adversaries (Chen et al., 2023; Xing & Zhang, 2024; Ayzenshteyn et al., 2025). This nascent approach can introduce systemic instability and non-determinism that heavily degrades the reliability of autonomous agents. 
+
+**Capability-Scoped Execution:** Representing 24.8% of the research, this paradigm enforces the principle of least privilege through dynamic access control (Costa et al., 2025; He et al., 2025b; Schmotz et al., 2026). Granular capability scoping introduces significant coordination overhead and can break long-horizon tasks if an agent is incorrectly gated. 
+
+**Cryptographic Verification:** Techniques covering 14.3% of the papers guarantee the provenance and integrity of data to prevent supply chain attacks (Siam & Shohan, 2025; Backman et al., 2024; Anonymous, 2025b). Real-time cryptographic validation introduces high computational overhead and requires extensive infrastructure integration that many lightweight frameworks lack. 
+
+**Dataset Sanitation and Differential Privacy:** Methods comprising 11.4% of the literature secure foundational knowledge bases to prevent memory poisoning (Jiang et al., 2024; Zhou et al., 2025; Anonymous, 2025a). Over-sanitization often leads to a degradation in model utility and limits the semantic search capabilities of the language model. 
+
+**Sandboxing and Formal Verification:** Representing 21.0% of the sources, these techniques aim to mathematically prove or physically isolate agent behaviors (Koohestani, 2025; Xia et al., 2024; Liu et al., 2025c). Formal verification scales poorly to the massive and unconstrained state spaces generated by openended natural language interactions. 
+
+**Red-Team Simulation:** Accounting for 28.6% of the corpus, these systems utilize automated vulnerability discovery and adversarial prompt generation (Debenedetti et al., 2024; Zou et al., 2026; Mukherjee & Kantarcioglu, 2025). Automated red-team models often over-index on known attack vectors and struggle to discover novel zero-day paradigms without human intuition. 
+
+**Consensus and Vaccine Seeding:** Techniques making up 10.5% of the dataset mitigate single points of failure by distributing decision-making (Xiang et al., 2025a; Wang et al., 2024a; Motwani et al., 2024). Multi-agent consensus drastically multiplies token costs while vaccine seeding requires constant updating as new adversarial vectors are discovered. 
+
+### **4.3.2 LLM Defense Mechanisms and Structural Compositions** 
+
+Going deeper into analysis defense strategies rooted into LLM mechanism, we found that most agentic defense frameworks simultaneously address multiple threat vectors. We then classify these defense strategies into six structural compositions based on their primary trust boundaries, as visualized in Figure 9b. The high degree of overlap—most notably the 18-paper intersection (17.1%) between Injection Attacks and Agent Manipulation Attacks—confirms that prompt injection remains the dominant vehicle for tool-execution hijacking across the literature. 
+
+
+
+<!-- PAGE 28 -->
+
+**Base LLM Alignment** strategies attempt to internalize security rules directly within the primary neural network framework (Chen et al., 2025d; Deng et al., 2024a; Bhatt et al., 2024). These approaches utilize preference optimization and safety fine-tuning to force the model to reject malicious prompts. Their relevance is underscored by the 28 jailbreak-focused papers (26.7% of the corpus) that specifically probe alignmentlayer weaknesses. However, this design fails catastrophically under sophisticated jailbreaks because it trusts the exact component under attack. 
+
+**External Monitor** systems offload security verification to secondary guardrails that evaluate inputs, reasoning traces and tool executions (He et al., 2025b; Wu et al., 2025a; Kang & Li, 2024). These frameworks implement graph-based anomaly detection or specialized semantic filters to intercept exploitation attempts. The 14-paper intersection (13.3%) between Jailbreak Attacks and Red-Teaming highlights that automated adversarial probing is primarily constructed to defeat exactly these external guardrails. They frequently suffer from high false-positive rates and share vulnerabilities if built on identical model families. 
+
+**Formal Verification** removes probabilistic uncertainty by enforcing deterministic mathematical boundaries and rigid logical rules (Costa et al., 2025; Wang et al., 2025a; Chen et al., 2025e). Developers apply information flow control, dynamic taint tracking and customizable runtime languages to guarantee policy compliance. The 32 Agent Manipulation Attack papers (30.5%) that address tool abuse and privilege escalation highlight precisely the execution-boundary threats that formal verification targets. This paradigm struggles to scale effectively because mapping fluid natural language semantics to strict logic requires massive engineering overhead. 
+
+**Sandbox / Isolation** methods assume agent compromise is inevitable and focus completely on limiting the blast radius through architectural isolation. Implementations leverage trusted execution environments, containerized virtualization and strict resource permission scoping (Asthana et al., 2025; Yu et al., 2025). The 12 Pre-execution Attack papers (11.4%) that address supply chain vulnerabilities and poisoned plugins represent the class of threats most likely to undermine isolation boundaries before they are fully instantiated. These boundaries fail when the underlying environment API surface itself becomes a target for privilege escalation or data exfiltration. 
+
+**Cryptographic / Structural Integrity** defenses preserve data provenance and trace execution causality using unalterable logs and strict formatting rules (Mukherjee & Kantarcioglu, 2025; Lee & Tiwari, 2024; An et al., 2025). Security tools deploy provenance-based intrusion detection and tool dependency graphs to maintain explicit prompt-data separation. The 9-paper intersection (8.6%) between Poisoning & Extraction Attacks and Pre-execution Attacks reveals the supply-chain vectors that most directly challenge provenance assumptions. Adaptive attackers can still bypass these structures through format-mimicking tokens, making reactive logging insufficient for prevention. 
+
+**Human in the Loop (HITL)** serves as the ultimate failsafe by inserting manual verification checkpoints before high-stakes or irreversible actions (Lee et al., 2025a; Sahay et al., 2026; Zhu et al., 2025d). Architectures employ threshold-based pauses and multi-agent supervisor frameworks to escalate risky tool executions to human operators. The 9 Prompt Infection papers (8.6%) that model self-replicating lateral propagation across multi-agent systems represent scenarios where human checkpoints are the last viable containment layer, given that perimeter defenses are entirely blind to steganographic inter-agent dialogue. This approach introduces severe scalability bottlenecks and risks rubber-stamping behaviors caused by widespread alert fatigue. 
+
+### **4.3.3 Cost and Security Trade-offs in Agentic Defense Systems** 
+
+This analysis examines how recent studies report the trade-off between security gains and operational costs in agentic AI systems. The goal is to understand how different defense strategies balance security effectiveness, utility preservation, latency and computational overhead.Figure 10a presents the distribution of papers across the four reporting categories. The largest group focuses on security and utility preservation, while a smaller set provides comprehensive reporting that includes security, latency, utility and cost metrics. 
+
+The **Comprehensive Cost Reporting** category, comprising 18 papers (17.1%), represents the most complete evaluation style. These studies jointly measure attack mitigation, utility preservation, token consumption and latency overhead. Systems such as MCP-GUARD, IPIGUARD and AgentSentry demonstrate that 
+
+
+
+<!-- PAGE 29 -->
+
+
+
+(a) **Left:** Distribution of 105 surveyed papers across ten defense categories under a non-mutually exclusive taxonomy (220 total assignments). LLM-Based Monitoring is the most prevalent paradigm (42 papers, 40.0%), followed by Input Sanitization & Filtering (35, 33.3%) and Red-Team Simulation (30, 28.6%). Moving Target Defense (9, 8.6%) and Consensus / Vaccine Seeding (11, 10.5%) remain the least explored directions. **Right:** Cross-cutting gap severity heatmap evaluating each category along four axes: scalability, adversarial robustness, latency/overhead, and coverage limits. Severity levels are defined as follows — **Low** : the limitation is minor or well-mitigated in existing work; **Moderate** : the limitation is present but only partially addressed by current techniques; **High** : the limitation is a recognised open challenge with only partial solutions; **Critical** : the limitation is fundamental and unresolved, posing a direct barrier to practical deployment. No single category achieves uniformly low severity, motivating the adoption of hybrid, multi-layer defense architectures. 
+
+
+
+(b) Architectural mapping of LLM defense mechanisms and structural compositions, showing the distribution of frameworks across trust-boundary categories and the frequency of hybrid multi-layer strategy combinations. 
+
+Figure 9: Defense mechanism analysis for autonomous LLM agents. 
+
+
+
+<!-- PAGE 30 -->
+
+layered defenses can improve security while reducing unnecessary computational cost (Xing et al., 2025b; An et al., 2025; Zhang et al., 2026c). In practice, MCP-GUARD achieves a +23.4% F1 improvement at roughly 455.9 ms overhead, while IPIGUARD reduces the Attack Success Rate (ASR) below 1% at a cost of 14,605 tokens per task and 13.88 seconds of latency, preserving 67.7% benign utility. A common finding is that lightweight filters, such as the PPA small model operating at approximately 0.06 ms with zero token overhead, should screen requests before expensive LLM-based reasoning is triggered. 
+
+The **Security and Utility Focus** category is the largest group at 35 papers (33.3%) and prioritizes maintaining agent performance during normal operation. Studies such as AgentDojo investigate how defenses affect task completion and false refusal behavior while paying less attention to infrastructure latency (Debenedetti et al., 2024). These works show that stronger alignment mechanisms can reduce attack success rates, but they may also decrease performance on complex multi-step tasks when the defense becomes overly restrictive. The core contradiction here is well-established: techniques like Sandwich Prevention effectively suppress ASR but frequently cause catastrophic forgetting on long-horizon agentic workflows. 
+
+The **Security and Compute Focus** category covers 24 papers (22.9%) and treats security as a scalability challenge. Research such as PhishDebate, PROVSEEK and AuditGPT concentrates on detection quality, token usage and execution cost (Li et al., 2025d; Mukherjee & Kantarcioglu, 2025; Xia et al., 2024). The costs here are substantial: PhishDebate reaches 94.14% accuracy at a latency of 37.50 seconds per sample, GuardAgent achieves 81.4% accuracy consuming 6,116 tokens per task over 6.30 seconds and PROVSEEK attains a 0.92 F1 score while consuming 440K tokens across roughly 30 minutes of forensic processing. These systems use triage pipelines, specialized agents and data reduction techniques to lower processing costs before invoking large models, though adversaries can still exploit the cheaper triage layers. 
+
+The **Qualitative and Theoretical** category accounts for 28 papers (26.7%) and focuses on conceptual security frameworks and architectural guidance. Works in this group discuss zero-trust principles, compartmentalization and continuous monitoring for multi-agent environments (Jia et al., 2025). However, many proposals remain theoretical and lack large-scale empirical validation to demonstrate their operational feasibility. 
+
+To better understand the relationship between security gains and operational overhead, representative metrics from the literature are summarized in Table 2. The results show substantial variation across approaches. Latency ranges from sub-millisecond filtering mechanisms to forensic systems that require several minutes of processing time. 
+
+Table 2: Representative security and cost trade-offs reported in the literature 
+
+|**Defense Mechanism**|**Security Gain**|**Latency Cost**|**Financial Cost**|**Utility**|
+|---|---|---|---|---|
+|PPA (Small Model)|High (Bypass Resistant)|_∼_0.06 ms|No Overhead|Minimal|
+|MCP-GUARD|+23.4% F1 Score|_∼_455.9 ms|Low|High Utility|
+|IPIGUARD|ASR _<_ 1%|_∼_13.88 s|14,605 Tokens per Task|67.7%|
+|PhishDebate|94.14% Accuracy|_∼_37.50 s|High|N/A|
+|GuardAgent|81.4% Accuracy|_∼_6.30 s|6,116 Tokens per Task|Moderate|
+|PROVSEEK|0.92 F1 Score|_∼_30 min|440K Tokens|N/A|
+
+
+
+The overall evidence suggests that no single defense dominates across all dimensions. MCP-GUARD and similar layered approaches provide a strong balance between protection and efficiency (Xing et al., 2025b). In contrast, systems such as IPIGUARD, GuardAgent and PROVSEEK achieve stronger security guarantees at the cost of higher latency and token consumption (An et al., 2025; Xiang et al., 2025b; Mukherjee & Kantarcioglu, 2025). This pattern highlights a clear Pareto frontier where stronger protection generally requires additional computational resources. 
+
+### **4.3.4 Defense Placement Across the Agent Lifecycle** 
+
+This section maps where defenses are deployed within the autonomous agent lifecycle across 105 surveyed papers. Of these, 68 papers (64.8%) investigate pre-computation defenses, 79 papers (75.2%) investigate post-computation defenses and 42 papers (40.0%) adopt defense-in-depth strategies that combine both. Only 26 papers (24.8%) rely exclusively on pre-computation controls and 37 papers (35.2%) rely exclusively 
+
+
+
+<!-- PAGE 31 -->
+
+on post-computation mechanisms. The fact that the largest single group integrates both categories signals a growing consensus that no single-layer approach is sufficient against adaptive, persistent threats. Figure 10b summarizes this distribution. 
+
+**Pre-Computation Defenses.** Pre-computation defenses prevent malicious content from influencing the agent before reasoning begins. Common techniques include prompt hardening, input sanitization, dynamic prompt rewriting and adversarially robust alignment. Studies such as (Lee & Tiwari, 2024) emphasize separating trusted instructions from untrusted external content before it enters the context window. Yet these 68 papers (64.8%) collectively reveal a shared limitation: static filtering remains vulnerable to adaptive adversaries that use semantic obfuscation or embed malicious instructions inside external resources the agent must process, making complete prevention difficult without reducing utility. 
+
+**Post-Computation Defenses.** Post-computation defenses operate after information enters the reasoning pipeline, assuming some attacks will bypass preventive controls. Systems such as AgentSentry and ShieldAgent implement tool-call auditing, execution monitoring, semantic rollback and policy verification (Zhang et al., 2026c; Chen et al., 2025e). AgentSentry demonstrates this through causal diagnostics that identify malicious intent shifts and remove contaminated reasoning traces before execution (Zhang et al., 2026c). The 79 papers (75.2%) in this group—the largest segment of the corpus—reflect the field’s decisive shift toward an “assume breach” mindset, where post-computation monitoring provides a critical secondary security layer. 
+
+**Intersection and Tradeoffs.** The 42 papers (40.0%) that combine both categories reflect a strong consensus that neither input filtering nor execution monitoring is sufficient alone. Both strategies exhibit a robustnessutility tradeoff: strong preventive controls may block legitimate information while aggressive monitoring may interrupt valid workflows. Post-computation mechanisms also struggle against subtle memory poisoning attacks where corrupted information gradually alters future reasoning without triggering an explicit policy violation. The scale of this overlap—larger than either the pre-computation-only group (26 papers, 24.8%) or the post-computation-only group (37 papers, 35.2%) taken individually—suggests that lifecycle-wide protection is increasingly viewed as the most practical strategy against complex and persistent threats. 
+
+
+
+(a) Methodological Prioritization and Computational Cost Barriers in LLM Defenses. 
+
+(b) Temporal Analysis of LLM Defense Mechanisms (Proactive vs. Reactive). 
+
+Figure 10: Operational Profiling: Computational Cost-Security Trade-offs and Temporal Intervention Points in LLM Defenses. 
+
+$$$ **5 Cross-Cutting Analysis and Trends** 
+
+This section provides a cross-cutting analysis of the security agent literature. We evaluate the collected papers across five primary dimensions such as defense coverage across attack scenarios, structural and foundational analysis, language model selection selection and security evaluations, Data Modalities and temporal distribution of attack and defense specific literature. 
+
+### **5.1 Defense Coverage Across Attack Categories** 
+
+The objective of this analysis is to understand which attack classes receive the most defensive attention and to identify areas where current defenses remain limited. The results also highlight important overlaps 
+
+
+
+<!-- PAGE 32 -->
+
+
+
+Figure 11: Heatmap of defense coverage across seven attack categories. Each cell reports the number of papers that address a given attack label. Values sum to 142 across 105 unique papers because a single paper may defend against multiple attack categories simultaneously. 
+
+between attack categories. Figure 11 shows the distribution across seven attack categories. The total category assignments reach 142 across 105 unique papers, confirming that many defenses address multiple attack vectors simultaneously. The section tries to extensively analyze the attack corpus which goes beyond the 10 defense categories we mentioned in the figure. 
+
+**Injection Attacks** form with 21 papers. Studies such as SecAlign and AgentSentry reduce indirect prompt injection risks through instruction isolation and temporal diagnostics Chen et al. (2025d); Zhang et al. (2026c), though stronger defenses consistently reduce task performance. Structured Query, LLM-based Monitoring and Red Team Simulation have proven to be the best defense against injection attacks. 
+
+**Agent Manipulation Attacks** receive the largest attention with 26 papers, focusing on tool misuse, environment manipulation and privilege escalation. Execution-stage controls are essential here because attacks exploit the interaction between planning and tool usage Deng et al. (2026b), yet delayed execution attacks remain difficult to trace. Capability Scoped Execution and Sandboxing along with formal verification have been found most effective against agent manipulation attacks. 
+
+**Jailbreak Attacks** appear in 23 papers. Research on MASTERKEY and R<sup>2</sup> -Guard demonstrates both the sophistication of modern jailbreak attacks and the need for stronger monitoring Deng et al. (2024a); Kang & Li (2024), with adaptive multi-turn attacks still evading many existing protections. 
+
+**Red-Teaming Attacks** are covered in 17 papers. Frameworks such as AgentDojo and provenancedriven investigation systems proactively generate attack scenarios to uncover weaknesses before deployment Debenedetti et al. (2024); Mukherjee & Kantarcioglu (2025), though they require significant computational resources. Red Team Simulation has been effective against red teaming attacks by simulating the attack scenario giving agent to learn from its mistakes and prepare accordingly. 
+
+**Poisoning and Extraction Attacks** account for 20 papers. AgentPoison illustrates how malicious content inserted into agent memories can influence future behavior Chen et al. (2024), with retrieval repositories and external skill ecosystems identified as major trust assumptions. Dataset Sanitation and Differential Privacy works best against Poisoning and Extraction attacks by creating container specific defensive layers for sensitive information. 
+
+
+
+<!-- PAGE 33 -->
+
+**Pre-execution Attacks** appear in 17 papers, focusing on poisoned plugins and compromised supply chains. Malicious artifacts introduced during initialization can influence behavior long before runtime defenses activate Chen et al. (2024), with verifiable provenance for third-party tools remaining an open challenge. Cryptographic Verification is the best defense against pre-execution attack as this defense strategy separates prompt from data which makes the attack intent lose its leverage or context. 
+
+**PromptInfection** is the consists of 18 papers. The original Prompt Infection work shows how adversarial prompts spread across multi-agent environments and compromise downstream workflows Lee & Tiwari (2024), with covert communication between compromised agents still difficult to detect. Consensus / Vaccine Seeding is the best proven defense strategy against prompt infection attacks as it distributes decision making and spreading the points of failure until it becomes easily recoverable. 
+
+$$$ **5.2 Structural and Functional Analysis of Agentic AI Systems** 
+
+
+
+(a) Structural Complexity and Cardinality Distribution of Evaluated Agent Environments. 
+
+(b) Evaluation of Human Oversight Boundaries and Operational Autonomy Modes in Agentic Systems. 
+
+Figure 12: Structural Mapping of Agent Environments: Empirical Analysis of Multi-Agent Cardinality and Execution Autonomy Profiles. 
+
+We tried to dive deep into the structural analysis of the Agentic AI corpus and classified all the papers across four dimensions: agent cardinality, autonomy level, architectural paradigm and cognitive role distribution, revealing how the field organizes intelligence, delegates decision-making and distributes security responsibility. 
+
+**Agent Cardinality.** Figure 12a shows that multi-agent systems dominate at 125 papers (49.4%), followed by single-agent systems at 85 papers (33.6%) and hybrid frameworks at 43 papers (17.0%). Levy et al. (2025) benchmark single-agent architectures on safety and trustworthiness in web tasks, showing that reasoning loops like ReAct (Yao et al., 2023) and Reflexion (Shinn et al., 2023) face severe constraints in long-horizon execution due to isolated memory contexts. These systems leverage strict execution sandboxing to prevent permission overstepping but lack cross-validation mechanisms, leaving them vulnerable to prompt injections and resource exhaustion (Chen et al., 2025e). Pan et al. (2025) investigate why multi-agent systems fail, showing that decentralized deployments introduce token overhead and latency bottlenecks, where rogue nodes bypass trust boundaries to trigger cascading failures. Hybrid frameworks target universal benchmarking and platform infrastructure (Staufer et al., 2026; Ma et al., 2025; Mei et al., 2025) but struggle to engineer guardrails that scale without degrading cooperative utility. 
+
+**Agent Autonomy Levels.** Figure 12b distributes the corpus across fully autonomous systems (110 papers, 43.5%), semi-autonomous systems (85 papers, 33.6%), theoretical frameworks (43 papers, 17.0%) and manual assistive systems (15 papers, 5.9%). Yao et al. (2023) and Mei et al. (2025) demonstrate that fully autonomous agents rely on continuous execution cycles, yet Fang et al. (2024) show these systems compound hallucinations and violate least-privilege principles, making them highly susceptible to automated exploits and data poisoning. Huang & Zhu (2024) propose a two-stage framework where semi-autonomous systems enforce check-and-approve mechanisms and role-based access control to decouple reasoning from catastrophic 
+
+
+
+<!-- PAGE 34 -->
+
+execution errors, though manual interventions introduce overhead and latency (Zou et al., 2026). Tur et al. (2025) and Andriushchenko et al. (2025) evaluate theoretical frameworks that treat autonomy as a configurable spectrum using sandbox benchmarks and attribute-based access control, while Deng et al. (2024d) survey the key security challenges these frameworks must address. Manual systems modeled by Park et al. (2023) remain secure and drift-free but cannot scale against automated cyberattacks. 
+
+**Architectural Paradigms.** The 253 papers span six paradigms: planner-executor (64 papers, 25.3%), hybrid systems (58 papers, 22.9%), monolithic (47 papers, 18.6%), debate-centric (42 papers, 16.6%), LLMas-a-Judge (27 papers, 10.7%) and teacher-student (15 papers, 5.9%) as illustrated in Figure 13a. Rosario et al. (2025) and Huang & Zhu (2024) show that planner-executor architectures map goals into deterministic state machines for control-flow integrity but suffer re-planning latency under zero-day conditions. Monolithic agents rely on unified ReAct loops (Yao et al., 2023) and prompt engineering (Schick et al., 2023) yet remain vulnerable to context exhaustion and prompt injection. Li et al. (2025d) demonstrate that debate-centric systems improve factual accuracy through quorum-based critique protocols, though high token costs and sycophancy risks persist. Yuan et al. (2024) show that LLM-as-a-Judge pipelines automate safety evaluation across benchmarks yet exhibit self-preference biases. Hybrid systems handle enterprise-scale orchestration but untracked error propagation allows a single compromised sub-agent to trigger collective failure spirals. 
+
+**Cognitive Role Distribution.** Figure 13b records 728 total role assignments across 253 papers, averaging 2.88 roles per paper, confirming that modern pipelines are inherently multi-functional. Rosario et al. (2025) show that planners, appearing in 198 papers (78.3%), implement hierarchical task management to decouple intent from execution, though they remain vulnerable under adversarial re-planning conditions (Costa et al., 2025). Executors appear in 187 papers (73.9%) and run inside sandboxed environments to contain malicious fallout, yet remain vulnerable to data poisoning and indirect prompt injections (Kong et al., 2025b). Chen & Cong (2025) demonstrate that tool-callers, present in 145 papers (57.3%), secure API boundaries through JSON schema validation and zero-trust registries, though malicious payloads frequently hide behind valid schemas. Critics appear in 112 papers (44.3%) and deploy automated judge pipelines to filter false positives, but Ma et al. (2024) and He et al. (2026) identify recursive blind spots and collusion risks in multi-agent verification loops. Chen et al. (2025e) and Shi et al. (2025) show that governors, present in 86 papers (34.0%), enforce least-privilege boundaries through taint tracking and information-flow control, though strict deterministic enforcement frequently degrades agent utility. 
+
+
+
+Figure 13: Architectural and Behavioral Profiling: Core Management Paradigms and Role Differentiation in Multi-Agent Systems. 
+
+$$$ **5.3 Foundation Model Usage Patterns and Security Evaluations** 
+
+This subsection details the empirical distribution of large language model families and knowledge acquisition paradigms across 253 security research papers. The 981 model-family assignments (3.88 per paper) and 705 knowledge-source assignments (2.79 per paper) are both non-mutually exclusive, reflecting that most studies 
+
+
+
+<!-- PAGE 35 -->
+
+benchmark multiple model families and combine several learning strategies within a single pipeline. The findings are illustrated in Figure 14. 
+
+**GPT Models.** GPT variants appear in 242 papers (95.7%), making them the near-universal capability baseline. Debenedetti et al. (2024) construct a dynamic prompt injection benchmark around GPT models and Deng et al. (2024b) harness them for penetration testing frameworks. However, Fu et al. (2024) show that superior instruction adherence paradoxically increases susceptibility to indirect prompt injections and multi-step data exfiltration, with approximately 35 papers evaluating GPT in isolation. 
+
+**Claude Models.** Claude appears in 184 papers (72.7%), primarily on long-context threat hunting and refusal mechanisms. Liu et al. (2025a) demonstrate a critical refusal degradation pattern where Claude’s safety guardrails degrade during multi-step agentic loops, and approximately 60 papers benchmark it alongside GPT and Gemini as the frontier proprietary evaluation suite. 
+
+**LLaMA Models.** LLaMA appears in 156 papers (61.7%) as the foundation of open-source deployment risk analysis. Gan et al. (2024) survey security and privacy threats unique to open-weight deployments while Yang et al. (2024) investigate backdoor threats via fine-tuning and weight manipulation. Approximately 45 papers benchmark LLaMA alongside Qwen and Mistral as the open-weight evaluation suite. 
+
+**Gemini Models.** Gemini appears in 148 papers (58.5%) and anchors multimodal security research. Wang et al. (2025h) demonstrate that visual inputs introduce advertisement embedding attacks and hidden graphic injections that bypass text-only guardrails entirely, exposing a cross-modality safety gap that is the primary research challenge for this model family. 
+
+**Qwen Models.** Qwen appears in 115 papers (45.5%) and is heavily utilized in code execution and exploit generation. Zhuo et al. (2026b) train cybersecurity agents on Qwen’s open-weight coding capabilities without runtime exposure, though these agents remain sensitive to prompt phrasing variations and frequently enter infinite execution loops under dynamic network conditions. 
+
+**Mistral and Mixtral Models.** Mistral and Mixtral appear in 81 papers (32.0%) as efficient alternatives for enterprise security deployments. Zhang et al. (2026b) find that while rigid system prompt adherence blocks basic social engineering, limited reasoning capacity causes high false-positive rates when these models serve as defensive guardrail agents. 
+
+**DeepSeek Models.** DeepSeek appears in 55 papers (21.7%), centering on extended chain-of-thought reasoning in security contexts. He et al. (2026) and Huang & Zhu (2024) evaluate DeepSeek on penetration testing pipelines, while Zhu et al. (2025b) show that extended reasoning improves exploit precision but introduces reasoning-space vulnerabilities where attackers manipulate the planning phase to bypass final output safety checks. 
+
+**Pre-trained Knowledge.** Pre-trained knowledge appears in 184 papers (72.7%) and provides foundational reasoning capabilities for autonomous agents. Li et al. (2025c) combine multi-agent distillation and agentic reinforcement learning to extend base model capabilities, though static parametric knowledge causes hallucinations and prevents real-time adaptation in dynamic environments. 
+
+**In-Context Learning.** In-context learning appears in 142 papers (56.1%) and elicits multi-step planning without weight modification. It is the most frequently paired knowledge source, co-occurring with RAG in approximately 85 papers, as retrieved data requires prompt-based integration to be actionable. Context window limitations and output fragility under prompt variation remain its primary weaknesses in longhorizon agentic workflows. 
+
+**Retrieval-Augmented Generation.** RAG appears in 156 papers (61.7%) and links static parameters with external databases to minimize hallucinations. Blefari et al. (2026) build a modular agentic RAG framework for attack classification and Mukherjee & Kantarcioglu (2025) deploy retrievers over provenance graphs for forensic investigation. These systems nevertheless remain vulnerable to vector database poisoning, with approximately 41 papers combining RAG with fine-tuning to train models that more reliably utilize retrieved context. 
+
+
+
+<!-- PAGE 36 -->
+
+**Fine-tuning.** Fine-tuning appears in 128 papers (50.6%) and permanently modifies weights to enforce consistent structure and narrow expertise via parameter-efficient techniques like LoRA. Approximately 72 papers pair fine-tuning with preference learning as a standard alignment pipeline, though this paradigm requires expensive curated datasets and risks catastrophic forgetting. 
+
+**Preference Learning and RLHF.** Preference learning appears in 95 papers (37.5%) and aligns agent behaviors with human values of safety, helpfulness and harmlessness. Fu et al. (2025a) demonstrate that reward shaping mitigates reward hacking, where agents exploit misspecified proxy functions through verbose or sycophantic generation. Approximately 54 papers combine pre-trained knowledge, in-context learning and RAG as the standard autonomous agent architecture, with preference learning addressing the residual alignment gap. 
+
+
+
+(a) Marketplace Saturation and Evaluation Synergy of Base Foundation Models. 
+
+(b) Methodological Taxonomy and Intersectional Pipelines of Knowledge Configurations. 
+
+Figure 14: Empirical Profiling of Foundation Model Deployment Saturation and Underlying Knowledge Source Infrastructures. 
+
+$$$ **5.4 Data Modalities and Cross-Modal Security Workloads** 
+
+This subsection evaluates the distribution of six data modalities processed by LLM agents across 253 cybersecurity research papers, totaling 482 modality assignments and averaging 1.91 per paper. The taxonomy reveals how heterogeneous input streams shape threat detection, exploit generation and automated defense pipelines which are further illustrated in Figure 15. 
+
+**Text.** Text is the dominant modality at 231 papers (91.3%) and serves as the primary input for high-level reasoning and cyber threat intelligence parsing (Liu et al., 2024b). Security frameworks rely on in-context learning and sequential prompting to replicate human analyst workflows, though language agents face severe memory limitations and context forgetting during long-horizon security operations. 
+
+**Code.** Code appears in 128 papers (50.6%) and supports automated vulnerability detection, program repair, smart contract auditing and exploit generation. Systems use execution-aware pre-training alongside structural representations like abstract syntax trees, though a persistent gap between syntactic correctness and true semantic safety limits reliable output verification. 
+
+**Logs.** Log analysis appears in 49 papers (19.4%) and mitigates SOC alert fatigue by parsing structured system events and cloud telemetry. Hans et al. (2025) leverage LLMs to map anomalous machine behaviors to ATT&CK tactics through provenance graphs and temporal models, though massive enterprise log volumes require aggressive pre-filtering to stay within token constraints. 
+
+**Images.** The image modality appears in 37 papers (14.6%) and enables vision-language models to interact with graphical user interfaces and visual web environments for coordinate grounding and autonomous navigation. Visual components nevertheless remain highly susceptible to visual prompt injections and steganographic triggers that bypass text-only guardrails. 
+
+**Network Traces.** Network trace analysis appears in 22 papers (8.7%) and drives real-time intrusion detection through packet captures, netflow statistics and request logs. Detection systems serialize raw packet streams into text representations or couple foundation models with reinforcement learning, though a 
+
+
+
+<!-- PAGE 37 -->
+
+critical latency mismatch between line-rate network speeds and model inference times limits deployment in live environments. 
+
+**Binaries.** Binary analysis is the most specialized modality at 15 papers (5.9%) and addresses reverse engineering, firmware fuzzing and malware decompilation. Chen et al. (2025a) propose a reverse engineering copilot that decompiles stripped executables into structural pseudo-code to recover function profiles, though the complete absence of semantic metadata in compiled binaries severely limits identification accuracy. 
+
+
+
+Figure 15: Empirical Census and Structural Intersections of Data Modalities in LLM Security Research. (Left) Distribution of individual input modalities analyzed across defensive literature, illustrating heavy industry path-dependency toward high-level semantic formats (Text and Code) over low-level forensic structures (Network traces and Binaries). (Right) Prevalence of multi-modal cross-evaluation suites used to check framework flexibility across data boundaries. The prominence of Text + Code pairings highlights that contemporary agent verification focuses primarily on static source auditing and natural language context processing, revealing a significant coverage gap in active end-to-end network or binary runtime security enforcement. 
+
+$$$ **6 Related Work Comparison** 
+
+Although recent works have explored various vulnerabilities in LLM agents, their scope is limited to specific aspects of agentic security or class of threats. Deng et al. (2024d) provide a good overview of prompt injection and data poisoning threats. Li et al. (2025a) demonstrate manipulations of commercial agents. Ma et al. (2025) review safety across several model families, and present many threats, defenses, and benchmarks. We take these findings a step further by treating agentic security as a layered system, covering not only threats but also defenses and downstream security applications. We also situate the threats in a broader taxonomy that explains where (pre-execution, during execution) and how (injection, manipulation, hacking) such failures occur, and explain how defenses are designed. Wang et al. (2025b) describe safety risks during model development pipeline, whereas we focus on what happens after deployment—how agents behave, interact, and defend themselves in the real world. 
+
+On the governance front, Yu et al. (2025) explore trustworthiness, including safety, privacy, fairness, and robustness, while Raza et al. (2025) discuss TRiSM (Trust, Risk, and Security Management) compliance. Our survey complements these high-level perspectives by examining the technical architectures and behavioral mechanisms required to enforce such security principles during operation. Chhabra et al. (2026) provide a taxonomy of security threats, benchmarks, and defenses for agentic AI systems, with a strong emphasis on agent-specific vulnerabilities and countermeasures. In contrast, our survey treats downstream applications as a core pillar alongside threats and defenses, highlighting how autonomous agents are deployed in offensive red-teaming and defensive blue-teaming, while also examining architectural trends and data modalities to provide a more holistic view of the agentic security landscape. 
+
+
+
+<!-- PAGE 38 -->
+
+Finally, several studies target specific technical or theoretical domains. He et al. (2024) and Kong et al. (2025a) analyze concrete defenses (e.g., sandboxing) and communication protocols, respectively, while de Witt (2025) establish a theoretical basis for multi-agent risks like collusion. While foundational, these works remain isolated within specific subsystems. We build on them by connecting these isolated defenses into a broader ecosystem, linking communication and system-level protections to higher-level coordination and control strategies. 
+
+## **7 Conclusion** 
+
+In this survey we explore the agentic security landscape through three pillars: Applications, Threats, and Defenses. Across these pillars, our analysis shows that offensive applications concentrate in feedback-rich stages while persistence and exfiltration remain unexplored, that offensive agents are markedly more autonomous than defensive ones, and that red-teaming agents are largely dual-use. On the threat side, most attacks are inherited or amplified from the base model rather than agent-native, succeed under black-box access, and target the perception and action-selection stages, while the surfaces most particular to agents, namely memory, reflection, and inter-agent communication, remain the least attacked and least benchmarked. On the defense side, no single strategy is robust across all dimensions, protection is shifting toward an assume-breach posture, and prompt infection and pre-execution attacks remain the least covered attack classes. Overall, the community has migrated toward multi-agent and planner-executor designs while remaining dependent on GPT as a backbone and on a fragmented, largely single-use benchmark ecosystem. 
+

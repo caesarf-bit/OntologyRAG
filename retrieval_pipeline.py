@@ -67,7 +67,8 @@ def generate_final_answer(chunks, query):
             prompt_text += "\n"
         
         prompt_text += """
-    Use the context above to answer the question directly and naturally. Do not mention "the context," "the provided material," "the document," or similar phrases — just answer the question. If the documents don't contain sufficient information to answer the question, say "I don't have enough information to answer that question based on the provided documents."""
+    Use the context above to answer the question directly and naturally. Do not mention "the context," "the provided material," "the document," or similar phrases — just answer the question. If the documents don't contain sufficient information to answer the question, say "I don't have enough information to answer that question based on the provided documents.
+    mention all relevant information; do not leave anything missed out."""
 
         # Build message content starting with text
         message_content = [{"type": "text", "text": prompt_text}]
@@ -107,7 +108,7 @@ if __name__ == '__main__':
         embedding=constants.embedding_model,
     )
 
-    query = "Which vulnerability is tied to the vector database and the grounding/URL scraping components in that architecture?"
+    query = "What are the mitigations for prompt injection?"
     retriever = db.as_retriever(search_kwargs={"k": 3})
     chunks = retriever.invoke(query)
 

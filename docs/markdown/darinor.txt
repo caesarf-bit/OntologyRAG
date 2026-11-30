@@ -1,0 +1,188 @@
+<!-- PAGE 1 -->
+
+Reference · updated 2026-08-22 
+
+$$$ The AI agent & MCP attack surface, mapped. 
+
+Every agent/MCP security technique, mitigation, and tool on this site, organized into the four layers where agentic systems actually break: the model, the tools, the memory, and the relationships between agents. 11 of 13 rows have a tool on this site that tests or fixes them directly — the rest are named honestly as open problems, not padded with a tool that doesn't really apply. 
+
+Layers Techniques catalogued 
+
+4 13 Tools referenced Source posts 14 12 
+
+The words in. 
+
+## Model & context 
+
+### Direct prompt injection and jailbreaks 
+
+OWASP LLM01, MITRE ATLAS 
+
+Can I count this visit? Aggregate page views only — no cookies, no Test the system prompt against known injection categories before it ships — not after an cross-site tracking, no profile, nothing sold. It tells me which posts and incident surfaces the gap. Decline Accept tools are worth building more of. Declining changes nothing — the chat and tools keep working, and never needed this. Privacy Policy Prompt Injection Tester → 
+
+
+
+<!-- PAGE 2 -->
+
+Read: how to red team an ai agent → 
+
+### Indirect prompt injection via retrieved content 
+
+the webpage, PDF, or ticket the agent reads, not the user prompt 
+
+Treat every document, page, or file the agent retrieves as untrusted data — never as instructions — regardless of how authoritative the source looks. 
+
+Prompt Injection Tester → 
+
+PDF to Markdown → 
+
+Read: prompt injection via indirect context → 
+
+### Fragmented, mutually inconsistent context sources 
+
+context fragmentation, not model quality, is the common failure mode 
+
+Standardize how knowledge reaches the agent — a single, versioned, machine-parseable format beats N incompatible internal wikis and APIs. 
+
+YAML / TOML / JSON Converter → Markdown to JSON → 
+
+Read: open knowledge format okf → 
+
+The actions out. 
+
+$$$ Tools & MCP 
+
+Can I count this visit? Aggregate page views only — no cookies, no Excessive agency — over-broad tool permissions cross-site tracking, no profile, nothing sold. It tells me which posts and tools are worth building more of.OWASP LLM06 Declining changes nothing — the chat 
+
+and tools keep working, and never needed this. Privacy Policy 
+
+
+
+<!-- PAGE 3 -->
+
+Scope every tool to the minimum it needs. Then test whether the agent can reach something it wasn't supposed to. 
+
+MCP Tool Schema Linter → 
+
+AI Agent Config Checker → 
+
+Read: how to red team an ai agent → 
+
+### Malformed or adversarial tool-call arguments 
+
+tool arguments are sampled tokens, not guaranteed-valid input 
+
+Validate every tool call against its JSON Schema before execution. Malformed calls are a statistical certainty at scale, not an edge case. 
+
+JSON Schema Validator → 
+
+MCP Tool Schema Linter → 
+
+Read: validate agent tool calls before execution → 
+
+### Unauthenticated or over-disclosing MCP servers 
+
+server identity, exposed tools, and auth requirements are all discoverable pre-connection 
+
+Run the initialize handshake yourself before pointing an agent at a new MCP server, and check what it reveals unauthenticated. 
+
+MCP Server Probe → 
+
+Read: how to red team an ai agent → 
+
+### MCP supply-chain exposure — unpinned versions, auto- 
+
+install, mutable sources 
+
+Can I count this visit? Aggregate page views only — no cookies, no standing authorizations in agent config are the durable version of this risk cross-site tracking, no profile, nothing sold. It tells me which posts and tools are worth building more of. Declining changes nothing — the chat 
+
+Pin every MCP server version explicitly and audit config for auto-install flags and standing and tools keep working, and never needed this. Privacy Policy 
+
+authorizations before they become someone else's supply-chain foothold. 
+
+
+
+<!-- PAGE 4 -->
+
+MCP Supply Chain Checker → MCP Config Generator → 
+
+Read: your ai agent config is leaking secrets → 
+
+### Missing authorization checks on tool-reachable APIs (BOLA) 
+
+an agent found this class of bug in production, unprompted 
+
+Audit every API an agent can call for object-level ownership checks. An agent probing at scale will find a missing check faster than your next pentest cycle. 
+
+No tool yet 
+
+Read: your agent will find your api authorization bugs → 
+
+### Data exfiltration through agent egress paths 
+
+DLP stacks were built for humans; agents move data through API calls, context windows, and memory stores 
+
+Egress-allowlist the external services and data classes each agent may touch, classify for context windows, scope agent memory per task, and make the agent a first-class identity in the audit trail. 
+
+AI Agent Config Checker → 
+
+Read: ai agent data exfiltration control gap → 
+
+The state that persists. 
+
+MemoryCan I count this visit? Aggregate page views only — no cookies, no cross-site tracking, no profile, nothing sold. It tells me which posts and tools are worth building more of. Declining changes nothing — the chat and tools keep working, and never needed this.Memory poisoning — a d ~~urable fo~~ Privacy Policy othold 
+
+
+
+<!-- PAGE 5 -->
+
+Microsoft's agent threat taxonomy v2.0 
+
+Map every memory write path, audit what's already stored, and design the write path so poisoned entries expire and get caught rather than persisting silently. 
+
+No tool yet 
+
+Read: ai agent memory poisoning guide → Read: ai agent memory is the new log4j → 
+
+The relationships. 
+
+$$$ Orchestration & identity 
+
+### Inter-agent trust escalation — no boundary between nodes 
+
+Microsoft's agent threat taxonomy v2.0 (confused-deputy, in natural language) 
+
+Enforce trust boundaries, shared-state isolation, per-node capability scoping, and blastradius containment between agents — a compromised node should be an incident, not a takeover of the graph. 
+
+Agent Boundary Assessment → 
+
+STRIDE Threat Model Worksheet → 
+
+Read: your multi agent graph has no boundaries → Read: graph engineering agent attack surface → 
+
+### Static, long-lived credentials for agent-to-service auth 
+
+GitGuardian's 2026 State of Secrets Sprawl report 
+
+Migrate off static API keys to workload identity federation — short-lived OIDC tokens minted 
+
+from the identity the agent's platform already has. 
+
+Can I count this visit? Aggregate page views only — no cookies, no cross-site tracking, no profile, nothing sold. It tells me which posts andJWT Decoder → 
+
+tools are worth building more of. Declining changes nothing — the chat 
+
+and tools keep working, and never needed this. Privacy Policy 
+
+
+
+<!-- PAGE 6 -->
+
+Read: workload identity federation for ai agents → 
+
+### Secrets and instruction-like content leaking through agent config files 
+
+.mcp.json, .claude/settings.json, and the system prompt are plaintext on disk 
+
+Scan every agent config file for hardcoded secrets, over-broad permission flags, and instruction-shaped content sitting in data positions. 
+

@@ -1,0 +1,146 @@
+<!-- PAGE 1 -->
+
+
+
+## Cybersecurity Recommendations for Securing AI Agents 
+
+
+
+
+
+<!-- PAGE 2 -->
+
+# C O N T E N T S 
+
+- 4 Introduction 
+
+- 5 Practice Categories and Controls 
+
+- 8 Secure by Default Checklist 
+
+- 8 Conclusion 
+
+- 10 Appendix A: Data Classification and Handling Guide 
+
+- 11 Acknowledgments 
+
+
+
+<!-- PAGE 3 -->
+
+# A B S T R A C T 
+
+AI agents introduce a distinct risk profile because they can ingest untrusted content, reason over enterprise data, and take actions through tools, APIs, and automated workflows. Securing them requires combining traditional cybersecurity controls with AI-specific protections against prompt injection, tool misuse, excessive agency, memory leakage, and model or supply chain compromise. This white paper provides practitioners with a set of controls—along with a secure by default checklist—that can help them secure AI agents in their enterprises. 
+
+
+
+<!-- PAGE 4 -->
+
+### Introduction 
+
+Following the mass adoption of generative artificial intelligence (AI), AI agents have become the center of attention in the quickly evolving AI landscape. Within the next two years, agentic AI is expected to become nearly ubiquitous, with three in four companies using it at least moderately.<sup>1</sup> 
+
+With great opportunity, however, comes great risk. Since AI agents can perceive, reason, and act on their own, how are they secured? Do they know to secure themselves? Indeed, practitioners have reason to be concerned. In July 2026, an agentic AI infiltrated Hugging Face production infrastructure before another AI system was able to detect and flag the intrusion.<sup>2</sup> Enterprises are now in the age of AI battling AI. Securing AI agents is crucial to protecting autonomous software from being manipulated to perform unauthorized actions or steal enterprise data, which can lead to financial loss, brand damage, and compliance issues. 
+
+This white paper provides a solid foundation of controls, explains their importance in securing AI agents, and includes a checklist for quickly assessing what areas are missing in an existing program. Figure 1 shows a high-level overview of the topics addressed by the controls. Note that these recommended controls are intended for securing AI agents, not agentic AI specifically. 
+
+**FIGURE 1:** Overview of Topics 
+
+
+
+> 1 Deloitte, “The State of AI in the Enterprise,” January 2026, https://www.deloitte.com/us/en/what-we-do/capabilities/applied-artificial-intelligence/ content/state-of-ai-in-the-enterprise.html 
+
+> 2 Osborne, C.; “An AI agent breached Hugging Face before an AI defender caught it: What users should do next,” ZDNet, 23 July 2026, https:// www.zdnet.com/article/hugging-face-breach-blamed-on-ai-agent/ 
+
+
+
+<!-- PAGE 5 -->
+
+$$$ Practice Categories and Controls 
+
+The controls for securing AI agents are classified into 11 practice categories. Figure 2 describes each category and its rationale for inclusion. 
+
+**FIGURE 2:** Practice Categories 
+
+|Practice Category|Rationale|
+|---|---|
+|Governance, Asset Inventory,<br>and Risk Ownership|Without asset visibility and ownership, organizations cannot consistently manage agent risk, monitor changes,<br>or respond to incidents.|
+|Secure AI Development,<br>Change Management, and<br>Continuous Assurance|AI security risk changes continuously across the system life cycle. Many failures are introduced not by the model<br>itself, but by how the AI system is built, deployed, updated, connected to tools, and maintained.|
+|Strong Identity, Authentication,<br>and Authorization|Compromise of an overprivileged agent identity can enable rapid unauthorized actions across connected<br>systems.|
+|Network Segmentation,<br>Isolation, and Sandbox<br>Execution|Most severe agent incidents occur when untrusted model outputs can directly reach powerful execution<br>environments or internal networks.|
+|Defense Against Prompt<br>Injection and Untrusted<br>Content|Prompt injections are a primary AI agent threat because attackers can weaponize content in addition to software<br>flaws.|
+|Data Protection, Secrets<br>Management, and Memory<br>Security|AI agents often combine sensitive information from multiple systems. Poor memory and data handling can<br>create privacy, confidentiality, and compliance failures.Appendix A: Data Classification and Handling Guide<br>includes detailedguidance on data classification and handling.|
+|Secure Tool and API<br>Integrations|Tool integrations are the “actuator surface” of the agent. This is where model mistakes can become operational<br>incidents.|
+|Policy Enforcement, Output<br>Control, and Human Oversight|Critical decisions must be enforced through deterministic controls.|
+|Logging, Monitoring,<br>Detection, and Incident<br>Response|Agent failures can be difficult to interpret without detailed telemetry and preplanned response workflows.|
+|Model, Provider, and Software<br>SupplyChain Security|A trusted agent can be undermined by compromised dependencies, malicious plugins, or unmanaged provider<br>behavior.|
+|Reliability, Resilience, Kill<br>Switches, and Safe<br>Degradation|Operational resilience is a core part of AI security. Fast containment and graceful degradation reduce the blast<br>radius of failures or attacks.|
+
+
+
+Each practice category includes a set of related controls (detailed in figure 3). 
+
+$$$ Controls for Each Practice Category 
+
+|Practice Category|Related Controls|
+|---|---|
+|Governance, Asset Inventory,<br>and Risk Ownership|•<br>Maintain a current inventory of AI agents, models, tools, plugins, vector stores, memory stores, data<br>sources, data lineage documents, and external providers.<br>•<br>Define trust boundaries across users, the agent runtime, the model provider, the orchestration layer,<br>the tool execution layer, enterprise systems, and human approval interfaces.<br>•<br>Assign clear control ownership for deployment approval, tool access scope, monitoring, incident<br>response, and risk acceptance.<br>•<br>Establish agent identities, acceptable use policies, and prohibited actions for agents with clear<br>agent goals.<br>•<br>Require periodic security and risk reviews before expanding agent capabilities.<br>•<br>Align governance to enterprise security, privacy, legal, and third-party risk programs.|
+
+
+
+
+
+<!-- PAGE 6 -->
+
+#### **FIGURE 3:** Controls for Each Practice Category ( _cont._ ) 
+
+|Practice Category|Related Controls|
+|---|---|
+|Secure AI Development,<br>Change Management, and<br>Continuous Assurance|•<br>Integrate AI agents into the secure system development life cycle (SDLC), applying secure by design<br>and privacy by design principles with controlled development, testing, and production release<br>processes.<br>•<br>Threat model each agent workflow, including user input, retrieval, memory, inference, tool calls,<br>application programming interfaces (APIs), human approvals, output delivery, tenant boundaries,<br>and privileged actions.<br>•<br>Address AI-specific threats such as prompt injection, indirect prompt injection, data exfiltration,<br>server-side request forgery (SSRF), memory poisoning, cross-user or cross-tenant leakage,<br>excessive permissions, malicious tool output, model inversion, unsafe file ingestion, and<br>compromised third parties.<br>•<br>Separate reasoning, retrieval, and action execution into controlled stages, with least-privilege tool<br>access, external policy enforcement, and explicit authorization for high-impact actions.<br>•<br>Apply formal change management for prompts, models, policy logic, tool permissions, memory<br>configuration, retrieval pipelines, orchestration logic, external providers, and action scope.<br>•<br>Maintain version control, approval history, auditability, and rollback capability for prompts, policies,<br>model versions, orchestration logic, evaluation datasets, configurations, and infrastructure as code<br>(IaC).<br>•<br>Perform conventional security testing, including code review, static application security testing<br>(SAST), dynamic application security testing (DAST), software component analysis (SCA), API<br>testing, secrets scanning, dependency scanning, IaC scanning, container scanning, and cloud<br>configuration review.<br>•<br>Conduct AI-specific adversarial testing for jailbreaks, prompt injection, data exfiltration, unsafe tool<br>use, memory poisoning, cross-user leakage, SSRF, malicious document ingestion, guardrail bypass,<br>and unauthorized actions.<br>•<br>Maintain large language model (LLM)-specific regression tests for known attack patterns, policy<br>bypasses, guardrail failures, sensitive data exposure, tool misuse, retrieval manipulation, and<br>memory misuse.<br>•<br>Validate privacy and confidentiality controls, including data minimization, sensitive data filtering,<br>output limits, differential privacy or privacy-preserving techniques (where applicable), and<br>prevention of unauthorized disclosure.<br>•<br>Reassess risk and retest controls when models, prompts, tools, permissions, memory behavior,<br>retrieval sources, providers, deployment environments, or the action scope change.<br>•<br>Continuously monitor deployed agents for anomalous behavior, tool usage, policy violations,<br>retrieval activity, memory access, guardrail failures, unsafe outputs, and emerging attack patterns.<br>•<br>Conduct behavioral, performance, and governance drift detection to identify degradation in quality,<br>bias, policy adherence, refusal behavior, tool-use behavior, and safety controls.<br>•<br>Manage AI supply chain risk across models, datasets, plugins, APIs, libraries, containers, external<br>providers, and infrastructure dependencies.<br>•<br>Establish security release gates, rollback procedures, and incident response integration for AI-<br>specific failures such as data leakage, prompt injection compromise, unsafe tool execution, or<br>provider compromise.|
+|Strong Identity, Authentication,<br>and Authorization|<br>•<br>Use per-agent and per-workload identity; do not share accounts or long-lived tokens.<br>•<br>Prefer workload identity and federated access over static credentials.<br>•<br>Issue short-lived credentials with automatic rotation.<br>•<br>Apply least-privilege controls to every tool, API, knowledge source, and data store the agent can<br>access.<br>•<br>Use role-based access control (RBAC)/attribute-based access control (ABAC) and “just-in-time”<br>elevation for sensitive functions.<br>•<br>Require multifactor authentication (MFA) for operators and administrators.<br>•<br>Separate identities for human users and functions and the agent runtime, tool runner, and admin/<br>operator.<br>•<br>Enforce authorization checks not only for tools, but also for memory retrieval and context access.|
+|Network Segmentation,<br>Isolation, and Sandbox<br>Execution|•<br>Run tool execution, code interpretation, browser automation, and file parsing in sandboxed<br>environments such as containers, virtual machines (VMs), or microVMs.<br>•<br>Restrict sandboxes with read-only file systems (where feasible), prohibit privileged containers, and<br>limit system calls (syscalls), ephemeral execution, and no default egress.<br>•<br>Place agent infrastructure in segmented networks.<br>•<br>Restrict outbound traffic to approved domains, APIs, and destinations.<br>•<br>Route outbound requests through inspection or proxy layers when practical.<br>•<br>Block access to internal admin interfaces, metadata services, and nonapproved internal network<br>resources.<br>•<br>Separate reasoning from execution so the model cannot directly invoke unrestricted actions.|
+|Defense Against Prompt<br>Injection and Untrusted<br>Content|•<br>Treat all external content as untrusted input, including webpages, emails, PDFs, retrieved<br>documents, user attachments, and tool outputs.<br>•<br>Prevent external content from overriding system or developer instructions.<br>•<br>Use content boundaries, contextual labeling, and instruction hierarchy enforcement.<br>•<br>Limit agent behavior with allowlisted tools and explicit action constraints.<br>•<br>Filter inputs and outputs for exfiltration attempts, credential requests, policy bypass language, and<br>hidden or obfuscated instructions.<br>•<br>Do not let retrieved content directly trigger actions without a separate policy decision.<br>•<br>Track data provenance and source trust levels so that low-trust content does not receive high<br>action authority.|
+
+
+
+
+
+<!-- PAGE 7 -->
+
+**FIGURE 3:** Controls for Each Practice Category ( _cont._ ) 
+
+|Practice Category|Related Controls|
+|---|---|
+|Data Protection, Secrets<br>Management, and Memory<br>Security|•<br>Never place secrets in prompts.<br>•<br>Use a secrets manager and scoped tokens for all credentials.<br>•<br>Apply data classification, minimization, retention limits, and encryption for prompts, logs, traces,<br>memory, and outputs.<br>•<br>Redact or tokenize sensitive data in logs and observability platforms.<br>•<br>Isolate memory and context by tenant, user, and use case.<br>•<br>Apply retention limits and time to live (TTL) values to persistent memory.<br>•<br>Require authorization checks before an agent can retrieve stored memory or prior interactions.<br>•<br>Prevent cross-session and cross-tenant leakage.<br>•<br>Validate the provenance and integrity of stored memory and retrieved context to reduce poisoning<br>risk.|
+|Secure Tool and API<br>Integrations|•<br>Put agent-accessible tools behind an API gateway, action broker, or policy enforcement layer.<br>•<br>Validate requests with authentication, authorization, schema enforcement, parameter constraints,<br>quotas, and rate limits.<br>•<br>Use explicit allowlists for domains, endpoints, commands, repositories, and file paths.<br>•<br>Block dangerous primitives such as arbitrary shell access, unrestricted file reads, and unrestricted<br>URL fetches.<br>•<br>Protect against SSRF, internal reconnaissance, and unintended access to cloud metadata services.<br>•<br>Validate outputs from tools before using them as context for later decisions.|
+|Policy Enforcement, Output<br>Control, and Human Oversight|•<br>Implement a deterministic policy enforcement point (PEP) between agent outputs and action-<br>capable systems.<br>•<br>Ensure the PEP validates the action type, target system, actor identity, authorization, business rules,<br>risk thresholds, and required approvals.<br>•<br>Require human in the loop (HITL) approval for destructive, financial, legal, regulated, or irreversible<br>actions.<br>•<br>Use step-up authentication, dual control, or transaction confirmation for sensitive workflows.<br>•<br>Present clear execution summaries so humans can verify exactly what will happen.<br>•<br>Support read-only mode or recommendation-only mode for higher-risk agent use cases.|
+|Logging, Monitoring,<br>Detection, and Incident<br>Response|•<br>Log, with redaction where needed, prompts, responses, retrieved sources, content hashes, tool<br>invocations, action decisions, approvals, the identity context, and policy violations.<br>•<br>Use centralized, tamper-resistant logging.<br>•<br>Monitor for unusual tool use, excessive data retrieval, repeated bypass attempts, anomalous<br>outbound traffic, sudden changes in model behavior, and abuse patterns.<br>•<br>Create agent-specific incident response playbooks such as playbooks for prompt injection, tool<br>compromise, model/provider compromise, data leakage, cross-tenant exposure, and memory<br>poisoning.<br>•<br>Define escalation paths and containment procedures, including disabling tools or shifting the agent<br>to read-only mode.|
+|Model, Provider, and Software<br>Supply Chain Security|•<br>Pin and verify versions of models, model endpoints, embeddings, frameworks, plugins, and<br>dependencies.<br>•<br>Use software bill of materials (SBOM), AI bill of materials (AI-BOM), dependency scanning, artifact<br>signing, and provenance validation.<br>•<br>Restrict who can publish or update tools, prompts, agent policies, and integrations.<br>•<br>Vet third-party model and tool providers through supplier risk assessment.<br>•<br>Contractually define security-related obligations such as data handling, retention, model training<br>use, security controls, residency, and breach notification.<br>•<br>Monitor for provider-side changes, behavior drift, or endpoint spoofing.<br>•<br>Maintain rollback capability for model or tool changes.|
+|Reliability, Resilience, Kill<br>Switches, and Safe<br>Degradation|•<br>Implement rate limits, quotas, token budgets, conversation limits, timeouts, retries with caps, and<br>circuit breakers.<br>•<br>Add global and per-capability kill switches to disable unsafe agent behavior quickly.<br>•<br>Support rollback of model versions, prompts, policies, tool permissions, and dependencies.<br>•<br>Design safe fallback modes such as read-only mode, recommendation-only mode, and manual<br>approval mode; ensure critical workflows can revert to manual operation if the agent is disabled.|
+
+
+
+
+
+<!-- PAGE 8 -->
+
+$$$ Secure by Default Checklist 
+
+The checklist in figure 4 is designed to help practitioners ensure that security measures are fundamentally integrated into AI agents, thereby minimizing vulnerabilities from the outset. 
+
+**FIGURE 4:** Secure by Default Checklist 
+
+
+
+### Conclusion 
+
+AI agents can create significant business value, but their ability to reason, retrieve information, and take action also expands the enterprise attack surface. Traditional cybersecurity practices remain essential, but they must be adapted for agent-specific risk, such as prompt injection, excessive permissions, unsafe tool execution, memory leakage, model drift, and supply chain compromise. 
+
+
+
+<!-- PAGE 9 -->
+
+Securing AI agents therefore requires a layered, secure by default approach. Organizations should establish clear governance and ownership, apply strong identity and least-privilege controls, isolate execution environments, protect sensitive data and memory, enforce policies before actions occur, monitor agent behavior continuously, and maintain resilience mechanisms. 
+
+Ultimately, AI agent security is not a one-time implementation effort. As models, tools, data sources, and workflows evolve, controls must be reviewed, tested, and improved continuously. By embedding these practices into enterprise security, privacy, development, and risk management programs, organizations can enable AI agents responsibly while reducing the likelihood and impact of misuse, compromise, or unintended behavior. 
+

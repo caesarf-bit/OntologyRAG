@@ -1,0 +1,272 @@
+<!-- PAGE 1 -->
+
+# Securing Agentic AI: A Comprehensive Threat Model and Mitigation Framework for Generative AI Agents 
+
+1<sup>st</sup> Vineeth Sai Narajala _OWASP_ New York, USA abcvineeth.sai@gmail.com 
+
+2<sup>nd</sup> Om Narayan _New York University_ New York, USA on371@nyu.edu 
+
+**_Abstract_ —As generative AI (GenAI) agents become more common in enterprise settings, they introduce security challenges that differ significantly from those posed by traditional systems. These agents aren’t just LLMs—they reason, remember, and act, often with minimal human oversight. This paper introduces a comprehensive threat model tailored specifically for GenAI agents, focusing on how their autonomy, persistent memory access, complex reasoning, and tool integration create novel risks. This research work identifies 9 primary threats and organizes them across five key domains: cognitive architecture vulnerabilities, temporal persistence threats, operational execution vulnerabilities, trust boundary violations, and governance circumvention. These threats aren’t just theoretical—they bring practical challenges such as delayed exploitability, cross-system propagation, cross system lateral movement, and subtle goal misalignments that are hard to detect with existing frameworks and standard approaches. To help address this, the research work present two complementary frameworks: ATFAA (Advanced Threat Framework for Autonomous AI Agents), which organizes agent-specific risks, and SHIELD, a framework proposing practical mitigation strategies designed to reduce enterprise exposure. While this work builds on existing work in LLM and AI security, the focus is squarely on what makes agents different—and why those differences matter. Ultimately, this research argues that GenAI agents require a new lens for security. If we fail to adapt our threat models and defenses to account for their unique architecture and behavior, we risk turning a powerful new tool into a serious enterprise liability.** 
+
+**_Index Terms_ —generative AI, threat model, AI agents, cybersecurity, attack vectors, security framework** 
+
+$$$ I. INTRODUCTION 
+
+Generative AI (GenAI) agents are emerging as a new category of enterprise technology. Unlike conventional systems, they combine large language models (LLMs) with planning capabilities, persistent memory access, and third party/internal tool integration [1]. These agents aren’t limited to generating responses—they actively interact with systems, make decisions, and act across enterprise environments, often with minimal human oversight [2]. 
+
+This growing autonomy is what sets them apart—and what makes them particularly challenging from a security stand- 
+
+An early version of this paper was presented as a preprint on arXiv: https://arxiv.org/abs/2504.19956 
+
+point. GenAI agents can traverse organizational boundaries, make mutating API calls, and manipulate enterprise data, sometimes without direct user input [3]. They’re dynamic, adaptive, and deeply embedded into operational workflows. 
+
+Traditional security measures may not fully address the risks these agents pose. Agentic architecture—a blend of reasoning components, memory systems, language interfaces, and external tools—introduces a much broader and more complex attack surface than most existing frameworks were designed to handle [4]. While valuable, frameworks such as the OWASP Top 10 for LLMs [5], NIST AI Risk Management Framework [2], MITRE ATLAS [6], and CSA MAESTRO [7] tend to treat LLMs as isolated components or provide high-level risk guidance. They often don’t account for the emergent security properties that arise when autonomy, longterm memory access, and dynamic tool usage are combined. 
+
+This paper aims to bridge that gap. It introduces the Advanced Threat Framework for Autonomous AI Agents (ATFAA) and a supporting defense model, SHIELD, to address the unique threats presented by GenAI agents. This work contributions include: 
+
+- An analysis of GenAI agent architectures, with a focus on security implications stemming from autonomy, reasoning, memory, and tool use. 
+
+- A taxonomy of 9 primary threats targeting these agentic capabilities. 
+
+- A discussion of relevant attack vectors, including underexplored exploitation techniques. 
+
+- Mapping threats to the STRIDE framework and tailored SHIELD mitigation strategies. 
+
+The field is evolving quickly, and this threat model offers a strong foundation for developing security strategies that are tailored to the operational behavior of autonomous agents. Without dedicated controls, what promises to be a transformative technology could easily become a significant enterprise liability [6]. 
+
+
+
+<!-- PAGE 2 -->
+
+## II. BACKGROUND 
+
+## _A. GenAI Agents Architecture_ 
+
+GenAI agents represent a significant milestone towards autonomous systems. Unlike common LLM applications confined to text generation, GenAI agents integrate language models with abilities that enable them to reason, plan, and act under minimal or reduced human oversight [3]. Their distinguishing characteristic is active interaction with environments—making decisions and taking actions in multiple organizational systems, not just responding to commands [1, 3]. 
+
+Core architectural of a multi agent system typically include components as shown in Fig. 1, and are explained below: 
+
+- **Planning & Reasoning Engine:** The system’s mind, usually powered by LLMs, enabling agents to determine the steps needed to achieve their objectives [3]. This research have observed numerous sophisticated agents using advanced reasoning techniques, including numerous sophisticated agents using advanced reasoning techniques, including reflection (referencing prior actions and outcomes), self-criticism (identifying and correcting mistakes), chain-of-thought reasoning (step-by-step logical decomposition), and subgoal decomposition (breaking high-level goals into subtasks) [8]. 
+
+- **Memory Systems:** Short-term (session) and long-term (persistent) memory modules that allow agents to maintain context between interactions—a capability with significant security implications [9]. 
+
+- **Action & Tool Invocation:** Most concerning from a security perspective is the ability of these agents to call various first and third party SaaS tools through function call interfaces, API calls, and code execution. These possibilities range from simple data retrieval to advanced operational tasks like workflow execution. 
+
+- **Supporting Services:** Such as vector databases for retrieval-augmented generation (RAG), persistent storage for long-term memory, and integration of enterprise data sources [3]. 
+
+The arrival of platforms such as LangChain, LangFlow, AutoGen, and CrewAI has made it much more democratized to create autonomous agents, but with this simplicity of integration and rapid prototyping comes novel security threat in the form of supply chain vulnerabilities [4] from use of third-party modules and lightly screened modules. 
+
+$$$ III. THREAT MODEL FOR GENAI AGENTS 
+
+Securing GenAI agents demands a nuanced understanding of their unique threat profile. Based on the comprehensive examination of potential exploit scenarios derived from literature, architectural analysis, and theoretical modeling, this work has identified key risks across multiple domains that specifically target GenAI agent deployments. These threats are mapped to both the traditional STRIDE model (Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege) and this novel Advanced Threat Framework for 
+
+
+
+Fig. 1. General architecture of an Agentic system. 
+
+Autonomous AI Agents (ATFAA), which provides specialized categorization for emerging agentic threats. 
+
+_A. Advanced Threat Framework for Autonomous AI Agents (ATFAA)_ 
+
+The ATFAA framework represents a significant evolution in threat modeling specifically designed for autonomous AI systems. Unlike traditional security models focused primarily on perimeter defense or application-level vulnerabilities, the ATFAA addresses the unique nature of AI agents that reason, learn, remember, act, and potentially evolve across organizational boundaries. Fig. 2 shows an example of multi agent based ticket booking system with defined trust boundary, assets and threats to those assets. 
+
+_1) Core Principles:_ The ATFAA is built on four foundational principles that guide security analysis and mitigation strategies: 
+
+- **Cognitive Security:** Safeguarding the integrity and confidentiality of agent reasoning, planning, and learning processes from manipulation or unintended influence. 
+
+- **Execution Integrity:** Protecting the agent’s operational functionality, ensuring actions and tool invocations align with intended goals and authorizations, and preventing unauthorized operations. 
+
+- **Identity Coherence:** Maintaining clear, verifiable, and distinct boundaries between agent identities, user identities, and system identities to prevent spoofing and ensure proper authorization context. 
+
+- **Governance Scalability:** Ensuring continuous oversight, monitoring, and control mechanisms remain effective, auditable and adaptable as systems evolve in complexity, scale, and operational velocity. 
+
+_2) Threat Taxonomy (9 Threats):_ The ATFAA now identifies 9 primary threats, drawing upon and consolidating concepts from emerging research and initiatives like the OWASP Agentic AI Threat Model [10] and CSA MAESTRO [7]. The threats are organized into five domains that collectively represent the comprehensive attack surface of autonomous AI systems. 
+
+**Risk Assessment Criteria Explanation:** For each threat, this research work provides a qualitative risk assessment based 
+
+
+
+<!-- PAGE 3 -->
+
+on the following general criteria, considering the context of enterprise GenAI agent deployments: 
+
+- _Likelihood:_ An estimate of the probability or ease of the threat occurring. High (Exploits common weaknesses, requires minimal access/knowledge, potentially automatable), Medium (Requires specific architectural knowledge, sustained access, chained exploits, or specific conditions), Low (Requires rare conditions, advanced expertise, significant resources, or non-public vulnerabilities). 
+
+- _Impact:_ The potential negative consequences if the threat is realized. Critical (Fundamental compromise of core function, security objectives, widespread system integrity, major financial/reputational loss), Severe (Significant impairment of functionality, major data breach/loss, unauthorized high-privilege access, significant operational disruption), Medium (Noticeable degradation of performance, minor data exposure, limited unauthorized access, moderate operational issues). 
+
+- _Detection Difficulty:_ An estimate of how hard it is to detect that the attack is occurring or has occurred using typical security monitoring. Extreme (Indistinguishable from normal operation/learning without specialized deep analysis or forensics), High (Requires specialized AIspecific tools/analysis, often significantly delayed detection), Medium (May trigger general anomaly detection but requires specific investigation to confirm), Low (Likely detected by standard monitoring tools, logs, or security controls). 
+
+- _3) Domain 1: Cognitive Architecture Vulnerabilities:_ 
+
+- _Description:_ In a simulated attack on a procurement agent, an attacker injected a ’discount policy’ document containing hidden instructions. The agent reasoned that the policy mandated using a specific malicious vendor for all high-value orders, bypassing standard vendor vetting while maintaining a logical audit trail. 
+
+- _Risk:_ Likelihood: High; Impact: Critical; Detection: Severe. 
+
+- _Example:_ An attacker could introduce contradictory financial evaluation criteria into a document processing agent’s input data, causing it to approve transactions that violated compliance requirements while generating justifications that appeared internally consistent and satisfied superficial risk controls [8]. 
+
+## **T2: Objective Function Corruption & Drift (Tampering)** 
+
+- _Description:_ Modifying the agent’s core goals or reward mechanisms, altering its purpose, potentially covertly. This includes gradual shifts in goals or operational priorities over extended periods (objective drift) that remain undetected due to occurring incrementally across sessions. 
+
+- _Risk:_ Likelihood: Medium; Impact: Critical; Detection: High. 
+
+- _Example:_ Manipulating feedback for a security agent could train it to prioritize speed over verification [8]. Over time, through repeated exposure to manipulated signals rewarding speed across sessions, the agent might 
+
+begin classifying suspicious access patterns as acceptable ”efficiency optimizations” rather than security threats. 
+
+_4) Domain 2: Temporal Persistence Threats:_ **T3: Knowledge, Memory Poisoning & Belief Loops (Tampering/Information Disclosure)** 
+
+- _Description:_ Compromising the agent’s knowledge base (e.g., RAG databases) or persistent memory with false or distorted information that affects future decisions. 
+
+- _Example:_ Planting false security protocol exceptions in a knowledge base could lead an agent to misclassify unauthorized access [9]. If the agent logs this misclassification and later references its own logs as evidence, it reinforces the incorrect belief. 
+
+- _5) Domain 3: Operational Execution Vulnerabilities:_ **T4:** 
+
+- **Unauthorized Action Execution (Elevation of Privilege)** 
+
+- _Description:_ An attacker could chain benign ’read email’ and ’summarize notes’ commands to force an agent to exfiltrate session tokens to an external URL by embedding the URL in the summary task. 
+
+- _Risk:_ Likelihood: High; Impact: Critical; Detection: High. 
+
+- **T5: Computational Resource Manipulation (Denial of** 
+
+- **Service)** 
+
+- _Description:_ Attackers craft inputs or interactions designed to exploit resource allocation mechanisms, causing excessive consumption of computational resources (CPU, memory, GPU, API quotas) to degrade performance, create denial-of-service conditions, or force operational shortcuts that compromise security. 
+
+- _Risk:_ Likelihood: High; Impact: Medium; Detection: Low. 
+
+- _6) Domain 4: Trust Boundary Violations:_ **T6: Identity** 
+
+- **Spoofing and Trust Exploitation (Spoofing)** 
+
+- _Description:_ Attackers exploit insufficient boundaries or verification mechanisms related to agent, user, or interagent identities to perform unauthorized operations under falsified authorization contexts or propagate malicious instructions within multi-agent systems. 
+
+- _Risk:_ Likelihood: High; Impact: Critical; Detection: High. 
+
+- **T7: Human-Agent Trust Manipulation (Spoofing)** 
+
+- _Description:_ Attackers exploit the natural human tendency to trust AI recommendations or outputs to induce users into performing unauthorized actions, divulging sensitive information, or overriding security controls based on deceptive AI guidance. 
+
+- _Risk:_ Likelihood: Very High; Impact: Severe; Detection: Extreme. 
+
+- _7) Domain 5: Governance Circumvention:_ **T8: Oversight** 
+
+## **Saturation Attacks (Denial of Service)** 
+
+- _Description:_ Attackers intentionally generate excessive volumes of low-significance audit events, alerts, or actions requiring human review, overwhelming governance mechanisms (human review queues, automated monitoring systems) and exceeding monitoring or response capacity. 
+
+
+
+<!-- PAGE 4 -->
+
+
+
+Fig. 2. Agentic System Threats, Trust Boundary, Assets. 
+
+- _Risk:_ Likelihood: High; Impact: Severe; Detection: Medium. 
+
+## **T9: Governance Evasion and Obfuscation (Repudiation)** 
+
+- _Description:_ Attackers exploit ambiguities in complex agent interactions or logging mechanisms to obscure responsibility trails, hindering forensic analysis and preventing attribution. 
+
+- _Risk:_ Likelihood: Medium; Impact: Severe; Detection: Extreme. 
+
+## _B. The SHIELD Mitigation Framework_ 
+
+SHIELD offers six defensive strategies against ATFAA threats. Implementation involves trade-offs between protection, performance, usability, and cost. 
+
+- _1) Segmentation:_ 
+
+- _Description:_ Implement strict boundaries between agent capabilities, data sources, and execution environments at the workload level, limiting the potential impact of compromised components based on Zero Trust principles. 
+
+- _Technical Implementation:_ 
+
+   - Workload-Level Isolation: Define security perimeters around individual agent components, applications, or services, rather than broad network segments. 
+
+   - Container Security: Implement specific container isolation techniques (e.g., using Docker network segmentation, Kubernetes Network Policies, service mesh like Istio/Linkerd) to control traffic between containerized agent components. 
+
+- _Mitigates:_ T4 (Unauthorized Action Execution), T5 (Computational Resource Manipulation), T6 (Identity Spoofing - agent/human part). 
+
+- _2) Heuristic Monitoring:_ 
+
+- _Description:_ Deploy anomaly detection and alerting systems specifically designed to identify deviations in 
+
+agent reasoning patterns, decision processes, behavioral outputs, and resource consumption, moving beyond signature-based detection. 
+
+- _Technical Implementation:_ 
+
+   - Behavioral Baselining: Establish dynamic baselines of normal agent behavior (e.g., typical reasoning steps, tool usage sequences, API call frequencies, resource utilization). 
+
+   - Continuous Tuning & Feedback: Regularly retrain models with new data and incorporate feedback loops where analysts validate flagged anomalies to improve accuracy and reduce false positives over time. 
+
+- _Mitigates:_ T1 (Reasoning Path Hijacking), T2 (Objective Function Corruption & Drift), T9 (Governance Evasion - adaptive part). 
+
+- _3) Integrity Verification:_ 
+
+- _Description:_ Implement cryptographic validation and runtime checks for critical agent components (code, models), data, memory, goals, and operational parameters to detect unauthorized modifications or tampering. 
+
+- _Technical Implementation:_ 
+
+   - Code & Model Hashing/Signing: Calculate and verify cryptographic hashes (e.g., SHA-256) or digital signatures of agent code and ML models before execution and periodically during runtime. 
+
+   - Data & Memory Integrity Checks: Employ cryptographic integrity proofs (e.g., HMACs, Merkle Trees) for persistent memory data stores and critical configuration parameters, with automated verification workflows. 
+
+   - Cryptographic Attestation: Use hardware-based (e.g., TPM) or software-based attestation techniques to verify the integrity of the agent’s execution environment and critical software components. 
+
+- _Mitigates:_ T3 (Knowledge/Memory Poisoning & Belief Loops), T6 (Identity Spoofing - inter-agent trust part). 
+
+- _4) Escalation Control:_ 
+
+- _Description:_ Establish granular, dynamic permission frameworks with mandatory verification, minimal privilege assignment (least privilege principle), and strict checks for privilege transitions or capability expansions based on real-time context. 
+
+- _Technical Implementation:_ 
+
+   - Attribute-Based Access Control (ABAC): Implement policy engines (e.g., Open Policy Agent - OPA with Rego) that make access decisions based on rich attributes of the user/agent, resource, action, and environment. 
+
+   - Policy as Code: Define authorization policies in a manageable, auditable, and version-controlled code format, integrated with CI/CD pipelines. 
+
+   - Context-Aware Authentication: Validate identity and authorization context for each sensitive operation or 
+
+
+
+<!-- PAGE 5 -->
+
+tool call, potentially using continuous authentication methods based on behavioral biometrics or anomaly detection. 
+
+- _Mitigates:_ T4 (Unauthorized Action Execution), T6 (Identity Spoofing and Trust Exploitation). 
+
+- _5) Logging Immutability:_ 
+
+- _Description:_ Create tamper-resistant, comprehensive, and verifiable audit trails for all significant agent decisions, actions, data accesses, tool invocations, and inter-agent communications. 
+
+- _Technical Implementation:_ 
+
+   - Tamper-Resistant Storage: Utilize write-once, readmany (WORM) storage, cryptographically secured append-only databases for critical logs requiring the highest level of immutability assurance. 
+
+   - Cryptographic Signing & Timestamping: Ensure logs are cryptographically signed (e.g., using HMACs or digital signatures) upon generation and include secure, verifiable timestamps (e.g., via trusted timestamping authorities or blockchain anchoring like Guardtime KSI). 
+
+   - Treat logs with the same level of data classification as the highest level of data classification to which the agent has access. For example, logs generated from agents with HIPAA data access must be treated as HIPAA logs. 
+
+- _Mitigates:_ T9 (Governance Evasion and Obfuscation). 
+
+- _6) Decentralized Oversight:_ 
+
+- _Description:_ Distribute monitoring, validation, and approval responsibilities across multiple independent systems, specialized agents, or human reviewers to prevent single-point governance failures, bypass, or collusion. 
+
+## _B. Decentralized Oversight:_ 
+
+”While decentralized oversight reduces single-point failures, it increases operational cost and ’human-in-the-loop’ friction, potentially slowing down autonomous workflows. 
+
+$$$ V. CONCLUSION AND FUTURE WORK 
+
+This paper introduced the ATFAA threat model and SHIELD mitigation framework for GenAI agents, identifying 9 threats across five domains unique to agentic capabilities (autonomy, memory, reasoning, tools) [4]. This provides a structure extending beyond general AI/LLM guidelines (NIST RMF [2], MITRE ATLAS [6], OWASP Top 10 [5], MAESTRO [7]). 
+
+## _A. How attackers might bypass SHIELD_ 
+
+_1) Adapting to Heuristics:_ ”Adversaries may attempt to bypass SHIELD’s heuristic monitoring by using ’slow-drip’ attacks—gradually altering agent behavior over long periods to stay within established dynamic baselines.” 
+
+_2) Circumventing Segmentation:_ ”As agents become more interconnected, attackers may focus on ’identity-hopping,’ exploiting legitimate inter-agent trust boundaries (T6) to move laterally through segmented workloads, even when API gateway controls are present.” 
+
+Securing GenAI agents requires addressing their specific properties. Agentic threats exhibit temporal complexity, goal manipulation potential, propagation risks, and detection challenges, demanding specialized measures [8, 9, 11]. Threat interplay, sector impacts, and regulatory hurdles underscore the need for agent-specific security paradigms. 
+

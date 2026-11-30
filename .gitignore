@@ -6,6 +6,10 @@ monitor/
 
 # Database
 db/
+docs/pdf
 
-#cache
+# Cache
 __pycache__/
+
+# Test
+for_testing/

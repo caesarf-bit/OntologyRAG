@@ -1,0 +1,548 @@
+<!-- PAGE 1 -->
+
+Login 
+
+See a demo 
+
+CONTENT HUB 
+
+Explainers Perspectives 
+
+Reports Tech News Culture 
+
+/ BLOG / AGENTIC AI SECURITY: KEY CHALLENGES AND HOW TO ADDRESS THEM 
+
+How-to 
+
+$$$ Agentic AI security: Key challenges and how to address them 
+
+Agentic AI security protects autonomous AI systems that independently plan, reason, and execute multi-step actions across enterprise environments without continuous human oversight. 
+
+JUNE 17, 2026 
+
+
+
+KEY TAKEAWAYS 
+
+Agentic AI security focuses on the action layer: Unlike traditional AI security, which filters inputs and outputs, agentic AI security governs what agents 
+
+
+
+<!-- PAGE 2 -->
+
+actually do across your infrastructure. 
+
+Your endpoints are the attack surface: When an agent executes a tool call, the 
+
+~~action lands on devices, servers, and cloud instances. That's where threats~~ 
+
+materialize. 
+
+See a demo Traditional controls don't cover autonomous agents: SIEM, EDR, and identity 
+
+and access management (IAM) tools weren't built for machine-speed 
+
+~~decisions that span multiple systems in a single execution chain.~~ 
+
+- Several threat vectors map to endpoint infrastructure: Prompt injection, tool exploitation, privilege escalation, memory poisoning, supply chain compromise, unintended autonomous actions, and unauthorized or misconfigured agent deployments can all materialize at the endpoint layer. 
+
+- Technical controls at the endpoint layer govern agent behavior: Agent identity, bounded permissions, real-time monitoring, and human-in-the-loop gates form the control plane. 
+
+Agentic AI systems don't just generate text. They execute actions across your infrastructure, pushing configurations, querying databases, and modifying endpoints without waiting for human approval. That autonomy is the point, but it's also the problem. 
+
+Traditional AI security focuses on filtering inputs and evaluating outputs. Agentic AI security extends into the action layer, where agents interact with patch pipelines, secret vaults, and configuration management systems at machine speed. 
+
+This post maps key threat vectors specific to agentic AI, explains why existing controls fall short, and outlines the technical architecture that governs agent behavior at the endpoint layer. 
+
+### What is agentic AI security? 
+
+Agentic AI security protects autonomous artificial intelligence systems that can independently plan, make decisions, and take multi-step actions across enterprise networks without continuous human oversight. The key word here is "actions." Traditional large language model (LLM) security focuses on what goes into a model (prompts) and what comes out (responses). Agentic AI security extends into what the agent actually does. 
+
+
+
+
+
+<!-- PAGE 3 -->
+
+Why does that distinction matter? A chatbot that hallucinates produces 
+
+bad text. An agent that hallucinates can delete logs, push 
+
+misconfigured patches, or move data where it doesn't belong. Agents 
+
+operate with elevated permissions across endpointSeemanagementa demo 
+
+##### platforms, credential stores, and security tools. That permission scope 
+
+changes the security problem entirely. 
+
+[Explore how agentic AI works, why it marks a shift beyond traditional automation, and how it's reshaping IT operations and cybersecurity] 
+
+If the action layer is what matters, the obvious question: why doesn't your existing security stack already cover it? 
+
+### Why traditional controls weren't built for agentic AI 
+
+Your SIEM, EDR, and IAM tools provide foundational controls. They handle human-initiated actions and rule-based automation well. Agentic AI introduces something these tools weren't designed for: autonomous, non-deterministic decision-making at machine speed across multiple systems in a single execution chain. 
+
+Here's where the gaps show up: 
+
+- Autonomous reasoning breaks deterministic policy checks. Agent behavior is non-deterministic: an agent decides at runtime which tool to call and with what parameters, based on probabilistic reasoning rather than fixed logic. Static rules can't anticipate the runtime decisions AI agents make or predict which tools they'll invoke next. 
+
+- Tool integration expands the attack surface. Every system the agent can reach becomes an entry or exit point. Endpoint management platforms, patch pipelines, credential stores, SIEM integrations: one compromised agent can touch all of them. 
+
+
+
+- Persistent memory creates new exposure vectors. Agents that retain context across sessions can have that memory poisoned. 
+
+
+
+<!-- PAGE 4 -->
+
+Corrupted memory leads to corrupted decisions against real 
+
+infrastructure. 
+
+##### Multi-agent systems introduce handoff risks that compound at 
+
+every coordination point. Instructions passed betweenSee a demoagents can 
+
+be intercepted or injected with malicious payloads that propagate 
+
+across agentic workflows and endpoint management pipelines. 
+
+Traditional security assumes human-speed decision cycles and human-initiated actions. Agentic architectures operate differently: they introduce autonomous reasoning, persistent memory, and multisystem coordination that existing control planes weren't designed to govern. The control plane has to shift to match. 
+
+That shift starts with understanding where agentic AI threats actually execute. The answer is your endpoints. 
+
+### The endpoint is the attack surface 
+
+When an agentic AI system executes a tool call, the action materializes on endpoints. Configuration changes, file modifications, 
+
+# 402,000 
+
+post-login account compromise attempts per organization were flagged on average in 2025, more than quadrupling from approximately 100,000 attempts per customer in 2024, according to HUMAN Security's 2026 State of AI Traffic & Cyberthreat Benchmark Report 
+
+process execution, network connections, credential access: all of it happens on endpoint devices across your environment. 
+
+The attack surface maps to specific systems: 
+
+
+
+- Endpoint management platforms: Agents pushing configurations or software deployments 
+
+
+
+<!-- PAGE 5 -->
+
+Patch pipelines: Agents scheduling or executing updates across 
+
+device groups 
+
+SIEM integrations: Agents writing or modifying detection rules 
+
+See a demo 
+
+Credential stores: Agents requesting and using secrets for 
+
+~~authentication~~ 
+
+Detecting compromised agent behavior requires correlating agent actions with endpoint state changes. Monitoring the agent platform alone isn't enough. You need visibility into what's happening on the endpoints where actions land. 
+
+Learn how Tanium's patented Linear Chain Architecture and Asset Discovery and Inventory deliver real-time visibility across every endpoint, eliminating unmanaged devices, accelerating vulnerability scanning, and enabling software license reclamation at scale. 
+
+$$$ Common threat vectors mapped to enterprise endpoints 
+
+Autonomous AI agents introduce attack paths that extend beyond traditional AI security models. The following examples map to enterprise systems and the controls required to secure them. 
+
+# 100+ experts 
+
+collaborated to develop the OWASP Top 10 for Agentic Applications 2026, the first globally peer-reviewed framework providing practical, actionable guidance to help organizations secure AI agents that plan, act, and make decisions across complex workflows, according to the OWASP Gen AI Security Project 
+
+Prompt injection at the action layer 
+
+
+
+
+
+<!-- PAGE 6 -->
+
+Prompt injection against an agent with endpoint tool access differs 
+
+from injection against a chatbot. Because agentic systems use natural 
+
+language as their control plane (interpreting instructions from 
+
+documents, emails, web content, and tool outputs), Seemaliciousa demo 
+
+instructions injected into any data source the agent consumes can be 
+
+interpreted and executed by the agent. This is indirect prompt injection: the attacker never interacts with the agent directly. 
+
+[Discover what prompt injection attacks are, why they're difficult to detect, and what a defense-in-depth strategy looks like for AI deployments] 
+
+#### Tool and API exploitation 
+
+Tool misuse (where an agent is tricked into misusing legitimate endpoint management tools) can result in deleted logs, access to restricted configurations, or unauthorized script execution across device groups. The risk scales with the agent's write access to production infrastructure. 
+
+#### Privilege escalation through trust relationships 
+
+Agents that start with scoped permissions can be manipulated to obtain elevated access. Attackers can exploit trust relationships between agents and endpoint platforms to escalate from read access to configuration-write access across the fleet. 
+
+# 520 incidents 
+
+Stellar Cyber reported 520 Tool Misuse and Privilege Escalation incidents as the most common agentic AI threat category in 2026, while Memory Poisoning and Supply Chain attacks, though less frequent, carry disproportionate severity and persistence risk, according to 
+
+
+
+
+
+<!-- PAGE 7 -->
+
+Supply chain 
+
+compromise 
+
+Stellar Cyber's Top Agentic AI 
+
+Security Threats in Late 2026 
+
+##### Agent frameworks and their 
+
+See a demo 
+
+plugin ecosystems introduce supply chain risk that traditional software 
+
+vetting processes weren't built to catch. A compromised or malicious tool plugin can give an attacker persistent access through the agent's own permissions without triggering standard endpoint alerts. 
+
+##### [Learn how the Mini Shai-Hulud supply chain attack bypassed trusted publishing pipelines and why valid provenance signals alone are no longer a reliable safety check] 
+
+Corrupted tool schemas, poisoned plugin registries, and misleading tool descriptions can redirect agent behavior at the source, before any action reaches your detection layer. Vet every tool integration the same way you'd vet a third-party software dependency: review the source, pin versions, and monitor for unexpected behavior. 
+
+#### Memory poisoning 
+
+Attackers can introduce misleading data into an agent's persistent context. The agent then bases long-term decisions on false premises, potentially corrupting infrastructure decisions across sessions. 
+
+Unintended autonomous actions at scale 
+
+Agents can propagate misconfigurations, incorrect patches, or harmful remediations across thousands of endpoints due to ambiguous instructions or hallucinated tool calls. Errors propagate faster than any team can respond. 
+
+#### Shadow agents and deployment sprawl 
+
+Employees deploying unauthorized agents that interact with endpoint infrastructure create blind spots. Misconfigured sanctioned agents executing actions outside their intended scope carry the same risks without malicious intent. 
+
+
+
+
+
+<!-- PAGE 8 -->
+
+Click any threat vector below to expand its endpoint context and 
+
+recommended controls. 
+
+See a demo 
+
+|Prompt injection at the action layer<br>~~ASI01 ·Rank 1~~|
+|---|
+|Tool and API exploitation<br>ASI02 ·Rank2|
+|Privilege escalation<br>ASI03 ·Rank3|
+|Supply chain compromise<br>ASI04 ·Rank4|
+|Memory poisoning|
+|ASI06 ·Rank6|
+|Unintended autonomous actions<br>ASI08 ·Rank8|
+|Shadow agents and deployment sprawl|
+|ASI10 ·Rank10|
+
+
+
+These vectors map to the OWASP Top 10 for Agentic Applications 2026. For the complete framework, see the full list. 
+
+Threat vectors don't exist in isolation. Agentic AI is increasingly used by both defenders and attackers, creating tension security teams are navigating right now. 
+
+
+
+$$$ Agentic AI on both sides of the threat 
+
+
+
+<!-- PAGE 9 -->
+
+Cybersecurity teams face a dual challenge: securing their own agentic 
+
+AI deployments while defending against adversary agentic AI. 
+
+On the offensive side, attackers use agentic AI to accelerateSee a demo 
+
+##### reconnaissance across endpoint estates and automate phishing 
+
+~~campaigns that adapt to endpoint configurations. They chain exploits~~ across vulnerabilities at machine speed and deploy malware payloads that shift behavior based on the target environment. 
+
+##### [Learn how AI is reshaping cybersecurity operations, where it adds real defensive value, and why human oversight remains essential] 
+
+On the defensive side, security teams use agentic AI for automated threat detection, real-time response orchestration across endpoints, and autonomous remediation of known vulnerability patterns. 
+
+The controls for both overlap but aren't identical. Securing a defensive agent requires governance over what it can do. Defending against an offensive agent requires detecting what it's trying to do. Both require endpoint-layer visibility and control. 
+
+### Security architecture at the endpoint layer 
+
+Because machine learning models, including the large language models that power most agentic systems, are probabilistic reasoning engines, security can't rely on the agent's internal prompts alone. Deterministic, infrastructure-level protections across the agent's lifecycle provide the control plane. 
+
+
+
+# $3.2M 
+
+in a documented 2026 breach, fraudulent orders were processed through a 
+
+This is especially critical for agentic applications that interact directly with production infrastructure, where a single misconfigured action can cascade across thousands of endpoints. 
+
+
+
+<!-- PAGE 10 -->
+
+compromised AI procurement 
+
+agent, where a single agent in a 
+
+Agent identity and 
+
+authentication 
+
+multi-agent system cascaded 
+
+##### false approvals downstream 
+
+before detection, according to 
+
+Stellar Cyber's Top Agentic AI Security Threats in Late 2026 
+
+Treat agentsSee aasdemofirst-class 
+
+identities with their own 
+
+credentials, scoped to specific endpoint groups and actions. Map agent permissions to human 
+
+accountability models. Legacy IAM frameworks often lack the granularity for agent-specific access control. 
+
+#### Bounded execution permissions 
+
+Apply least privilege to every tool an agent can access. Use just-intime permissions scoped to specific tasks and device groups. Policy enforcement at the tool call level, not just at the identity layer, helps ensure that scope limits are applied consistently regardless of how the agent reasons its way to a given action. Set execution scope limits so no single agent action affects more than a defined number of endpoints without human approval. 
+
+#### Memory and context integrity 
+
+Limit what endpoint data agents retain. Implement integrity checks on stored context. Use session isolation to prevent cross-session data leakage or poisoning. 
+
+#### Multi-agent communication controls 
+
+Authenticate agent-to-agent communications. Validate instructions at every handoff. Monitor coordination patterns for anomalous sequences that could indicate injection or manipulation. 
+
+[Find out how agentic AI capabilities are outpacing enterprise governance, what new attack surfaces are emerging, and where IT teams should focus first] 
+
+
+
+
+
+<!-- PAGE 11 -->
+
+In multi-agent architectures, standard logging captures each agent's 
+
+actions individually but misses the emergent behavior of the system as 
+
+a whole. Correlating actions across agents requires distributed tracing, 
+
+the same pattern used in microservices observabilitySee, applieda demo to 
+
+agent-to-agent communication and shared tool invocations. 
+
+#### Real-time monitoring and anomaly detection 
+
+Monitor agent actions at the endpoint layer in real time. Correlate agent tool calls with endpoint state changes and include network traffic analysis to detect lateral movement or unauthorized data exfiltration initiated by agent actions. Configure automatic containment triggers for anomalous behavior patterns. 
+
+#### Audit logging and explainability 
+
+Log agent decisions, tool calls, and endpoint changes comprehensively. Auditability, the ability to reconstruct exactly what an agent did, when, and why, is foundational to both forensic investigation and regulatory compliance evidence. 
+
+#### Human-in-the-loop gates 
+
+For high-consequence actions like fleet-wide configuration changes or security policy modifications, require human approval. Implement confidence scoring to route uncertain agent decisions to human review. 
+
+|Autonomy<br>level|Description|Required controls|
+|---|---|---|
+|No agency|AI provides<br>recommendations only|Standard output review|
+|Prescribed|Agent executes|Action logging,bounded|
+||predefined actions|scope|
+
+
+
+
+
+
+
+<!-- PAGE 12 -->
+
+Autonomy 
+
+level 
+
+Description 
+
+Required controls 
+
+Supervised Agent proposes ApprovalSeeworkflowsa demo, actions, human confidence scoring 
+
+~~approves~~ Full Agent acts All controls above plus autonomy independently anomaly detection, automated containment triggers 
+
+[Explore why governing agentic AI requires more than access controls and how to build accountability into autonomous systems before sprawl becomes a liability] 
+
+$$$ What to require before deployment 
+
+Before deploying an agentic AI tool, or assessing one already running, start with these questions, controls, and monitoring requirements. 
+
+#### Questions to ask 
+
+What endpoints can this agent reach? 
+
+- What actions can it execute, and with what permissions? 
+
+- What's the blast radius of a single misconfigured action? 
+
+- What audit trail does it produce? 
+
+How are credentials managed and rotated? 
+
+Conducting threat modeling specific to your agent's tool access, permission scope, and data flow paths before deployment helps surface blast-radius risks that generic security assessments miss. Map every tool the agent can invoke, the data each tool can access, and the maximum scope of changes each tool can make. 
+
+
+
+Red teaming your agentic deployment before go-live is one of the most effective ways to surface control gaps that static analysis 
+
+
+
+<!-- PAGE 13 -->
+
+misses. Simulate adversarial prompt injection, privilege escalation 
+
+attempts, and tool misuse scenarios to pressure-test controls before 
+
+launch. 
+
+See a demo 
+
+#### Controls to require 
+
+- Bounded execution scope with defined endpoint limits 
+
+- Least-privilege permissions with just-in-time grants 
+
+- Human-in-the-loop approval for fleet-wide changes 
+
+- Session-isolated memory with integrity verification 
+
+- Authenticated agent-to-agent communication 
+
+- Real-time endpoint monitoring with anomaly detection 
+
+#### What to monitor once deployed 
+
+- Agent action logs correlated with endpoint state changes 
+
+- Permission scope changes and escalation attempts 
+
+- Memory integrity and context drift 
+
+- Multi-agent coordination patterns 
+
+- Unauthorized agent deployments 
+
+[Learn how agentic AI is changing security operations, where it delivers real value, and what governance steps help teams adopt it without losing control] 
+
+### How Tanium supports secure agentic AI operations 
+
+As agents move from generating text to taking action across endpoints, the security challenge shifts too. Organizations need to see what agents are doing on their infrastructure, assess whether those actions should have happened, and respond when they shouldn't have. 
+
+
+
+
+
+<!-- PAGE 14 -->
+
+That's the kind of problem the Tanium Autonomous IT Platform is built 
+
+to solve. By bringing Endpoint Management, Exposure Management, 
+
+and Security Operations into one platform, visibility, assessment, and 
+
+response can stay coordinated instead of scatteredSeeacrossa demo 
+
+disconnected tools. 
+
+Here's how it works: 
+
+- Governed autonomy at the action layer: Autonomous agents need deterministic controls, not just guardrails on their prompts. Tanium Ask Agent operates with role-based access, human-in-the-loop permissions, and confidence scoring. Progressive ring-based deployments stage changes in controlled batches so that a misconfigured action doesn't propagate fleet-wide before a human reviews it. 
+
+- Endpoint-level detection, not platform-log inference: Detecting compromised agent behavior requires correlating agent actions with endpoint state changes. Tanium pulls data on demand directly from the endpoint rather than from a database. When an agent modifies a configuration, deploys software, or accesses a credential store, teams can see what changed and where, in real time. Continuous monitoring and real-time alerting surface deviations from expected behavior at the endpoint where the action occurred. 
+
+- Proactive assessment to reduce blast radius: Agents that interact with endpoint infrastructure inherit its vulnerability posture. If the estate is unpatched or misconfigured, the impact of any agentinitiated error or privilege escalation grows. The platform provides continuous endpoint security across the estate, helping identify risks and support compliance with integrated remediation workflows that keep the attack surface as small as possible. 
+
+See how Tanium Autonomous Exposure Management closes the exposure-to-remediation loop with continuous discovery, AI-driven prioritization, and governed ring-based remediation in a unified platform without siloed handoffs or point-in-time scans. 
+
+
+
+
+
+<!-- PAGE 15 -->
+
+For teams evaluating how to govern autonomous AI in their 
+
+environment, Tanium builds on the endpoint infrastructure you already 
+
+manage. No separate security stack required. 
+
+
+$$$ Frequently asked questions about agentic 
+
+### AI security 
+
+Before putting these ideas into practice, it helps to level-set on the fundamentals. These FAQs break down the most important questions teams are asking about agentic AI security today. 
+
+Why don't traditional security tools work for agentic AI? 
+
+Traditional SIEM, EDR, and IAM tools were built for human-speed decisions and predictable automation, not for autonomous agents that make runtime decisions across multiple systems at machine speed with persistent memory and multi-agent coordination. 
+
+Where do agentic AI threats actually execute? 
+
+Agentic AI threats materialize on endpoints, including devices, servers, and cloud instances, where agents execute tool calls that push configurations, modify files, access credentials, and change system states across endpoint management platforms, patch pipelines, and SIEM integrations. 
+
+What are the main threat vectors for agentic AI? 
+
+Primary threat vectors include prompt injection at the action layer, tool and API exploitation, privilege escalation through trust relationships, memory poisoning, supply chain compromise through agent plugin ecosystems, unauthorized or misconfigured agent deployments, and unintended autonomous actions that propagate at scale. 
+
+How do you secure an agentic AI deployment? 
+
+
+
+
+
+<!-- PAGE 16 -->
+
+Secure agentic AI deployments require agent identity and 
+
+authentication, bounded execution permissions with least privilege, 
+
+memory and context integrity checks, real-time monitoring correlated 
+
+with endpoint state changes, comprehensive auditSeelogginga demo, and 
+
+human-in-the-loop gates for high-consequence actions. 
+
+[Learn what earned autonomy actually requires in IT operations, and how real-time visibility, policy guardrails, and closed-loop verification make it possible] 
+
+#### What is the blast radius of a compromised agent? 
+
+A compromised agent with write access to endpoint management platforms can propagate misconfigured updates, delete logs, or modify security policies across thousands of endpoints before human operators detect and contain the activity. 
+
+Agentic AIsecurity starts withknowing what agents can do andwhere they do it. 
+
+Taniumprovides real-time endpoint visibility andcontrolsoyou can govern agent behavior where it actually executes. 
+
+Bookapersonalizeddemo to see how Tanium's Autonomous IT Platform supports secure agentic AIoperations acrossyour endpoint environment. 
+

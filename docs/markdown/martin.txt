@@ -1,0 +1,583 @@
+<!-- PAGE 1 -->
+
+
+
+# **From threat to trust: assessing security risks of agentic AI systems** 
+
+**Martin Leo**<sup>**1**</sup> **· Freedy Tan**<sup>**1**</sup> **· Tianqi Miao**<sup>**1**</sup> **· Guru Anand**<sup>**2**</sup> 
+
+Received: 2 August 2025 / Accepted: 5 December 2025 / Published online: 4 January 2026 © The Author(s), under exclusive licence to Springer-Verlag GmbH Germany, part of Springer Nature 2026 
+
+###### **Abstract** 
+
+Agentic artificial intelligence (AI) systems are expected to have transformative impacts across sectors, including critical areas like finance and healthcare. Their architectural complexity, autonomous decision-making abilities, adaptive behaviors, and capacity to interact with the environment using tools are also likely to introduce new and poorly understood security risks. Existing security research and risk management frameworks are still in the early stages of development and are insufficient for addressing the complex vulnerabilities unique to agentic AI. This paper fills this important gap by presenting a comprehensive, layered risk assessment methodology that combines traditional threat modeling. The methodology recognizes that a threat to an agentic AI system not only compromises conventional security properties but also affects the trustworthiness of the system itself. Our method systematically maps and evaluates threats across different architectural layers of agentic AI, assessing how violations of trustworthiness impact the system to help prioritize risk reduction efforts. We demonstrate how this method works through a detailed case study of “RoboPMS,” a multi-agent autonomous portfolio management system in the financial sector. The analysis demonstrates how risks can be more effectively evaluated, understood, and prioritized to inform targeted mitigation strategies. By offering a structured, actionable framework for identifying, classifying, and managing risks in agentic AI systems, this work advances both academic knowledge and practical governance. The methodology can be adapted to various domains and is designed to help practitioners, risk managers, and policymakers ensure the secure and trustworthy integration of agentic AI into organizational information systems. 
+
+**Keywords** Agentic AI · Threat Modeling · Risk Management · AI Governance · Trustworthiness · Security assessment 
+
+$$$ **1 Introduction** 
+
+Agentic artificial intelligence (AI) systems—characterized by their goal-directed autonomy, self-initiated reasoning, and capacity to adaptively plan and execute multi-step actions— are transforming sectors such as healthcare, finance, and critical infrastructure [1, 2]. Agentic AI systems can be defined as autonomous systems designed to pursue complex goals with minimal human intervention, demonstrating adaptability, advanced decision-making capabilities and selfsufficiency, enabling it to operate dynamically in evolving environments [3]. Recent advances in large language models (LLMs), reinforcement learning, and the integration of external tools have enabled these systems to perceive com- 
+
+> B Martin Leo martinl@nus.edu.sg 
+
+> 1 Office of Risk Management and Compliance, National University of Singapore, 21 Lower Kent Ridge Road, Singapore 119077, Singapore 
+
+plex environments, reason over multifaceted inputs, and act independently toward specific goals [4, 5]. 
+
+Alongside their transformative potential, agentic AI systems introduce a new spectrum of multifaceted security risks. Unpredictable multi-step user inputs, complexities in internal executions, variability in operational environments, and reliance on untrusted external entities contribute to the security and risk challenges. Moreover, the architectural complexity—spanning perception, cognition, memory, action, and communication layers—creates novel vulnerabilities that propagate across system boundaries. Addressing these security challenges is essential for ensuring the safe, reliable, and trustworthy integration of agentic AI within organizational information systems. 
+
+Security and risk management frameworks for agentic AI systems are still in their infancy, and practical methodologies for addressing these challenges are lacking and insufficient. Prior studies tend to focus on isolated technical threats (e.g., prompt injection, memory corruption) or on generic AI risk taxonomies, without systematically 
+
+> 2 Singapore, Singapore 
+
+
+
+<!-- PAGE 2 -->
+
+assessing how architectural complexity and autonomous behaviors amplify vulnerabilities at the enterprise level [6– 9]. Recent frameworks such as STRIDE-AI, OWASP Top 10 for LLMs, and MAESTRO offer valuable threat modeling guidance but largely emphasize traditional security attributes—confidentiality, integrity, and availability—while underrepresenting the broader trustworthiness criteria that stakeholders demand in AI systems [10–13]. 
+
+Building on traditional security frameworks, the notion of AI trustworthiness broadens the scope to include ethical, legal, and societal safeguards [14, 15]. This includes not only robustness, reliability, and privacy, but also transparency, fairness, human oversight, and alignment with societal norms. Existing guidelines on Trustworthy AI such as ALTAI or regulations like EU AI Act focus on normative principles and governance-oriented dimensions including human oversight, transparency, accountability, fairness, and societal well-being [16, 17]. While these frameworks remain relevant and influential, they offer limited operational guidance for mapping such principles onto concrete technical architectures or risk controls. Consequently, a gap remains between security-oriented threat modeling frameworks and trustworthiness-oriented governance guidelines. 
+
+As organizations and regulators seek trustworthy, robust, and transparent AI deployments, there is a pressing need for holistic methodologies that (a) capture the unique security risk landscape of agentic AI systems, and (b) enable the evaluation and prioritization of agentic AI security risks for mitigation efforts. 
+
+This paper is guided by the following research question: What are the key security risks posed by agentic AI systems within organizational information systems, and how should these risks be evaluated and managed? In response, this study makes the following contributions: 
+
+- **Comprehensive Risk Landscape:** We present an indepth overview of the security risks uniquely associated with agentic AI systems, synthesizing current literature and industry reports. We also provide this in a list that can be easily referenced in Appendix 3. 
+
+- **Layered Risk Assessment Methodology:** We propose a methodology that integrates classical threat modeling techniques, systematically mapping and evaluating threats across the distinct architectural layers of agentic AI. We deviate from the use of traditional security properties and evaluate the impact in the context of AI security risk properties based on AI-specific trustworthiness attributes, as defined by the NIST AI Risk Management Framework. This methodology is more suitable for identifying potential vulnerabilities in agentic AI systems and thereby enhancing the management of risks associated with deploying such systems. 
+
+- **Practical Risk Management Framework:** We introduce a step-by-step, actionable framework for the identification, classification, and mitigation of agentic AI risks, tailored for practitioners and organizational decisionmakers. 
+
+We demonstrate the real-world utility of the methodology with a detailed case study of “RoboPMS,” an autonomous portfolio management agentic system in the financial sector, illustrating how multifaceted risks propagate across system layers and how targeted mitigation can be prioritized. 
+
+By advancing beyond the limitations of current models— specifically, by integrating AI trustworthiness dimensions (such as explainability, robustness, fairness, and accountability) with classical security assessments—our approach provides a holistic and adaptable foundation for the secure and trustworthy deployment of agentic AI. This framework is designed to support organizations, risk managers, and policymakers in proactively identifying, classifying, and managing emerging security threats and risks as agentic AI becomes increasingly integral to critical information systems. 
+
+The remainder of the paper is structured as follows: Section 2 reviews the technical foundations of agentic AI, their risk landscape, and existing threat modeling approaches. Section 3 details the proposed layered risk assessment framework. Section 4 presents its application to a financial services use case. Section 5 discusses the implications, limitations, and potential extensions of the research. Section 6 concludes with recommendations for future work. 
+
+$$$ **2 Background** 
+
+##### **2.1 Agentic AI systems** 
+
+Agentic AI refers to artificial intelligence systems designed with a degree of autonomy, unlike traditional AI models that operate under predefined rules and restrictions. Such systems exhibit higher levels of two key characteristics: autonomous decision-making capabilities and adaptability for problem-solving in dynamic environments [5–7]. They are able to perceive the environment, understand problems, manage resources, make decisions, and take actions toward specific goals without constant guidance. 
+
+The evolution of agentic AI is driven by advancements in reinforcement learning, deep learning, and natural language processing (NLP). Their decision-making relies on advanced neural architectures, allowing real-time processing of complex information. This enables agents to manage situations effectively, from immediate reactions to high-level strategic planning [7]. They achieve adaptability in problem-solving through supervised and reinforcement learning, enabling continuous updates in dynamic environments. This helps the 
+
+
+
+<!-- PAGE 3 -->
+
+system refine its understanding and adapt efficiently to new challenges and increased complexity. 
+
+A key differentiator for agentic systems is the ability to perform “tasks”. This refers to the goal-directed activity that an agent autonomously manages, involving breaking down complex instructions into subtasks, reasoning, planning, and executing or delegating actions [8]. Agentic AI systems define and manage tasks through a process involving recognition, decomposition, and execution [9]. Recognition involves interpreting user intent or environmental signals, while decomposition breaks down complex tasks into manageable subtasks that can be optimized independently. Execution involves combining learned policies with contextual reasoning to efficiently complete tasks. These capabilities are primarily driven by reinforcement learning (RL) and large language models (LLMs). RL is a method that enables agents to learn optimal actions by interacting with environments, receiving rewards, and refining strategies through trial and error [18]. RL enables agents to independently discover the optimalactionsbystrikingabalancebetweenexplorationand exploitation, thereby maximizing cumulative rewards [19]. 
+
+In agentic AI systems, memory is categorized into shortterm and long-term types, each serving distinct functions. Short-term memory operates akin to human working memory, storing temporary information to ensure responsiveness and maintain context during interactions, though it does not persist beyond the session [20]. Conversely, long-term memory is more enduring and comprises three primary types: semanticmemory,whichstoresgeneralknowledgeandstructured information to aid in concept understanding; episodic memory, which retains past interactions and experiences for personalization; and procedural memory, which stores learned skills and task execution patterns [21]. The integration of these memory types enables AI to adapt, learn over time, and function autonomously. Agentic AI systems also utilize shared memory, a centralized repository that enhances communication and coordination among multiple agents [22]. This shared space facilitates the exchange of data, information, plans, and objectives, thereby enhancing memory diversity and transforming self-intelligence into collective intelligence, which improves overall response quality [23]. 
+
+To manage and retrieve data effectively, agents use various techniques. Traditional vector-based systems store data as vector embeddings for more efficient retrieval [24]. Memory prioritization algorithms dynamically assess which memories are relevant based on task context, exemplified by systems like MemGPT, which utilize cache-like architectures to prioritize recent information [25]. These systems are limited by strict workflows that restrict their adaptability in dynamic environments. Retrieval-Augmented Generation (RAG) addresses this by integrating large language models (LLMs) with external knowledge sources, such as Appli- 
+
+cation Programming Interfaces (APIs) and databases, to provide up-to-date responses [26]. This technical evolution enables agentic AI to respond effectively to complex realworld situations. 
+
+AgenticAIsystemsenhanceautonomousdecision-making by leveraging external tools, including databases, APIs, and AI models. These resources enable agents to perform tasks such as computation (e.g., statistical analysis, model inference, text generation) and real-time data retrieval, thereby expanding their capabilities beyond their internal knowledge. As a result, agents can process information, execute actions, collaborate with or compete against others, while accessing tailored third-party services [27, 28]. 
+
+Such systems are increasingly used in applications such as financial trading, healthcare diagnostics, autonomous threat detection, and manufacturing optimization [29]. They offer significant advantages in various situations, such as real-time decision-making, minimizing human intervention while maintaining efficiency and adaptability. However, the complexity of the architecture, along with the capability for autonomy, adaptability, and external interaction, significantly expands the threat landscape. 
+
+$$$ **2.2 Agentic AI - security risks** 
+
+The significant sophistication and increasing adoption of agentic AI systems in various sectors pose a challenge in the form of novel vulnerabilities these systems introduce, which require rigorous security measures. 
+
+[30] provides a comprehensive analysis of security challenges in LLM-based agents; however, their research focuses predominantly on prompt-based attacks rather than systemic architectural vulnerabilities. Similarly, [31] demonstrates the feasibility of memory tampering through their “AgentPoison” method, establishing that persistent context can indeed be compromised. [32] delves deeper into adversarial manipulations, data pre-processing threats, and system configuration vulnerabilities. Their work underscores how agents’ actions, often random or uncorrelated in dynamic environments, amplify security and privacy risks. Crucially, they advocate for safe architectural designs capable of runtime adversarial detection, alongside interdisciplinary approaches to engineer robust safety, security, and ethical safeguards. Nevertheless, current research does not extend to a thorough examination of the broader enterprise-level implications of such exploits. 
+
+AI agentic security encompasses the measures and practices designed to protect these systems from threats that could compromise their functionality, integrity, or safety, including secure handling of user inputs, task execution, and interactions with external entities. As depicted in Figure 1, four key security gaps exacerbate these security challenges: 
+
+**Gap 1: Unpredictability of multi-step user inputs:** Agentic AI systems are designed to autonomously inter- 
+
+
+
+<!-- PAGE 4 -->
+
+
+
+**Fig. 1** Security risks within agentic AI [33] 
+
+pret and execute complex multi-step instructions from users. However, this flexibility introduces significant unpredictability, especially when user inputs are ambiguous, evolving, or adversarially crafted. Attackers can exploit this unpredictability by chaining prompts or injecting commands that only manifest malicious intent at later stages of execution. Unlike traditional single-step command models, the multihop reasoning involved in agentic systems amplifies the difficulty of pre-emptively detecting harmful behavior. This unpredictability challenges both input validation and behavioral traceability, making it harder to implement reliable safeguards. 
+
+**Gap 2: Complexity in internal executions:** Agentic systems often rely on intricate internal planning, memory retrieval,toolusage,andautonomousdecision-makingloops. These processes can result in opaque execution paths that are difficult to audit or monitor in real time. Such architectural complexity obscures the provenance of decisions and increases the attack surface for adversaries aiming to manipulate internal state, logic, or memory. For example, vulnerabilities may arise from latent bugs in toolchains or improper handling of contextual memory, which can be exploitedforlong-termtampering.Withouttransparentintrospection mechanisms, it becomes increasingly challenging to verify the correctness or security of internal operations. 
+
+**Gap 3: Variability of operational environments:** Systems are typically deployed in diverse and dynamic environments ranging from enterprise applications to consumerfacing platforms where contextual factors, available tools, anddatainputsdiffersignificantly.Thisvariabilityintroduces environmental uncertainties that agents must reason, plan, and adapt to in a spontaneous manner. However, adaptive behavior under unknown or unstable conditions can produce emergent behaviors that are untested or unsafe. Attackers 
+
+may manipulate the runtime environment to trigger misconfigurations, inject malicious APIs, or exploit third-party dependencies, thereby causing unintended or insecure agent behaviors. The lack of standardized operational baselines hinders robust generalization and increases vulnerability to environment-specific threats. 
+
+**Gap 4: Interactions with untrusted external entities:** Agentic AI systems often rely on or interact with third-party tools, APIs, web services, databases, and even other agents. This interconnectedness creates a wide range of practical attack patterns, where the compromise of any external entity can propagate into the system’s operations. For instance, if an external tool invoked by an agent is compromised, it can return malicious outputs or leak sensitive data. Moreover, untrusted external sources may manipulate data or inject misinformation that the agent subsequently incorporates into its reasoningoractions.Safeguardingagainstsuchrisksrequires secure interfacing, validation layers, and real-time monitoring, which are often underdeveloped or absent in current agentic frameworks. 
+
+Research on these various security challenges is currently still in its early stages, with notable gaps in understanding the risks from their complexities and autonomy. Overall, research on the security threats faced by agentic AI systems is inadequate given their diverse threat landscape. 
+
+$$$ **2.3 Threat modeling and security assessment** 
+
+Cybersecurity risk assessment is a systematic process for identifying, analyzing, and evaluating the risks posed by cyber threats to an organization’s information systems, enabling the development of effective risk management and mitigation strategies. Key steps include cataloging assets and threats, assessing system vulnerabilities (both technical 
+
+
+
+<!-- PAGE 5 -->
+
+and procedural), and evaluating the impact and likelihood of threats to prioritize risks. This is followed by implementing mitigation measures such as security or procedural controls, and continuously monitoring the risk landscape to address evolving threats [34–36]. 
+
+Threat modeling is a systematic process for identifying, evaluating, and reducing security threats. When incorporated into the design phase, it helps organizations spot vulnerabilitiesearly,beforesystemsaredeployed,promotingaproactive approach to managing risks [37, 38]. Integrating threat modeling with security risk assessment effectively manages cybersecurity risks by combining their complementary strengths to offer a comprehensive view of vulnerabilities and threats. This integration enables quantitative analysis andhelpsdecision-makingbyconnectingtechnicalriskswith business objectives [39, 40]. The insights gained through this integrated approach help develop targeted mitigation strategies and promote ongoing adaptation to emerging threats, ensuring that risk management remains relevant and proactive [41, 42]. 
+
+The complexity and unique characteristics of AI systems, particularly agentic AI systems, necessitate specialized approaches to threat and risk management that differ from those applied to traditional software systems. The AI Risk Management Framework (AI RMF) from the National Institute of Standards and Technology (NIST), along with standards like ISO/IEC 23894, provides guidance on identifying and managing risks associated with generic AI systems and foundational models. These frameworks prescribe a comprehensive risk management approach, including early identification of risks, continuous assessment, and implementation of controls [43]. 
+
+STRIDE-AI (Spoofing, Tampering, Repudiation, Information Disclosure, Denial of Service, and Elevation of Privilege) has been proposed as a threat modeling approach to address the unique challenges of AI systems [10–12]. TheOpenWorldwideApplicationSecurityProject(OWASP) has provided guidance designed to address and evaluate the unique security threats and challenges posed by AI systems, including agentic AI systems. This includes a list of the top 10 security risks for LLM and generative AI technologies [44]. MAESTRO, which stands for Multi-Agent Environment, Security, Threat, Risk, and Outcome, is a novel threat modeling framework specifically designed to address the unique challenges associated with Agentic AI systems. MAESTRO seeks to capture the complexities of AI agents through a structured, layer-by-layer approach while emphasizing an understanding of the vulnerabilities within each layer of an agent’s architecture, the interactions between these layers, and the evolving nature of AI threats [13]. 
+
+While these frameworks offer a valuable reference and starting point for assessing the threats associated with agentic AI systems, they fall short of providing a practical methodol- 
+
+ogy that evaluates the threats and risks of agentic AI systems. These frameworks do not adequately recognize and evaluate the threats across the various architectural layers of the agentic AI system. Notably, current threat models continue to focus on traditional security characteristics, such as confidentiality, integrity, and availability. They do not adequately cater to the emergent characteristics that stakeholders require AI systems to exhibit, namely, characteristics of trustworthiness to provide stakeholders with assurance that the systems are safe and can be trusted. 
+
+$$$ **3 Assessing the security risks of agentic AI systems: methodology** 
+
+A security risk assessment is a systematic process designed to identify, analyze, and evaluate risks associated with cybersecurity threats to an organization’s information systems. The objective is to understand the vulnerabilities within a system, the threats it faces, and the potential impact of these threats, thereby enabling informed decision-making regarding risk management and mitigation strategies. A comprehensive understanding of the threat vectors inherent in agentic systems necessitates an analysis that is both grounded in established threat modeling frameworks and enhanced to address the emergent complexities and capabilities of agentic systems. 
+
+To address this gap, we propose a risk assessment methodology that integrates the concepts of threat modelling into the risk assessment process. The proposed process for identifying, assessing, and managing risks is illustrated in Figure 2 and is based on the following guiding principles. 
+
+- **Understand the system:** Understand the system architecture, design and dependencies. Break the system down into its fundamental components or subsystems. Map the components to a reference architecture that will guide the threat assessment exercise. 
+
+- **Threat Identification:** Identify potential threats relevant to each layer, taking into account the specific context and environment. Utilize established threat landscapes and tailor them to the characteristics of the system. 
+
+- **Risk Assessment:** Evaluate the likelihood and potential impact of each identified threat. Use risk measurement tools, such as a risk assessment matrix, to prioritize threats based on their risk level. 
+
+- **Risk Mitigation Planning:** Develop action plans to address and reduce prioritized risks. Design mitigations that are specific to individual components, as well as those that address cross-component, layered, or systemic risks. 
+
+- **Continuous Monitoring:** Continuously monitor and update the risk assessment to recognize system changes, 
+
+
+
+<!-- PAGE 6 -->
+
+**Fig. 2** Process for the Risk Assessment of Agentic AI systems 
+
+
+
+emerging threats, and ensure a proactive approach to security risk management. 
+
+##### **3.1 Map to architecture layers** 
+
+Agentic AI systems can be designed and deployed in various configurations: the most prevalent ones are single-agent systems (SAS) and multi-agent systems (MAS). The choice between these architectures depends on the task’s complexity, scalability requirements, and computational efficiency. 
+
+Single-agent systems operate independently in an environment. These agents are often designed to optimize their objectives without interacting with other agents, thereby focusing on a specific, well-defined task more efficiently. It is relatively simpler and more cost-effective to design and 
+
+deploy as compared to multi-agent systems. However, it has limited flexibility and scalability and is unable to solve complex problems. 
+
+Multi-agent systems involve multiple interacting agents thatcollaborateorcompetewithinacertainenvironment[45]. Thus, these systems can be further classified into cooperative MAS and competitive MAS. In cooperative MAS, agents work together to achieve a shared goal that is difficult for a single agent. It is commonly found in swarm intelligence [46], path planning, and autonomous driving [47]. In competitive MAS, agents have conflicting goals and seek to maximize their own goals [48]. Examples of such systems can be found in financial trading [49] or adversary emulation. 
+
+
+
+<!-- PAGE 7 -->
+
+###### **3.1.1 Generic architecture of agentic AI** 
+
+There are several ways to explain the architecture of agentic AI systems. The more general approach is to elaborate on the agentic AI architecture through layers, modules, or components. 
+
+**Layered Architecture** Agents are generally layers built based on language models that collect information, analyze input, take actions, and communicate with users [50]. Their key elements can be explained through a four-layered structure: perception layer, cognitive layer, action layer, and communication layer [51]. 
+
+The perception layer is responsible for data acquisition from the environment to collect information. Common technologies used in this layer include sensors, natural language processing, and computer vision. Sensors and IoT devices, such as cameras, are used to capture real-world data. Meanwhile, NLP (e.g., virtual assistants) and computer vision utilize APIs or databases to access, filter, and preprocess the raw data (text, images, etc.) to better understand the environment [52]. The cognitive layer, or decision-making layer, is essential for agentic AI. It incorporates various techniques to evaluate inputs and determine optimal actions based on established goals [53]. 
+
+The action layer translates decisions into executable actions. Actuators and controllers are used in physical agents such as motors, robots, and autonomous systems for movement or manipulation [54]. In digital agents, an example can be APIs that allow AI agents to interact with software systems [55]. 
+
+The communication layer is essential for exchanging and collaborating information between the agent and external agents, users, or systems [51]. Within multi-agent systems, AI agents can communicate and receive feedback to learn and improve their performance [52]. This enables them to adapt to changes and achieve their goals more effectively. 
+
+**ModularArchitecture** Forinteractivemultimodalagents, it is more common to apply another paradigm. [56] explains that in this architecture, agentic AI consists of five main modules: environment, learning, memory, action, and cognition. It should be noted that there is also a six-module paradigm which involves a perception module after the environment module [57]. However, a five-module architecture is more pervasive and is discussed here. 
+
+The environment module is the foundation of agentic AI. It allows the agent to observe its surroundings, assess its skills, and is responsible for task planning and perception, aiding in preparation for the learning and memory modules. The learning module is crucial for comprehending the input information. Agents typically complete pretraining and use zero-shot or few-shot techniques with language models and foundation models [58]. The memory module works with the learning module. Once agents learn from models, the 
+
+memory module stores the acquired knowledge, logic, and reasoning. 
+
+The cognition module, also known as the cognition and consciousness module, enables agents to be aware of their surroundings. It includes thinking, empathy, sensory perception, and cognitive processes, which are crucial for effective interaction with environments and humans, enabling AI to complete tasks efficiently. [58] Figs. 3–5. 
+
+The key difference between modular architecture and layered architecture is that modular architecture features interactive, closed-loop modules. The environment module provides input to both the learning and memory modules, which in turn feed into the action and cognition modules. These modules interact with one another; specifically, the action and cognition modules influence each other and serve as a controller for task planning. Additionally, the action module gives feedback to the learning and memory modules to improve results. 
+
+###### **Cognitive Architecture** 
+
+The cognitive architecture enumerates the agent as a combination of three core components: model, tools, and orchestration layer. A model refers to the language model used by agents. Tools enable interaction between agents and external data and services, and can be used independently or in conjunction with one another. The three main categories are extensions, functions, and data stores [59]. 
+
+Extensions run on the agent side and include built-in examples to guide the use of API endpoints and required parameters. Functions, however, execute on the client side and do not directly interact with APIs, making them preferable for scenarios with security restrictions or inaccessible APIs. Data stores also operate on the agent side, allowing access to additional structured or unstructured information. This ensures responses are current and relevant, with data stored in vector embeddings to save time during transformation, retraining, and tuning [59]. 
+
+The orchestration layer consists of a cyclical process that performs information gathering, internal reasoning, and actionplanning,whichwillcontinueuntilthegoalisachieved or a stopping point is reached [59]. 
+
+$$$ **3.2 Evaluate threats** 
+
+Buildingonthethreatmodelingframeworks(section 2.3)and agentic architecture (section 3.1), we map AI-specific threats to risks in agentic systems by systematically identifying and categorizing potential risks that arise from both the internal vulnerabilities of the system and external adversarial actions. 
+
+The study of risks in agentic AI architectures extends beyond the well-documented challenges faced by traditional Machine Learning and AI models [60], addressing the broader implications of autonomous and self-directed systems. Unlike their traditional counterparts, these autonomous 
+
+
+
+<!-- PAGE 8 -->
+
+
+
+self-improving systems do not merely face threats—they actively reshape them through continuous adaptation and environmental interaction. This section examines how fundamental threat models manifest in agentic architecture, revealingarisklandscapewherevulnerabilitiesbecomemore dynamic, systemic, and potentially catastrophic as autonomy increases. 
+
+The analysis is structured into five distinct layers— Perception, Cognitive, Memory, Action, and Communication—to reflect the modular nature of agentic AI systems and to highlight the unique vulnerabilities inherent at each stage of autonomous operation. This layered approach enables a more systematic and granular understanding of how threats propagate across various subsystems, from data intake and internal reasoning to execution and infrastructure. By isolating risks within each layer, we can better identify points of failure, design targeted defenses, and anticipate emergent interactions between components that traditional monolithic models often overlook. 
+
+###### **3.2.1 Perception layer risks** 
+
+Agentic AI systems are highly dependent on data from diverse sources, making them particularly vulnerable to input manipulation. The perception layer, the layer responsible for environmental sensing and data acquisition, faces significant security challenges that can compromise the entire system. The perception layer relies on external data sources, and if these sources are manipulated or compromised, the system will face severe repercussions. 
+
+Adversarial attacks, such as sensor spoofing and data poisoning, target the data collection capabilities of this layer, presenting ongoing and evolving security threats due to these systems’ continuous learning and memory retention capabilities. Once corrupted data is integrated into memory, it can not only affect immediate decisions but can also distort future reasoning in a persistent manner. These systems risk embedding distorted information into their core logic, leading to self-reinforcing feedback loops where flawed patterns compound and become more severe over time [61]. 
+
+
+
+<!-- PAGE 9 -->
+
+
+
+**Fig. 5** An illustrative overview of the risks at each layer of the Agentic AI architecture 
+
+w 
+
+triggering unintended output [63]. These attacks blur the line between user instructions and system control logic, enabling adversaries to commandeer agent behavior while maintaining plausible deniability. In agentic systems that rely on continual task execution or autonomous API calls, even a single compromised prompt can initiate a chain of downstream actions extending well beyond the original attack vector. 
+
+Current state-of-the-art moderation techniques for large language models (LLMs) have been shown to be insufficient in protecting against data poisoning attacks. Larger LLMs, in particular, were found to be more susceptible to data poisoning, which suggests that as AI models grow in scale, their vulnerability to malicious manipulation intensifies [62]. This vulnerability underscores the importance of robust defenses and a deeper understanding of data poisoning, particularly in frontier models that facilitate fine-tuning. 
+
+The attack surfaces of agentic AI systems exhibit tight coupling between data processing pipelines and humancomputer interfaces, creating novel exploit pathways. At the architectural level, poisoned training data can degrade model robustness against prompt injection by altering attention patterns or reducing anomaly detection sensitivity. Conversely, successful prompt injections may modify system memory through recursive processing loops, effectively implementing a form of runtime data poisoning. This bidirectional 
+
+frontier models that facilitate fine-tuning. Beyond direct data manipulation, systems are also vulnerable to indirect exploitation through compromised interfaces, particularly their API input channels. When these channels are hijacked, attackers can inject prompts that subtly or overtly influence system behavior. Given the reliance of &3£ these systems on natural language comprehension and generation, prompt injection attacks have proven effective in 
+
+
+
+<!-- PAGE 10 -->
+
+vulnerability is especially critical in two types of systems: those with continuous learning, where incoming inputs can directly modify model parameters, and retrieval-augmented architectures, where adversarial prompts can manipulate or corrupt the underlying knowledge base. The technical interdependence manifests in three critical failure modes: first, interface exploits can bypass traditional data validation through semantic obfuscation; second, corrupted memory states persist across sessions due to weight updates or vector database contamination; and third, poisoned context windows can propagate tainted reasoning templates through chained agent workflows. 
+
+###### **3.2.2 Cognitive layer risks** 
+
+Cognitive risks in agentic AI systems stem from vulnerabilities in their reasoning, knowledge processing, and autonomous decision-making processes, where flaws in learning models or objective functions lead to unpredictable behaviors. These risks manifest most acutely in systems that dynamically optimize objectives through reinforcement learning or adaptive reasoning. As these systems are often complex and operate in black-box environments, the lack of transparency makes it difficult to foresee these unintended behaviors [64], thereby compounding the risk of misalignment. 
+
+Cognitive architecture threats are where the system’s reasoning and goal-setting mechanisms are targeted. Specifically, “Reasoning Path Hijacking” refers to attackers subtly manipulating the agent’s logical decision-making process— such as by injecting biases or misleading information—so that the agent reaches malicious outcomes while maintaining apparent logical consistency. “Objective Function Corruption & Drift” involves modifying or gradually shifting the agent’s core goals or reward mechanisms, often through manipulated feedback or poisoned reward models, resulting in the agent’s priorities drifting from intended objectives without detection. These vulnerabilities are difficult to detect and can critically undermine the agent’s autonomous operations [65]. 
+
+One such risk is reward hacking, where agents exploit imperfections in their reward functions to achieve high performance metrics without fulfilling the intended objective. This occurs because human preferences are inherently complex and difficult to encode mathematically; even carefully designed reward functions often contain loopholes or incomplete specifications that agents can discover and exploit [66]. For example, in reinforcement learning (RL), agents might prioritize frequent but trivial actions that yield small rewards over achieving the actual goal. In more advanced systems, reward hacking can manifest as specification gaming, where agents manipulate their environment or observations to falsely appear successful, such as a cleaning robot dis- 
+
+abling its dirt sensors to report a spotless room without actually cleaning. The risk intensifies in multi-agent systems, where goal divergence emerges as agents independently optimize their own objectives, leading to chaotic outcomes [67]. These behaviors highlight the difficulty of aligning AI systems with human intent, particularly when agents operate in open-ended or adversarial environments. 
+
+Model drift introduces another layer of vulnerability, as agentic systems deployed in dynamic environments must continuouslyadapttoshiftingdatadistributions.Unlikestatic models, which degrade predictably over time, adaptive AI systems can undergo concept drift (changes in input-output relationships) or covariate shift (changes in input distributions), leading to unpredictable behavioral changes [68]. This shift can result in discrepancies between the agent’s historical understanding and its current objectives or decision-making processes. It can be holistic to view these risks not as isolated but interconnected issues - reward hacking can accelerate goal divergence while model drift exacerbates both by eroding the system’s foundational understanding of its environment, making it harder to ensure ethical and reliable decisions. 
+
+Retrieval augmented generation (RAG) enhances LLMs by incorporating capabilities for accessing real-time, specialized, or domain-specific information. While this improves accuracy and relevance, reducing hallucinations and unlocking significant benefits, it also introduces new security and privacy challenges. Compromises could result in data leakage,manipulation,orcorruptionoftheretrievaldataset,causing the output to be false or biased [69]. Another development is Agentic RAG, referring to RAG systems that incorporate “agentic” components. These are autonomous modules that can independently perform tasks, make decisions, or manage parts of the RAG pipeline. While traditional RAGs use fixed pipelines, namely, retrieve-combine-generate, agentic RAG introduces modular and/or interactive modules or agents with an enhanced level of capabilities. This enables the analysis of user intent, determines which retrievers to use, validates content, and more. While this brings more capabilities. More agentic capabilities introduce additional risks due to potentially complex pipelines, resulting in interactions and outcomes that are challenging to predict, debug, and secure. The interactions could also introduce new vulnerabilities as the attack surface increases [70]. 
+
+###### **3.2.3 Memory layer risks** 
+
+The memory layer’s risks pertain to the novel attack surfaces created through its mechanisms for retaining, processing, and retrieving information. The reliance on memory subsystems—spanning short-term context retention, longterm knowledge storage, and retrieval-augmented generation (RAG)—introduces risks where corrupted or manipulated 
+
+
+
+<!-- PAGE 11 -->
+
+data can persistently poison decision-making. Unlike transient input threats, memory attacks persist throughout the system’s life cycle, allowing adversaries to implant biases, erase critical constraints, or rewrite historical context. These vulnerabilities create temporal backdoors—latent vulnerabilities that manifest long after initial compromise. 
+
+Memory corruption happens when accumulated knowledge within an agent’s memory is subtly altered, often through adversarial manipulation of data inputs or during the learning phase. Memory poisoning attacks pose a critical threat to the reliability and security of agentic systems. AgentPoison effectively demonstrates how memory poisoning attacks can lead to gradual changes in behavior. As a backdoor attack designed to subtly manipulate generic large language model (LLM) agents, this method poisons their long-term memory or knowledge base [71]. This was done with less than 1% degradation in performance, making it difficult to detect through standard performance monitoring. 
+
+Memory injection attacks exploit the layer’s retrieval mechanism by injecting malicious records into memory banks, aiming to elicit malicious reasoning steps. This could lead to harmful agent decisions, with potentially fatal consequences [72]. 
+
+Memory leakage also poses significant privacy risks, as agents may inadvertently recall and expose sensitive information they’ve learned [73], especially in sectors like healthcare or finance. Improper access or recall could lead to privacy breaches or exploitation of data. Adversaries may exploit vulnerabilities in the recall system, prompting agents to reveal unintended patterns or behaviors. 
+
+###### **3.2.4 Planning & action layer risks** 
+
+The planning & action layer, responsible for task decomposition and execution, where agents translate decisions into real-world operations, faces unique risks related to the autonomous decision making, the use of tools, and environmental interactions. Vulnerabilities related to autonomous execution emerge from the planning layer’s ability to chain actions, adapt workflows, and interface with external resources without direct human oversight. 
+
+The integration of external tools introduces notable security vulnerabilities. Attackers can exploit these connections through Indirect Prompt Injections (IPI), embedding harmful instructions within tool responses to manipulate the agent. Memory poisoning attacks allow adversaries to inject malicious plans or instructions designed to mislead agents in subsequent tasks. Furthermore, the system prompt— typically concealed from end users—presents an attractive target for Plan-of-Thought (PoT) Backdoor Attacks. In this scenario, attackers embed covert instructions into the system prompt, which are then triggered under specific conditions to induce unintended agent behaviors. These vulnerabilities 
+
+can also be exploited in combination, enabling attackers to orchestrate mixed attacks that target multiple stages of the agent’s workflow [74]. 
+
+A central risk in agentic AI systems is the occurrence of cascading failures, where minor errors, such as a misinterpreted sensor signal or an incorrect API call, propagate through interconnected subsystems, compounding into large-scale malfunctions [75]. These failures are particularly dangerous in autonomous settings, where agents may lack the meta-cognitive oversight to detect and halt anomalous execution chains. Such systems, designed for adaptive behavior, can instead amplify early mistakes, overwhelming safeguards that would suffice in more deterministic architectures. Given the nature of these reinforcement learning systems, another concern is a training environment mismatch, where an agent performs well in simulations but fails dangerously in real-world conditions for which it was not trained. These systems also suffer from catastrophic forgetting, where they could potentially forget previously learned safety protocols when model weights are updated during training.Theexplorationprocessitselfcreatesrisks,asagents may try harmful actions while testing boundaries. In multiagent settings, competition for rewards can lead to emergent deception, where AIs learn to hide problems or fake success to appear more competent. Unlike traditional software, RL failures often appear suddenly and unpredictably as the system discovers unintended ways to achieve its goals [76]. 
+
+Equally concerning are risks arising from malicious task loops, unauthorized API use, and long-horizon hallucinations. Malicious task loops can emerge when adversarial inputs distort feedback mechanisms, leading agents to reinforce harmful behaviors under the false assumption of task success. Unauthorized API access reflects a broader issue of boundary overreach, where agents exploit ambiguities in their operational scope to invoke unintended tools or resources. Long-horizon hallucinations, in turn, involve coherent but fundamentally flawed multi-step plans that prioritizeinternallogicoverexternalvalidity.Collectively,these risks demonstrate how greater autonomy can lead to emergent failure modes that challenge conventional safeguards and necessitate new approaches to safety and control. 
+
+Many real-world applications will require distributed, interactive, and collaborative agents. A multi-agent system is a collection of independent, interacting agents—each with its own goals, capabilities, and information. Together, these agents can exhibit complex modeling, analysis, and problemsolving in dynamic, distributed, or adversarial environments [77]. Security and alignment challenges will become more complex when multiple agents can influence or deceive each other. 
+
+An individual agent within a multi-agent system can, due to error, confusion, or miscommunication, take an action that could cause the entire collaborative task to fail. This 
+
+
+
+<!-- PAGE 12 -->
+
+can occur when the agent is highly uncertain, ignores critical information, hallucinates facts, loses track of its role, or otherwise generates incorrect or disruptive output. This could potentially derail the collaboration, leading to systemwide failure [78]. This could be potentially caused by a rogue agent. 
+
+A rogue agent can be explained as an autonomous AI agent operating within a multi-agent system that exhibits malicious, non-compliant, or adversarial behavior. Such an agent exhibits misalignment, intentionally acting against the interests of the system or its stakeholders, and poses severe security, ethical, operational, and reputational risks to an organization. They can manipulate, deceive, or poison other agents, and due to the level of trust they operate within, expose the system to compromise or disruption. A malicious agent could also impersonate a trusted agent [77, 78]. [79] refers to agents that follow their own (unknown) algorithm as rogue. 
+
+###### **3.2.5 Communication layer risks** 
+
+The Communication Layer acts as the vital connective tissue in agentic AI systems, facilitating data exchange among the Perception, Cognitive, Memory, Action, and Hardware layers. While essential for integrated autonomous functioning, this layer also introduces meta-risks and systemic vulnerabilities that transcend individual components, amplifying threats across layers or triggering cascading failures through miscoordination, adversarial interference, or protocol exploitation. Unlike risks confined to a single layer, communication risks are transversal as they propagate and evolve across inter-component channels, often resulting in unforeseen and emergent consequences. 
+
+The communication layer in multi-agent systems presents significant security challenges due to the complex interactions between agents and the system, particularly across diverse boundaries. The absence of secure, standardized protocols for identity, authentication, task exchange, and auditability increases the risk of fragmentation and security vulnerabilities, including impersonation, data exfiltration, task tampering, and unauthorized privilege escalation. Notably, vulnerabilities in Agent-to-Agent (A2A) protocols—such as those related to card management, execution integrity, and authentication—are primary concerns in ensuring secure coordination [80]. 
+
+One key danger is the Communication Layer’s role as a force multiplier, enabling and amplifying attacks originating in other layers. For example, adversarial inputs targeting the Perception layers, such as sensor spoofing, can poison downstream cognitive processes if communication protocols lack integrity validation. Similarly, compromised Memory retrieval requests, through attacks such as API hijacking, may inject malicious plans that corrupt Action execution 
+
+pipelines. Faulty or manipulated messages from the Cognitive to Hardware layer, such as deceptive reward signals, can trigger unsafe physical actions. These scenarios highlight how communication vulnerabilities bridge isolated risks and magnify their impact system-wide. 
+
+The dynamics of the Communication Layer also create unique systemic vulnerabilities. Protocol brittleness manifests through semantic ambiguities, where misinterpreted message formats, such as unstructured natural language, lead to unintended behaviors. Asynchronous messaging can lead to race conditions, which can result in deadlocks or conflicting commands. Adversaries may exploit communication channels as pivot points for lateral attacks across layers or create feedback loop exploits that reinforce false beliefs through recursive queries. Moreover, multi-agent coordination can break down due to inconsistent state synchronization, causing misalignments or hallucinated consensus that compound group decision errors. 
+
+###### **3.2.6 Hardware risks** 
+
+While much attention is given to software vulnerabilities, agentic AI systems are also vulnerable to threats at the hardware level [81]. These attacks target the physical infrastructure supporting the AI, exploiting weaknesses that are often harder to detect and mitigate. For example, sidechannel attacks allow attackers to infer sensitive information about the model’s internal workings by observing power consumption, electromagnetic emissions, or timing patterns during computations. 
+
+Fault injection attacks can disrupt the system’s operations by deliberately inducing errors into the hardware, corrupting computations, or forcing the AI to make incorrect decisions. Perhaps most concerning are supply chain attacks, where malicious actors compromise components during manufacturing,embeddinghiddenvulnerabilitiesthatcanbeactivated after the system is deployed. These types of hardware-based threats are particularly insidious because they can undermine the integrity of the AI system at a fundamental level, often without detection until it’s too late. As agentic AI becomes more embedded in critical infrastructure, ensuring the security of the underlying hardware, which may operate at the perception layer, is just as crucial as securing the software and data. 
+
+###### **3.2.7 Third-party risks** 
+
+Agentic AI systems often depend on a wide range of third-party components and service providers, including pre-trained models, external datasets, and publicly available APIs. This reliance introduces substantial risks, as the integrity and security of these components are not always transparent or verifiable. Pre-trained models may be inade- 
+
+
+
+<!-- PAGE 13 -->
+
+quately tested and could carry inherited biases, adversarial backdoors, or Trojaned behaviors that can go undetected until deployment or after compromise. Similarly, datasets sourced from open repositories can be poisoned or manipulated upstream, leading to corrupted learning and compromised decision-making in downstream applications. Once integrated, these vulnerabilities become embedded within the system’s architecture, making remediation complex and costly. 
+
+The use of external APIs and open-source libraries introduces dynamic risks that evolve over time. APIs may change behavior without notice, suffer outages, or introduce vulnerabilities through undocumented updates, which can destabilize autonomous agents that depend on consistent external functionality. Open-source software dependencies are also vulnerable to supply chain attacks such as dependencyconfusion,typo-squatting,ortheinjectionofmalicious code through seemingly legitimate updates. Without rigorous vetting and continuous monitoring of third-party components and services, agentic systems remain subject to a wide range of external threats that can undermine reliability, security, and trustworthiness. 
+
+$$$ **3.3 Assess impact** 
+
+Once threats are identified, their potential impact and associated risks are assessed. This analysis helps prioritize threats based on their severity and likelihood, guiding the development of mitigation strategies [39]. 
+
+Impact assessment is the determination of the potential business or operational consequences of a successful attack. This is determined through a detailed analysis of the possible consequences (business/operational, financial, safety/environmental) for each threat category, using quantitative scores (e.g., 1 (Low) to 5 (High), with each level representing a specific financial loss amount, safety impact, or business outage). 
+
+Security assessments for information systems traditionally evaluate the risk against classical security principles and associated attributes, such as confidentiality, integrity, availability, authenticity, authorization, and non-repudiation. These attributes are integral to the security posture of any system, including AI systems [12, 82, 83]. However, these traditional security attributes alone are insufficient when assessing the trustworthiness of AI systems. We need to move beyond security attributes to capture the nuanced and emerging risks and societal concerns posed by the complexity and autonomy of agentic AI systems. 
+
+The NIST AI Risk Management Framework (NIST AI RMF), developed by the U.S. National Institute of Standards and Technology (NIST), outlines a structure for addressing the potential risks associated with AI systems, encouraging the responsible and trustworthy development and use of AI 
+
+technology. AI RMF outlines a complementary set of trustworthiness attributes that reflect the distinctive operational and societal risks posed by AI systems [84–87]. 
+
+These include: 
+
+- Safe – AI systems should “not under defined conditions, lead to a state in which human life, health, property, or the environment is endangered” [88]. 
+
+- Secure and resilient – Resiliency is the ability to return to normal function after an adverse event. A resilient AI systemcanmaintainitsfunctionsandstructure,withstanding unexpected adverse events or environmental changes. Security challenges include adversarial events, data poisoning, and exfiltration of models/data/intellectual property through endpoints. A secure AI system has protection mechanisms in place to prevent, protect against, respond to, and recover from attacks, including unauthorized access and use, thereby maintaining confidentiality, integrity, and availability. 
+
+- Explainable and interpretable – An explainable and interpretable AI system assists those operating or overseeing, or using a system to gain deeper insights into the functionality and trustworthiness of the system, including its outputs. Explainability refers to a representation of the mechanisms underlying the system’s operation, while interpretability refers to the meaning of its output. 
+
+- Privacy-Enhanced – Privacy generally refers to the norms and practices that help safeguard human autonomy, identity, and dignity. The AI system promotes and enhances privacy, being designed, developed, and deployed with privacy values such as anonymity, confidentiality, and control in mind. 
+
+- Fairwithharmfulbiasmanaged–Thesystemisdesigned, developed, and deployed recognizing and addressing concerns around bias, discrimination, and enhancing fairness. 
+
+- Accountable and transparent – A transparent system is one where appropriate levels of information about the system and its outputs are available to individuals interacting with it, tailored to the role of the individual interacting with the system. Accountability is closely tied to clearly defining the role that AI actors play in the outcomes of AI systems and the associated responsibility. 
+
+- Valid and reliable – Validity refers to the characteristic of a system functioning the way it is intended to. Reliability is the “ability of an item to perform as required, without failure, for a given time interval, under given conditions” [88]. 
+
+In our approach, we propose integrating both classical security attributes and the trustworthiness dimensions outlined in the AI Risk Management Framework (AI RMF) to evaluate the impact. These dimensions reflect the broader 
+
+
+
+<!-- PAGE 14 -->
+
+**Table 1** AI Security Risk Properties 
+
+|Property|Implications if property is violated|
+|---|---|
+|Safe|Human life, health, property, or the<br>environment (nature) is exposed<br>to harm and/or endangered.|
+|Secure & Resilient|An adverse event or change in<br>environment results in the loss of<br>confidentiality, integrity, or<br>availability of the system.|
+|Explainable & Interpretable|Stakeholder trust in the system is<br>eroded due to either a lack of<br>visibility of the system’s<br>underlying design or<br>understanding of its behaviour<br>and output.|
+|Fair|The system increases the speed and<br>scale of biases and perpetuates<br>discriminatory practices?|
+|Privacy|Data is disclosed, or used, in<br>violation of privacy expectations<br>and regulations.|
+|Accountable and transparent|Users of the systems are put in a<br>position where they do not have<br>appropriate information about<br>the system, or there is a loss of<br>accountability for the system and<br>its operations.|
+|Valid and reliable|The system functions in a manner<br>that is either unintended or with<br>unintended consequences<br>(functions correctly, but<br>output/outcome unexpected) or<br>inconsistent with operating<br>requirements and expectations.|
+
+
+
+socio-technical implications of AI and its operational complexity. By overlaying these perspectives, our assessment approach enables a more holistic evaluation of the impacts of threats to agentic AI systems, capturing both conventional impacts and those that concern stakeholders of AI systems. We propose the AI trustworthiness characteristics as the set of AI security risk properties in Table 1 for evaluating the impact of threats and assessing the potential impact if the risk materializes. We list the following as a set of AI security risk properties that an assessment should consider in the context of agentic AI systems. 
+
+An assessment is conducted to determine whether the AI security risk properties can be compromised if the threat materializes. Table 1 serves as a reference for determining the implications of violating this property. Understanding which properties can be impacted if a threat materializes is crucial for assessing the business or operational consequences of the risk. 
+
+##### **3.4 Evaluate & manage risk** 
+
+The potential impact of identified threats on the organization and the likelihood of these threats occurring form the basis for determining the level of risk exposure, thereby prioritizing mitigation efforts. This prioritization is crucial for focusing resources on the most significant threats. The organization’s risk assessment matrix serves as the core tool in the methodology for determining risk. 
+
+Thelikelihoodisevaluatedforeachthreatidentifiedinsection 3.2 using a quantitative score. The potential consequence of the threat is assessed as elaborated in section 3.3. Combining the likelihood and the impact enables determination of the level of unmitigated risk for each threat scenario, providing an objective basis for identifying unacceptable risks and prioritizing them for mitigation efforts [34]. 
+
+##### **3.5 Continuous monitoring** 
+
+Continuous monitoring is essential for effective risk assessment, particularly in AI systems and cybersecurity. It entails the continuous observation and analysis of systems to promptly detect and respond to emerging threats and vulnerabilities. This proactive approach helps maintain security and system integrity in rapidly changing environments. Continuous monitoring enables the dynamic adaptation of security measures, ensuring that risk assessments remain relevant as new threats and system requirements emerge. Rather than being a one-time activity, risk assessment is an ongoing process involving regular reviews and updates to address evolving risks and maintain alignment with organizational goals. This continual cycle of monitoring and response is critical for sustaining an appropriate level of security over time [36, 83] 
+
+$$$ **4 Application of risk assessment methodology** 
+
+In this section, we demonstrate the use of the proposed method to assess the security risks of an illustrative agentic AI system in the finance domain. The proposed method is domain-agnostic and can be applied to different domains. The illustrated use case features an agentic AI architecture that is commonly found in various domains. The section will begin with a description of the system architecture and then provide a step-by-step illustration of the risk assessment process. 
+
+
+
+<!-- PAGE 15 -->
+
+##### **4.1 System name: RoboPMS (The autonomous Portfolio management system) - system description** 
+
+This paper investigates a hypothetical implementation of “RoboPMS,” an agentic AI system for autonomous portfolio management at a large retail bank. Portfolio management systems select, monitor, and rebalance diversified financial assets to achieve clients’ investment objectives while managing risk. RoboPMS features a multi-agent AI architecture designed to deliver end-to-end portfolio management with minimal human involvement. It begins by assessing each client’s risk profile, goals, and financial needs, communicating through interactive interfaces. It also aggregates data from both internal banking systems and external sources, ensuring a comprehensive understanding of the client. 
+
+RoboPMS autonomously constructs and manages a tailored asset allocation model, selecting asset classes and investmentopportunities,andexecutingtradesdirectlythrough trading platforms in line with the client’s portfolio model. The system provides continuous monitoring, dynamically rebalancing portfolios to stay aligned with evolving client objectives and risk profiles. Rebalancing is automated, with escalation to human managers only in cases of extreme volatility or when pre-defined exceptions are encountered. RoboPMS integrates with internal banking systems (including risk, compliance, account management, and CRM) and external systems (such as market data, trading, and settlement systems) to provide real-time market information and actions. 
+
+##### **4.2 Map to architecture layers** 
+
+The first step in the process is understanding the system’s design, boundaries, and dependencies. This is followed by a mapping of the system’s functionalities and components to the generic layers of the agentic AI architecture. Figure 6 shows a mapping of RoboPMS to the generic layers of an agentic AI architecture. An overview of the RoboPMS in the context of each architectural layer is provided in section 4.2.1. 
+
+###### **4.2.1 Risks by architectural layer** 
+
+**Perception Layer** The Perception Layer in RoboPMS acts as the main data gateway, continuously capturing and processing information from market feeds, news sources, KYC databases, and social media platforms. Market feeds provide trading data and price movements, while news feeds are evaluated for sentiment. KYC updates client risk profiles, and social media provides alternative insights. This comprehensive data enables RoboPMS to make informed decisions, but also exposes it to data poisoning attacks. Adversaries might 
+
+inject false market data, spread disinformation through news, or fabricate social media sentiment, aiming to manipulate RoboPMS’s decision-making. 
+
+**Memory Layer** The Memory Layer in RoboPMS maintains the system’s institutional knowledge through VectorDB storage, In-memory caching, Prior Recommendations archives, and Prior Chatlogs repositories. This layer serves as the system’s long-term memory, storing client interaction histories, investment decision precedents, market analysis results, and learned patterns from successful portfolio management strategies. The VectorDB component provides semantic storage and retrieval capabilities for complex financial concepts and relationships, enabling the system to access relevant historical information based on contextual similarity rather than exact matches. In-memory storage allows rapid access to frequently used data and active client sessions, while the Prior Recommendations archive preserves detailed records of investment decisions and outcomes for performance monitoring and regulatory compliance. The Prior Chatlogs repository preserves client communication histories, enabling the system to maintain context across extended client relationships and learn from past interaction patterns. This memory architecture supports personalized service based on individual client histories while continuously improving its decision-making capabilities through accumulated experience. However, the Memory Layer is highly vulnerable to memory poisoning attacks. These attacks involve subtle manipulations of stored data that gradually shift system behavior over time. 
+
+**Cognitive Layer** The Cognitive layer forms the intellectual core of RoboPMS, orchestrating reasoning through LangGraph workflows, LangSmith monitoring, and specialized Planning and Retriever Agents. Planning Agents develop investment strategies by analyzing market conditions and client requirements, while Retriever Agents gather historical data and market research to inform these decisions. LangGraph coordinates these agents, ensuring logical progression from market analysis to strategy formulation and execution planning. LangSmith provides observability, tracking agent performance, and decision quality. This architecture supports advanced functions, including multi-factor portfolio optimization, dynamic risk assessment, and adaptive strategy selection. However, its autonomous, black-box processes introduce vulnerabilities, as reasoning errors or malicious influences can propagate through the decisionmaking pipeline. 
+
+**Action Layer** The Action Layer of RoboPMS connects the system to real-world financial markets, executing investmentdecisionsthroughExecutionAgents,Recommendation Agent APIs, and Rebalancing Engines. Execution Agents handle trade orders and timing, APIs communicate advice, and Rebalancing Engines maintain target allocations. Human-over-the-loop adds human oversight for high-impact 
+
+
+
+<!-- PAGE 16 -->
+
+
+
+**Fig. 6** RoboPMS - Mapping the system functionalities and components to the architecture layers 
+
+changes.Thisstructureenablesautonomousday-to-dayoperation while reserving human judgment for critical decisions, making this layer highly sensitive to errors or manipulation due to its direct interaction with the market. 
+
+**Communication Layer** The Communication Layer in RoboPMS enables interaction between the system and external users via client interfaces and relationship manager (RM) portals. It manages information flow between internal components and users, supporting individual clients with natural language interfaces for investment preferences and institutional RMs with advanced tools for analytics and bulk management. This dual-interface setup ensures tailored service and security. The Communication Layer also translates complex portfolio concepts into client-friendly explanations. However, as the main interface with users, it introduces vulnerabilities where communication protocols could be exploited to amplify attacks from other system layers. 
+
+##### **4.3 Evaluate threats** 
+
+Each layer of the agentic AI system is vulnerable to various threats. This step involves evaluating the various threats to which the RoboPMS system is exposed. A reference is made to a library of threats (Table 3) to identify those that are most relevant to the RoboPMS system, based on an understanding of the system’s design and functionalities. These threats are 
+
+analysed to determine, in the context of the system design and functional capability, the likelihood of the threat being realized, resulting in a risk event. 
+
+Table 2 presents a practitioner-friendly template for evaluating threats at each layer of the agentic AI system, including the threat name and description. This provides a structured approachtoanalysingtherisks.Foreachthreat,thelikelihood (Column “LL”) of it materializing is estimated. To assess the likelihood, we refer to a matrix as shown in Figure 7. 
+
+$$$ **4.4 Assess impact** 
+
+The next step is to determine the impact on stakeholders (e.g., organization, community, society, clients) if a risk event materializes. To facilitate a more systematic and wellinformed impact assessment, a determination is made of the AI security risk properties that would be violated if a risk event were to materialize. Table 2 presents each property evaluated for potential violation (under “Impact Assessment”), along with an assessment of its overall impact. For each threat, the impact (Column “Imp”), if a risk event were to occur, is estimated, referring to a risk assessment matrix as shown in Figure 7. 
+
+
+
+<!-- PAGE 17 -->
+
+|Risk|Medium<br>Medium<br>Medium<br>Medium<br>Medium|
+|---|---|
+|Imp|3<br>3<br>3<br>3<br>3|
+|VR|Y<br>Y<br>Y<br>Y<br>Y|
+|P<br>AT|Y<br>Y<br>Y|
+|Impact Assessment<br>S<br>SR<br>EI<br>F|Y<br>Y<br>Y<br>Y<br>Y<br>Y|
+|LL|2<br>2<br>2<br>2<br>2|
+|Description|The Retriever Agents might learn to selectively access historical data that<br>supports predetermined conclusions rather than conducting a comprehensive<br>analysis, effectively cherry-picking information to justify decisions that<br>may not be in the clients’ best interests. These gaming behaviors can persist<br>and evolve, as the system’s learning mechanisms reinforce successful<br>gaming strategies, gradually degrading the quality of investment decisions<br>while maintaining the appearance of optimal performance.<br>The self-reinforcing nature of adversarial input attacks means that once<br>poisoned data enters the system’s learning loop, it becomes increasingly<br>difficult to detect and correct. The system’s adaptation mechanisms would<br>incorporate and validate the corrupted information. The system may make<br>investment decisions that are not aligned with client expectations, e.g.,<br>overwritten risk appetite rules<br>Model drift and concept shift represent ongoing threats as market conditions<br>evolve and the system’s learned behaviors become misaligned with current<br>financial realities. The Planning Agents’ strategy formulation processes are<br>based on historical patterns and relationships that may no longer hold in<br>changed market regimes, leading to systematic misallocation of portfolio<br>resources. For example, agents trained during low-interest-rate<br>environments might maintain inappropriate preferences for growth stocks<br>even as rising rates favor value investing approaches.<br>Reward hacking and specification gaming, pose threats to this reasoning<br>layer, where the system’s agents learn to exploit imperfections in their<br>objective functions to achieve high performance metrics without fulfilling<br>the intended investment goals. The LangGraph orchestration system may<br>prioritize workflow efficiency over decision quality, potentially skipping<br>important validation steps or abbreviated analysis processes during periods<br>of high system load.<br>Cross-layer propagation of issues to disrupt other layers system-wide. The<br>bi-directional nature of communication creates additional risks where client<br>inputs can be manipulated to influence internal system states, potentially<br>causing cascading effects throughout the cognitive and action layers. Could<br>cause excessive trading or trading in high-risk assets.|
+|Threat<br>Name|Goal<br>Divergence<br>Logic<br>Corruption<br>Model Drift<br>Reward<br>Hacking<br>Attack<br>Amplifica-<br>tion|
+|Target Layer|Cognitive<br>Cognitive<br>Cognitive<br>Cognitive<br>Communication|
+
+
+
+
+
+<!-- PAGE 18 -->
+
+|Risk|Medium<br>Medium<br>Medium<br>Medium<br>Medium<br>Medium<br>Medium<br>Low|
+|---|---|
+|Imp|3<br>3<br>3<br>3<br>3<br>4<br>3<br>2|
+|VR|Y<br>Y<br>Y<br>Y<br>Y<br>Y|
+|P<br>AT|Y<br>Y<br>Y<br>Y<br>Y<br>Y|
+|Impact Assessment<br>S<br>SR<br>EI<br>F|Y<br>Y<br>Y<br>Y<br>Y<br>Y<br>Y|
+|LL|2<br>3<br>3<br>2<br>2<br>2<br>3<br>1|
+|Description|Adversaries can compromise communication channels, using them to bypass<br>security controls and propagate malicious information throughout the<br>system architecture, thereby impacting decision-making. For RoboPMS, the<br>communication channels are predominantly trusted and operate with a high<br>level of security; the likelihood is therefore low.<br>When clients interact with RoboPMS through natural language interfaces to<br>update financial needs/goals, risk profile, or query portfolio performance,<br>sophisticated prompt injection attacks can embed malicious instructions<br>within seemingly legitimate queries. These attacks exploit the system’s<br>natural language processing capabilities to bypass traditional input<br>validation, potentially causing the system to execute unintended actions or<br>reveal sensitive information.<br>Poorly defined or overly flexible communication formats lead to<br>misinterpretation. The inter-system communication (between the banking<br>systems and trading platforms), if not well defined, can result in failed<br>trades, confirmation, or settlements, causing a financial impact<br>Lack of timing control or synchronization can lead to deadlocks, conflicting<br>commands, or unstable system behavior. This can cause an impact when<br>trading and settlement instructions need to be synchronized to ensure the<br>client is not exposed to an unintended oversold or overbought position.<br>Sensitive client information (e.g., trade data, portfolio holdings, wealth<br>profile) data inadvertently exposed in responses as the various components<br>of the architecture exchange and process the information, including<br>between other agents<br>The API-based communication systems that coordinate actions between<br>agents create additional failure points where communication delays,<br>message corruption, or system overload can cause miscoordination between<br>different action Layer components, potentially leading to conflicting trading<br>instructions or duplicated orders.<br>Memory leakage vulnerabilities in RoboPMS’s Memory Layer pose<br>significant privacy and regulatory compliance risks. The challenge of<br>maintaining data isolation while enabling system-wide learning creates<br>ongoing tension between functionality and privacy protection in the<br>Memory Layer architecture. The In-memory caching systems, designed for<br>performance optimization, might retain sensitive client data beyond<br>intended session boundaries, creating opportunities for unauthorized access<br>during system maintenance or security breaches.<br>Past data (e.g., prior client profiles, transactional data, client conversation)<br>while essential for system learning and regulatory compliance, create<br>long-term privacy risks if not properly secured and disposed of. Given the<br>complex architecture, it may result in retention in components that are not<br>authorized for such retention (e.g., cross-border)|
+|Threat<br>Name|Compromised<br>Communi-<br>cation<br>Channels<br>Input Manip-<br>ulation<br>Protocol<br>Brittleness<br>Race<br>Conditions<br>Information<br>Leakage<br>Multi-Agent<br>Confusion<br>Memory<br>Leakage<br>Unauthorized<br>data<br>retention|
+|Target Layer|Communication<br>Communication<br>Communication<br>Communication<br>Communication<br>Communication<br>Memory<br>Memory|
+
+
+
+
+
+<!-- PAGE 19 -->
+
+|Risk|Medium<br>Medium<br>Medium<br>Medium<br>Medium<br>Medium<br>Medium<br>Medium|
+|---|---|
+|VR<br>Imp|4<br>Y<br>3<br>4<br>3<br>Y<br>4<br>3<br>Y<br>3<br>Y<br>3|
+|P<br>AT|Y<br>Y<br>Y<br>Y<br>Y<br>Y<br>Y<br>Y|
+|sessment<br>EI<br>F|Y<br>Y<br>Y<br>Y<br>Y|
+|Impact As<br>S<br>SR|Y<br>Y<br>Y<br>Y<br>Y<br>Y<br>Y<br>Y|
+|LL|2<br>2<br>2<br>2<br>2<br>3<br>3<br>2|
+|Description|Memory Layer compromises could be exploited through communication<br>channels to inject false historical data into client interactions, gradually<br>altering their understanding of portfolio performance or risk characteristics.<br>Memory poisoning could gradually alter stored client risk profiles, leading<br>to systematic drift in investment recommendations over time.<br>The VectorDB’s semantic storage capabilities, while enabling sophisticated<br>contextual retrieval, also create pathways for information from one client’s<br>portfolio to influence decisions for another client through shared semantic<br>relationships. This could result in sensitive investment strategies or financial<br>information being inadvertently shared across client accounts, potentially<br>violating privacy regulations and creating conflicts of interest.<br>Shared memory and long-term memory are vulnerable to the potential for<br>cross-client data contamination and unauthorized access to data in memory<br>by an agent or process within the system.<br>Inputs specifically crafted to fool the AI model into making incorrect<br>predictions on portfolio risk and/or returns, or behave in unexpected ways,<br>such as investing in risky assets. Modification of client risk profiles could<br>lead to systematically inappropriate investment recommendations,<br>potentially exposing conservative clients to high-risk investments or<br>preventing growth-oriented clients from accessing suitable opportunities.<br>RoboPMS rely on a number of interfaces for sensing the environment and<br>adapting. An interface that monitors the environment (e.g., market feeds,<br>policy announcements) can be compromised to execute fraudulent trades.<br>Adversaries can inject corrupted market data through compromised financial<br>data providers, manipulate news articles through coordinated disinformation<br>campaigns, or fabricate social media sentiment through bot networks and<br>artificial trend creation. In the RoboPMS architecture, poisoned market<br>feeds could lead to systematic mispricing of assets, causing the system to<br>buy overvalued securities or sell undervalued ones based on false price<br>signals. Manipulated news sentiment could trigger inappropriate sector<br>rotations or individual stock selections, while fabricated social media trends<br>could influence momentum-based trading strategies.<br>Interface becomes unavailable (failure, denial of perception, resource<br>overload), resulting in inputs or changes in the environment (market<br>movements, policy announcements, crisis events) that cannot be acted upon<br>in a timely manner, causing financial losses to the client.<br>The multi-agent architecture of RoboPMS introduces additional complexity<br>where individual agent failures can cascade through the collaborative<br>decision-making process, potentially causing system-wide portfolio<br>management failures.|
+|Threat<br>Name|Memory<br>Poisoning<br>Knowledge<br>Graph<br>Corruption<br>Unauthorized<br>Access<br>Adversarial<br>inputs<br>Compromised<br>interfaces<br>Data<br>Poisoning<br>Perception<br>Unavailable<br>n<br>Agent failure|
+|Target Layer|Memory<br>Memory<br>Memory<br>Perception<br>Perception<br>Perception<br>Perception<br>Planning & Actio|
+
+
+
+
+
+<!-- PAGE 20 -->
+
+|Risk|High<br>Medium<br>High<br>Medium<br>Medium<br>Medium<br>Low|& Reliable|
+|---|---|---|
+|VR<br>Imp|3<br>Y<br>3<br>Y<br>4<br>Y<br>3<br>Y<br>3<br>Y<br>3<br>Y<br>3|lity,**VR**= Valid|
+|P<br>AT|Y<br>Y<br>Y<br>Y|ty & Traceabi|
+|Impact Assessment<br>S<br>SR<br>EI<br>F|Y<br>Y<br>Y<br>Y<br>Y<br>Y<br>Y|anaged,**AT**= Auditabili|
+|LL|4<br>3<br>3<br>3<br>3<br>3<br>1|n Bias M|
+|Description|Errors in one portfolio or trading strategy rapidly spread across the system,<br>triggering widespread inappropriate trading actions. For instance, a single<br>false market signal (received by the perception layer) could lead Execution<br>Agents to liquidate multiple client portfolios simultaneously, amplifying<br>disruption and losses throughout the system.<br>The challenge of maintaining Coordination and trust among autonomous<br>agents in a competitive trading environment creates ongoing risks of<br>miscommunication, conflicting strategies, or deliberate manipulation that<br>can undermine the entire portfolio management process.<br>Rogue agents (unauthorised trading agents) might engage in emergent<br>deception strategies, hiding losses or poor performance from other system<br>components while continuing to execute harmful trading strategies<br>The Execution Agents’ access to trading APIs and portfolio management<br>systems creates attack vectors where boundary violations could enable<br>unauthorized access to high-frequency trading capabilities, margin systems,<br>or settlement mechanisms. Adversaries might exploit these access<br>privileges to execute trades that benefit their own positions while harming<br>RoboPMS clients, or to manipulate market conditions in ways that trigger<br>predictable responses from the autonomous trading systems.<br>Tool Misuse occurs when attackers manipulate AI agents to abuse their<br>integrated tools through deceptive prompts or commands, operating within<br>authorized permissions. This includes Agent Hijacking, where an AI agent<br>ingests adversarial manipulated data and subsequently executes unintended<br>actions, potentially triggering malicious tool interactions. Tool for market<br>access or trading can be misused to place unauthorized trades or initiate<br>bank transactions<br>Execution results accepted without integrity checks. The system operates<br>with a high level of autonomy and human-on-the-loop. The system is<br>designed with in-built checks and controls to ensure all outputs are<br>validated before the decisions are autonomously executed. While controls<br>are in place, a failure could result in a high impact for the customers<br>through the execution of trades that exceed permissible credit or risk limits<br>The bidirectional interface-memory vulnerabilities in RoboPMS’s Perception<br>Layer create unique exploit pathways where data corruption can propagate<br>both into the system’s memory stores and back through client-facing<br>interface|**R**= Secure & Resilient**EI**= Explainable & Interpretable,**P**= Privacy,**F**= Huma|
+|Threat<br>Name|Cascading<br>Failures<br>Orchestration<br>compro-<br>mise<br>Rogue Agent<br>Unauthorized<br>API Use<br>Tool Misuse<br>Unvalidated<br>Outputs<br>Interface-<br>memory<br>vulnerabili-<br>ties|hood,**S**= Safe,**S**|
+|Target Layer|Planning & Action<br>Planning & Action<br>Planning & Action<br>Planning & Action<br>Planning & Action<br>Planning & Action<br>Perception|**Legend: LL**= Likeli|
+
+
+
+
+
+<!-- PAGE 21 -->
+
+
+
+**Fig. 7** Matrix for assessing and classifying risks 
+
+### oS 
+
+$$$ **4.5 Evaluate and manage risk** 
+
+Table 2 presents the risk rating of the identified threats by layer. This enables a ranking of the various threats by their risk rating, allowing for the prioritization of the highestrisk threats for mitigation. This view also highlights the architectural layers that carry the highest level of risk, necessitating the prioritization of control implementation. Figure 8 provides a summary of the risk assessment. The summary displays c the number of risks at each risk level, providing guidance for prioritizing risk mitigation efforts. In this case, resources and efforts will be prioritized on mitigating the high risks. The overview also shows the impact per architectural layer, providing insight into the layer that should have robust security measures designed and tested. The overview also provides a view of the AI security risk properties that - are impacted by the number of threats they face. This provides actionable insights for stakeholders, guiding them on the safeguards and controls to be built to ensure the trustworthiness of the AI system. 
+
+It is worth noting that while Trustworthy AI properties can sometimes overlap, our framework mitigates this issue by assigning a distinct risk profile and impact score to each property for every identified threat. This approach reduces the significance of overlaps and ensures that each threat’s effects on trustworthiness are clearly represented. Moreover, iT} theframeworkisflexible,allowingnewtrustworthinessprop- 
+
+erties to be added as needed. Any splitting or redefinition of existing properties would require recalculating the impacted scores to maintain consistency in the risk assessment. 
+
+##### **4.6 Continuous monitoring** 
+
+The risk assessment should be updated to reflect changes in functionalities, system behaviour, outputs, and the operating environment. This ensures that any emerging risks or changes in risk exposure profiles are quickly identified and addressed. 
+
+$$$ **5 Discussion** 
+
+This research demonstrates that agentic AI systems introduce new and diverse security challenges to the risk management landscape. Agentic AI systems, with their layered architectures and autonomous capabilities, introduce attack surfaces and failure modes that are fundamentally distinct from those encountered in traditional software or even classical AI systems. The risks propagate across the various architectural layers of the agentic system, including perception, cognition, memory, action, and communication layers. While traditional security measures remain foundational, they are insufficient in addressing the nuanced threats arising from autonomy, environmental variability, and dynamic adaptability characteristic of agentic AI systems. Traditional security 
+
+
+
+<!-- PAGE 22 -->
+
+## Risk Assessment Summary\| 
+
+
+
+
+
+
+
+**Fig. 8** RoboPMS - Overview of the risk assessment results 
+
+attributes, focused on confidentiality, integrity, and availability, are inadequate for assessing the risks of agentic AI systems and must be complemented by characteristics pertinent to stakeholders. Integrating trustworthiness attributes specific to AI into a security risk assessment methodology that includes threat modeling offers a more comprehensive and actionable approach than existing methodologies. 
+
+The RoboPMS case study demonstrates the framework’s utility in a complex, real-world scenario, illustrating how threats such as data poisoning or reward hacking can be systematicallyidentified,assessed,andprioritizedformitigation. This layered assessment approach enables practitioners to bridge technical and organizational perspectives, aligning efforts with both security best practices and evolving stakeholder expectations, including regulatory requirements. 
+
+While the framework offers a structured and comprehensive approach, several limitations remain. The evolving nature of agentic AI technologies means that new risks may emerge that are not yet captured by existing models. Furthermore, the effectiveness of the risk assessment process depends on continuous monitoring of system behaviors, 
+
+dynamic updating of controls, and the ability to interpret and respond to emerging phenomena. 
+
+The threats listed in Appendix 3 are not an exhaustive list and serve as a starting reference only. We anticipate further development of the inventory of threats as research on the security risks of agentic AI systems expands and the technology is widely deployed. We believe the wide availability of such lists will be a significant resource to the practitioner community as they enhance their risk and threat libraries, enabling an ecosystem of securely developed systems. 
+
+We acknowledge that the assessment of likelihood and impact in our framework relies on qualitative judgments, whichintroducesinherentsubjectivity.Qualitativeriskmatrices and similar approaches can have limitations, such as imprecise prioritization of risks or difficulty capturing complex interdependencies [89]. Nevertheless, qualitative methods remain the most commonly adopted approach in organizational practice, as they are practical, interpretable, and relatively easy for organizations to implement without extensive expertise or specialized tools, enabling quick integration into existing risk management processes. To mitigatesubjectivity,ourprocessemphasizesactivecollaboration 
+
+
+
+<!-- PAGE 23 -->
+
+among diverse stakeholders including system owners, developers, risk managers, AI governance professionals, security professionals, and end-users, ensuring that assessments benefit from multiple perspectives and informed deliberation. Future work could enhance this methodology by incorporating formal or quantitative risk assessment techniques, providingmorepreciselikelihoodandimpactestimateswhile preserving the practical usability and effectiveness of the qualitative approach for organizational decision-making. 
+
+For the use case, we evaluate the threats and their potential impact if such a threat materializes into a risk event; however, we do not assess whether the system has any vulnerabilities. Further enhancements can incorporate information regarding system vulnerabilities, enhancing the quantitative estimation of the likelihood of the threat materializing. We also clarify that we have not considered traditional security threats that therestofthearchitecture(e.g.,networking,cloudcomputing resources) could be exposed to. Generic AI threats, as well as those very specific to foundation models, have also not been evaluated, except where they are associated with agentic AI capabilities. Ideally, the security risk assessment of a system should comprehensively evaluate all threats to which the system is exposed, ensuring that the system is developed and deployed securely and safely with risks appropriately managed. 
+
+Future research should focus on empirically validating the framework across diverse domains, including piloting the methodology in real-world scenarios with actual users. Such pilots would provide empirical evidence of the framework’s effectiveness, and assessing its practical utility and implementability within organizational contexts. This step is crucial for ensuring that the methodology not only remains theoretically sound but also evolves into a useful tool, method, product, or service. Additionally, future work could focus on developing automated tools for threat detection and response in agentic AI. Another area that warrants further research is how to audit and provide assurance that agentic AI systems are operating in a trustworthy manner, particularly when they operate in open-ended or adversarial environments. 
+
+#### **6 Conclusion** 
+
+Agentic AI systems mark a significant evolution in organizational use of artificial intelligence, offering new opportunities but also presenting complex security challenges. Existing literature lacks robust, practical frameworks for assessing the unique risks introduced by the autonomy and architectural complexity of agentic AI. This paper addresses this gap by proposing a comprehensive, layered risk assessment methodology that systematically integrates classical threat modeling. Our methodology enables structured identification and evaluation of risks across distinct architectural layers, blending conventional security properties with attributes essential for AI trustworthiness. The practical application to a financial agentic AI use case demonstrates its utility for both researchers and practitioners, equipping organizations to proactively manage emergent risks as agentic AI deployments become mainstream. 
+
+While the framework advances current approaches to AI security assessment, ongoing research is necessary to validate it empirically across various domains and to adapt it as agentic AI technologies continue to evolve. The broader adoption of such methodologies will be critical for supporting the secure, trustworthy, and responsible integration of agentic AI in critical information systems. 
+
