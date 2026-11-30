@@ -17,8 +17,7 @@ PARSER_CONFIG = {
     "footer": False,
     "force_text": False,
     "ignore_graphics": True,
-    "ignore_images": True,
-    
+    "ignore_images": True, 
 }
 
 PAGE_MARKER_RE = re.compile(r"<!-- PAGE (\d+) -->")
@@ -192,7 +191,7 @@ def create_vector_store(documents, persist_directory):
     print("🎉 RAG ingestion pipeline completed successfully!")
     print(f"📚 Documents processed: {len(pdf_files)}")
     print(f"🧩 Total chunks indexed: {len(all_chunks)}")
-    print(f"💾 Vector store: {constants.persist_directory}")
+    print(f"💾 Vector store: {persist_directory}")
     print("=" * 50)
 
 def write_to_file(file_name: str, content: Any, directory: str = constants.ingestion_monitor_files_dir):

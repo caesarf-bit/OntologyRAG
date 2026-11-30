@@ -27,7 +27,7 @@ retrieval_monitor_files_dir = "monitor/retrieval"
 
 ## Database
 persist_directory = "db/dbv1/"
-persist_directory_test = "db/dbv2/"
+persist_directory_rag_only = "db/dbrag/"
 db_name = "cybersecurity_chunks"
 
 ## Ontology & Annotations
