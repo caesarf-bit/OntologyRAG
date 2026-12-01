@@ -54,7 +54,7 @@ def write_to_file(file_name: str, content: Any, directory: str = constants.retri
 
 if __name__ == '__main__':
 
-    client = QdrantClient(path=constants.persist_directory)
+    client = QdrantClient(path=constants.persist_directory_rag_only)
 
     db = QdrantVectorStore(
         client=client,
