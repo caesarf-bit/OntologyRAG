@@ -67,7 +67,7 @@ if __name__ == '__main__':
     chunks = retriever.invoke(query)
 
     # Write candidate chunks for monitoring.
-    write_to_file("rag_results.txt", chunks)
+    write_to_file("rag_results_rag_only.txt", chunks)
 
     final_answer = generate_final_answer(chunks, query)
     print(final_answer)
