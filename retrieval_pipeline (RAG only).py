@@ -31,7 +31,8 @@ def generate_final_answer(chunks, query):
         # Send to AI and get response
         system_message = SystemMessage(
             content="""You are a helpful assistant generating responses as the final step in a RAG system. Do not mention "the context," "the provided material," "the document," or similar phrases — just answer the question. If the documents don't contain sufficient information to answer the question, say "I don't have enough information to answer that question based on the provided documents.
-            Mention all relevant information; do not leave anything missed out."""
+            Mention all relevant information; do not leave anything missed out.
+            In case the documents do not answer the given query, just say the following message, nothing else: I do not have enough information to answer your query."""
         )
         message = HumanMessage(content=message_content)
 
