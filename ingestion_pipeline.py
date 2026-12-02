@@ -39,8 +39,10 @@ def initialize_environment():
     return all_chunks, pdf_files, parsing
 
 def empty_monitor_files():
-    for filepath in glob.glob(f"{constants.ingestion_monitor_files_dir}/*.txt"):
-        open(filepath, "w").close()
+    # for filepath in glob.glob(f"{constants.ingestion_monitor_files_dir}/*.txt"):
+    #     open(filepath, "w").close()
+
+    open(f"{constants.ingestion_monitor_files_dir}/sample_chunks.txt", "w").close()
 
 def ingestion_parse_documents(pdf_files: list[Path]):
     for i, pdf_path in enumerate(pdf_files, start=1):
