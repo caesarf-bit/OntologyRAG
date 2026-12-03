@@ -306,7 +306,7 @@ An attacker compromises the **tool interface** - such as MCP tool descriptors, s
 
 3. **Over-Privileged API:** A customer service bot intended to fetch order history also issues refunds because the tool had full financial API access. 
 
-4. !"#$%"&'()*$%+(,(-.#$%"&'(-./0'#%&#01" : An agent is tricked into chaining a secure, internal-only CRM tool with an external email tool, exfiltrating a sensitive customer list to an attacker. 
+4. **Internal Query -> External Exfiltration:** An agent is tricked into chaining a secure, internal-only CRM tool with an external email tool, exfiltrating a sensitive customer list to an attacker. 
 
 5. **Tool name impersonation (typosquatting)** : A malicious tool named ‘report’ is resolved before ‘report_finance,’ causing misrouting and unintended data disclosure. 
 
