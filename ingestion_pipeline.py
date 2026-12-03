@@ -1,4 +1,4 @@
-import shutil, constants, glob, re, csv, pymupdf4llm
+import shutil, constants, re, csv, pymupdf4llm
 
 from typing import Any, List
 from pathlib import Path
@@ -111,7 +111,7 @@ def attach_annotations(chunk: Document):
     chunk.metadata["annotations"] = [annotation.annotation_id for annotation in matched]
 
     if matched:
-        lines = [f"{annotation.code}: {annotation.segment}" for annotation in matched]
+        lines = [f"{annotation.annotation_id} ({annotation.code}): {annotation.segment}" for annotation in matched]
         header = "Annotations:\n" + "\n".join(lines) + "\n\n\nDocument:\n"
         chunk.page_content = header + chunk.page_content
 
