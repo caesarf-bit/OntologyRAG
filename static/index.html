@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture Weakness Analyzer</title>
+<style>
+  :root {
+    --bg: #eef1f4; --surface: #ffffff; --ink: #14222e; --muted: #5b6b78;
+    --line: #d3dae0; --accent: #1f5f5b; --accent-ink: #ffffff; --error: #a4372b;
+    --chip: #dcebe9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f171d; --surface: #17222b; --ink: #e6edf1; --muted: #93a3af;
+      --line: #2a3945; --accent: #5fb3ab; --accent-ink: #0f171d; --error: #ff8f80;
+      --chip: #1e3a39;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: flex; flex-direction: column; }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  header h1 { margin: 0; font: 600 1.05rem/1.3 Georgia, "Times New Roman", serif; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  #thread { flex: 1; overflow-y: auto; padding: 24px 16px; }
+  .col { max-width: 760px; margin: 0 auto; }
+  .empty { color: var(--muted); text-align: center; margin-top: 12vh; }
+  .empty strong { display: block; color: var(--ink); font: 600 1.4rem Georgia, serif; margin-bottom: 6px; }
+  .msg { margin-bottom: 22px; }
+  .user { background: var(--accent); color: var(--accent-ink); padding: 12px 16px; border-radius: 14px 14px 4px 14px;
+          margin-left: 15%; white-space: pre-wrap; }
+  .bot { background: var(--surface); border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; padding: 18px 22px; }
+  .bot h3 { font: 600 1.15rem/1.3 Georgia, serif; margin: 22px 0 6px; }
+  .bot h3:first-child { margin-top: 0; }
+  .bot h4 { margin: 16px 0 4px; font-size: .95rem; color: var(--accent); }
+  .bot p { margin: 6px 0; }
+  .bot p.tactic { font-weight: 700; margin-top: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip { background: var(--chip); border-radius: 999px; padding: 2px 10px; font-size: .8rem; }
+  .status { color: var(--muted); }
+  .error { color: var(--error); }
+  form { border-top: 1px solid var(--line); background: var(--surface); padding: 12px 16px; }
+  .row { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; }
+  textarea { flex: 1; resize: none; max-height: 220px; padding: 10px 12px; border: 1px solid var(--line);
+             border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; }
+  button { padding: 10px 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink);
+           font: 600 .95rem system-ui; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 520px) { .user { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Architecture Weakness Analyzer</h1>
+  <p>Finds weaknesses in an AI system design and how to counter them.</p>
+</header>
+
+<main id="thread"><div class="col" id="col">
+  <div class="empty" id="empty"><strong>Describe your AI architecture</strong>
+    What it does, which models and tools it uses, and what permissions it has.</div>
+</div></main>
+
+<form id="form">
+  <div class="row">
+    <textarea id="input" rows="2" minlength="20" placeholder="Describe your architecture…" aria-label="Architecture description"></textarea>
+    <button id="send" type="submit">Analyze</button>
+  </div>
+</form>
+
+<script>
+const col = document.getElementById("col"), thread = document.getElementById("thread"),
+      input = document.getElementById("input"), send = document.getElementById("send"),
+      form = document.getElementById("form");
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// Renders the model's plain-text answer ("Weakness #1: ..." / "Counter tactics:") safely via textContent.
+function renderAnswer(box, text) {
+  let inTactics = false;
+  text.split("\n").forEach(raw => {
+    const line = raw.trim().replace(/\*\*/g, "");
+    if (!line) return;
+    if (/^Weakness #\d+/i.test(line)) {
+      inTactics = false;
+      box.appendChild(el("h3", null, line));
+    } else if (/^Counter tactics:?$/i.test(line)) {
+      inTactics = true;
+      box.appendChild(el("h4", null, "Counter tactics"));
+    } else if (inTactics && /^\d+\.\s+/.test(line)) {
+      box.appendChild(el("p", "tactic", line));   // numbered tactic name -> bold
+    } else {
+      box.appendChild(el("p", null, line));
+    }
+  });
+}
+
+function scrollDown() { thread.scrollTop = thread.scrollHeight; }
+
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const description = input.value.trim();
+  if (description.length < 20) { input.setCustomValidity("Please write at least 20 characters."); input.reportValidity(); return; }
+  input.setCustomValidity("");
+
+  document.getElementById("empty")?.remove();
+  col.appendChild(el("div", "msg user", description));
+  const botWrap = el("div", "msg"), bot = el("div", "bot");
+  const status = el("p", "status", "Analyzing… 0s");
+  bot.appendChild(status); botWrap.appendChild(bot); col.appendChild(botWrap);
+  input.value = ""; input.style.height = "auto"; send.disabled = input.disabled = true;
+  scrollDown();
+
+  const t0 = Date.now();
+  const timer = setInterval(() => status.textContent = `Analyzing… ${Math.round((Date.now() - t0) / 1000)}s`, 1000);
+
+  try {
+    const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify({ description }) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Please check your input and try again.");
+    bot.replaceChildren();
+    if (data.weaknesses.length) {
+      const chips = el("div", "chips");
+      data.weaknesses.forEach(w => chips.appendChild(el("span", "chip", w.name)));
+      bot.appendChild(chips);
+    }
+    renderAnswer(bot, data.answer);
+  } catch (err) {
+    bot.replaceChildren(el("p", "error", err.message || "Something went wrong. Try again."));
+  } finally {
+    clearInterval(timer);
+    send.disabled = input.disabled = false; input.focus(); scrollDown();
+  }
+});
+
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 220) + "px"; });
+</script>
+</body>
+</html>
