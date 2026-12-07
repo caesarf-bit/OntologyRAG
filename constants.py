@@ -29,6 +29,7 @@ retrieval_monitor_files_dir = "monitor/retrieval"
 persist_directory = "db/dbv1/"
 persist_directory_rag_only = "db/dbrag/"
 db_name = "cybersecurity_chunks"
+db_name_rag_only = "cybersecurity_chunks_rag_only"
 
 ## Ontology & Annotations
 annotations_file = Path("./csv/Annotations/Annotations.csv")

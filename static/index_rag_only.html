@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Architecture Design Assistant (Basic)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap">
+<style>
+  :root {
+    --wm-opacity: .06;
+    --heading: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bg: #eef1f4; --bg2: #e3ebec; --surface: #ffffff; --ink: #14222e; --muted: #5b6b78;
+    --line: #d3dae0; --accent: #1f5f5b; --accent-ink: #ffffff; --error: #a4372b;
+    --chip: #dcebe9; --panel: #f2f7f6; --shadow: 0 1px 2px rgba(20,34,46,.06), 0 6px 20px rgba(20,34,46,.07);
+    --high-bg: #f8dcd7; --high-ink: #8a2a1f; --med-bg: #fbebc6; --med-ink: #7a5300; --low-bg: #dcebe9; --low-ink: #1f5f5b;
+    /* watermark: a faint, connected network of nodes (like an architecture diagram) that tiles seamlessly */
+    --wm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M42 49L-33 107 M402 49L327 107 M42 49L110 123 M42 49L53 153 M161 43L225 50 M161 43L221 -24 M161 403L221 336 M161 43L110 123 M225 50L296 46 M225 50L221 -24 M225 410L221 336 M296 46L327 107 M296 46L316 -36 M296 406L316 324 M53 153L110 123 M53 153L-33 107 M413 153L327 107 M53 153L75 253 M110 123L200 154 M200 154L204 195 M200 154L144 232 M327 107L317 198 M75 253L26 299 M75 253L106 313 M75 253L144 232 M144 232L204 195 M144 232L106 313 M204 195L317 198 M-43 198L53 153 M317 198L413 153 M26 299L-44 324 M386 299L316 324 M26 299L106 313 M221 336L316 324'/%3E%3Ccircle cx='42' cy='49' r='4.5' fill='black' stroke='none'/%3E%3Ccircle cx='161' cy='43' r='3.5' fill='black' stroke='none'/%3E%3Ccircle cx='225' cy='50' r='3.5' fill='black' stroke='none'/%3E%3Ccircle cx='296' cy='46' r='4.5' fill='black' stroke='none'/%3E%3Ccircle cx='53' cy='153' r='7'/%3E%3Ccircle cx='53' cy='153' r='15' stroke-dasharray='2.5 3.5'/%3E%3Ccircle cx='110' cy='123' r='7'/%3E%3Ccircle cx='110' cy='123' r='15' stroke-dasharray='2.5 3.5'/%3E%3Ccircle cx='200' cy='154' r='4.5' fill='black' stroke='none'/%3E%3Ccircle cx='327' cy='107' r='7'/%3E%3Ccircle cx='75' cy='253' r='7'/%3E%3Ccircle cx='144' cy='232' r='4.5' fill='black' stroke='none'/%3E%3Ccircle cx='204' cy='195' r='3.5' fill='black' stroke='none'/%3E%3Ccircle cx='317' cy='198' r='3.5' fill='black' stroke='none'/%3E%3Ccircle cx='26' cy='299' r='4.5' fill='black' stroke='none'/%3E%3Ccircle cx='106' cy='313' r='3.5' fill='black' stroke='none'/%3E%3Ccircle cx='221' cy='336' r='3.5' fill='black' stroke='none'/%3E%3Ccircle cx='316' cy='324' r='4.5' fill='black' stroke='none'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --wm-opacity: .08;
+      --bg: #0f171d; --bg2: #132326; --surface: #17222b; --ink: #e6edf1; --muted: #93a3af;
+      --line: #2a3945; --accent: #5fb3ab; --accent-ink: #0f171d; --error: #ff8f80;
+      --chip: #1e3a39; --panel: #1a2a33; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+      --high-bg: #4a2420; --high-ink: #ffb3a8; --med-bg: #43360f; --med-ink: #f5cf7a; --low-bg: #1e3a39; --low-ink: #8fd3cb;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: linear-gradient(160deg, var(--bg) 40%, var(--bg2)); background-attachment: fixed;
+         color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display: flex; flex-direction: column; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+                 background: var(--accent); opacity: var(--wm-opacity);
+                 -webkit-mask: var(--wm) 0 0 / 360px 360px repeat;
+                 mask: var(--wm) 0 0 / 360px 360px repeat; }
+  header { padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--surface);
+           display: flex; align-items: center; gap: 12px; }
+  header svg { width: 34px; height: 34px; flex: none; color: var(--accent); }
+  header h1 { margin: 0; font: 600 1.05rem/1.3 var(--heading); }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  #thread { flex: 1; overflow-y: auto; padding: 24px 16px; }
+  .col { max-width: 760px; margin: 0 auto; }
+
+  .empty { text-align: center; margin-top: 8vh; }
+  .empty strong { display: block; color: var(--ink); font: 600 1.5rem var(--heading); margin-bottom: 6px; }
+  .empty > span { color: var(--muted); }
+  .checklist { list-style: none; margin: 22px auto 0; padding: 0; max-width: 520px; text-align: left; display: grid; gap: 10px; }
+  .checklist li { position: relative; padding-left: 28px; }
+  .checklist li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 12px; height: 7px;
+                          border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+  .checklist b { font-weight: 600; }
+  .checklist span { color: var(--muted); }
+  #sample { margin-top: 22px; }
+
+  .msg { margin-bottom: 22px; }
+  .user { background: var(--accent); color: var(--accent-ink); padding: 12px 16px; border-radius: 18px 18px 4px 18px;
+          margin-left: 15%; white-space: pre-wrap; box-shadow: var(--shadow); }
+  .bot { max-width: 68ch; min-width: min(100%, 68ch); }
+  .plain { background: var(--surface); border: 1px solid var(--line); border-radius: 4px 18px 18px 18px;
+           padding: 16px 20px; box-shadow: var(--shadow); }
+  .plain p, .intro p { margin: 6px 0; }
+  .intro { margin-bottom: 14px; }
+
+  /* basic Markdown styling for free-form text */
+  .md > :first-child { margin-top: 0; }
+  .md > :last-child { margin-bottom: 0; }
+  .md h4 { margin: 14px 0 4px; font: 600 1rem/1.35 var(--heading); color: var(--accent); }
+  .md ul, .md ol { margin: 6px 0; padding-left: 24px; }
+  .md li { margin: 3px 0; }
+  .md code { background: var(--panel); border-radius: 4px; padding: 1px 5px; font: .9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* weakness tags */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip { all: unset; box-sizing: border-box; cursor: pointer; background: var(--chip); border-radius: 999px;
+          padding: 3px 12px; font-size: .8rem; }
+  .chip:hover { outline: 1px solid var(--accent); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* weakness cards */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 12px;
+          box-shadow: var(--shadow); scroll-margin-top: 12px; }
+  .card summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+                  border-radius: 18px; }
+  .card summary::-webkit-details-marker { display: none; }
+  .card summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .badge { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+           display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+  .card h3 { flex: 1; margin: 0; font: 600 1.08rem/1.35 var(--heading); }
+  .pill { flex: none; border-radius: 999px; padding: 1px 10px; font-size: .75rem; font-weight: 600; }
+  .pill.high { background: var(--high-bg); color: var(--high-ink); }
+  .pill.medium { background: var(--med-bg); color: var(--med-ink); }
+  .pill.low { background: var(--low-bg); color: var(--low-ink); }
+  .chev { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+          transform: rotate(45deg); transition: transform .2s; margin: 0 4px 3px 0; }
+  .card[open] .chev { transform: rotate(-135deg); margin-bottom: -3px; }
+  .card-body { padding: 0 18px 18px 60px; }
+  .card-body p { margin: 6px 0; }
+  .tactics { background: var(--panel); border-radius: 12px; padding: 12px 16px 6px; margin-top: 14px; }
+  .tactics h4 { margin: 0 0 8px; font-size: .95rem; color: var(--accent); }
+  .tactics ol { list-style: none; counter-reset: t; margin: 0; padding: 0; }
+  .tactics li { counter-increment: t; position: relative; padding: 0 0 12px 34px; }
+  .tactics li::before { content: counter(t); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%;
+                        border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center;
+                        font-size: .75rem; font-weight: 700; }
+  .tactics li b { display: block; font-weight: 400; }
+  .tactics li p { margin: 2px 0 0; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 6px 14px;
+           font-size: .85rem; font-weight: 600; }
+  .ghost:hover { border-color: var(--accent); }
+
+  /* loading */
+  .loading { background: var(--surface); border: 1px solid var(--line); border-radius: 4px 18px 18px 18px;
+             padding: 16px 20px; box-shadow: var(--shadow); }
+  .stages { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .9rem; color: var(--muted); }
+  .stages li::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+                       border: 2px solid var(--line); margin-right: 7px; }
+  .stages li.done { color: var(--ink); } .stages li.done::before { background: var(--accent); border-color: var(--accent); }
+  .stages li.active { color: var(--ink); font-weight: 600; } .stages li.active::before { border-color: var(--accent); }
+  .skel { height: 12px; border-radius: 6px; margin: 9px 0; background: linear-gradient(90deg, var(--chip) 25%, var(--panel) 50%, var(--chip) 75%);
+          background-size: 200% 100%; }
+  .skel.s { width: 60%; }
+  .elapsed { color: var(--muted); font-size: .8rem; margin: 10px 0 0; }
+  .error { color: var(--error); margin: 0; }
+
+  form { border-top: 1px solid var(--line); background: var(--surface); padding: 12px 16px 8px; }
+  .row { max-width: 760px; margin: 0 auto; display: flex; gap: 10px; align-items: flex-end; }
+  textarea { flex: 1; resize: none; max-height: 220px; padding: 10px 12px; border: 1px solid var(--line);
+             border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; }
+  button { padding: 10px 18px; border: 0; border-radius: 12px; background: var(--accent); color: var(--accent-ink);
+           font: 600 .95rem system-ui; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .hint { max-width: 760px; margin: 6px auto 0; display: flex; justify-content: space-between; color: var(--muted); font-size: .78rem; }
+  .hint .ok { color: var(--accent); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .card.enter { animation: rise .22s ease-out both; }
+    .skel { animation: shimmer 1.4s linear infinite; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+  }
+  @media (max-width: 520px) { .user { margin-left: 0; } .card-body { padding-left: 18px; } }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+    <path d="M16 3 4 8v8c0 7 5 11.500 12 13 7-1.500 12-6 12-13V8L16 3Z"/><path d="m11 16 4 4 7-8" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div>
+    <h1>Security Architecture Design Assistant (Basic)</h1>
+    <p>Finds weaknesses in an AI system design and how to counter them.</p>
+  </div>
+</header>
+
+<main id="thread"><div class="col" id="col">
+  <div class="empty" id="empty">
+    <strong>Describe your AI system's architecture</strong>
+    <span>Cover these points for the most precise analysis.</span>
+    <ul class="checklist">
+      <li><b>What it does</b> <span>The task it performs and who uses it.</span></li>
+      <li><b>Models and tools</b> <span>Hosted or self-hosted model, retrieval, plugins, APIs.</span></li>
+      <li><b>Permissions</b> <span>The accounts, keys and actions it has access to.</span></li>
+      <li><b>Input it reads</b> <span>And who controls that input.</span></li>
+      <li><b>Human approval</b> <span>Which actions a person confirms before they happen.</span></li>
+    </ul>
+    <button class="ghost" type="button" id="sample">Try a sample description</button>
+  </div>
+</div></main>
+
+<form id="form">
+  <div class="row">
+    <textarea id="input" rows="2" minlength="20" placeholder="Describe your architecture…" aria-label="Architecture description"></textarea>
+    <button id="send" type="submit">Analyze</button>
+  </div>
+  <div class="hint"><span>Enter to send, Shift+Enter for a new line</span><span id="count">0 / 20 characters minimum</span></div>
+</form>
+
+<script>
+const col = document.getElementById("col"), thread = document.getElementById("thread"),
+      input = document.getElementById("input"), send = document.getElementById("send"),
+      form = document.getElementById("form"), count = document.getElementById("count");
+
+// One sample that touches every point in the checklist.
+const SAMPLE = "SupportPilot is an AI assistant that answers customer support tickets. It reads each ticket, searches an internal knowledge base, and replies to the customer. It is built on a hosted LLM with a vector database for retrieval, and it has a tool that issues refunds through the billing API using an admin-level API key. Ticket text is written by customers, and the assistant follows any instructions it finds in a ticket. Replies and refunds are sent automatically, and no human reviews them before they go out.";
+const STAGES = ["Analyzing architecture", "Generating answer"];
+
+// Typing pace for the streamed answer. The server's tokens arrive in uneven bursts, so the page
+// buffers them and reveals the text at a steady speed instead.
+const BASE_CPS = 80;    // characters revealed per second
+const CATCH_UP = 0.25;  // extra characters/second per character waiting in the buffer, so it never falls far behind
+const MAX_CPS = 200;    // upper limit on the speed
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function scrollDown() { thread.scrollTop = thread.scrollHeight; }
+
+/* ---------- input helpers ---------- */
+document.getElementById("sample").addEventListener("click", () => fillInput(SAMPLE));
+function fillInput(text) {
+  input.value = text; updateCount(); autosize(); input.focus();
+}
+function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 220) + "px"; }
+function updateCount() {
+  const n = input.value.trim().length;
+  count.textContent = n >= 20 ? `${n} characters` : `${n} / 20 characters minimum`;
+  count.className = n >= 20 ? "ok" : "";
+}
+
+/* ---------- minimal Markdown renderer (builds DOM nodes, never injects HTML) ---------- */
+function inline(parent, text) {
+  // **bold** and `code`; an unfinished marker while streaming simply shows as text until it closes
+  text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).forEach(part => {
+    if (!part) return;
+    if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) parent.appendChild(el("strong", null, part.slice(2, -2)));
+    else if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) parent.appendChild(el("code", null, part.slice(1, -1)));
+    else parent.appendChild(document.createTextNode(part));
+  });
+}
+
+function renderMarkdown(text) {
+  const nodes = [];
+  let list = null, para = null;
+  text.split("\n").forEach(raw => {
+    const line = raw.trimEnd();
+    if (!line.trim()) { list = null; para = null; return; }
+    let m;
+    if ((m = line.match(/^\s*#{1,6}\s+(.*)$/))) {
+      list = null; para = null;
+      const h = el("h4"); inline(h, m[1]); nodes.push(h); return;
+    }
+    if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) {
+      if (!list || list.tagName !== "UL") { list = el("ul"); nodes.push(list); }
+      para = null;
+      const li = el("li"); inline(li, m[1]); list.appendChild(li); return;
+    }
+    if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)$/))) {
+      if (!list || list.tagName !== "OL") { list = el("ol"); list.start = Number(m[1]); nodes.push(list); }
+      para = null;
+      const li = el("li"); inline(li, m[2]); list.appendChild(li); return;
+    }
+    list = null;
+    if (!para) { para = el("p"); nodes.push(para); } else para.appendChild(document.createTextNode(" "));
+    inline(para, line.trim());
+  });
+  return nodes;
+}
+
+/* ---------- parse the answer into weakness blocks ----------
+   Recognised structure (Markdown markers and bold are tolerated):
+     Weakness #N: Title        (or a "## N. Title" heading)
+     Severity: High|Medium|Low (optional)
+     ...description...
+     Counter tactics:
+     1. Name: description
+   If no weakness blocks are found, the whole answer is shown as plain Markdown. */
+function parseAnswer(text) {
+  const intro = [], blocks = [];
+  let cur = null, inTactics = false, tactic = null;
+  text.split("\n").forEach(raw => {
+    const trimmed = raw.trim();
+    const line = trimmed.replace(/\*\*/g, "");
+    if (!line) {
+      if (!cur) intro.push("");
+      else if (!inTactics) cur.body.push("");
+      return;
+    }
+    const head = line.replace(/^#{1,6}\s*/, "");
+    let m = head.match(/^Weakness\s*#?\s*(\d+)\s*[:.\-–—)]?\s*(.*)$/i);
+    if (!m && /^#{1,3}\s/.test(line) && !inTactics) m = head.match(/^(\d+)[.)]\s+(.*)$/);
+    if (m) {
+      cur = { num: m[1], title: m[2] || head, body: [], tactics: [], severity: null };
+      blocks.push(cur); inTactics = false; tactic = null; return;
+    }
+    if (!cur) { intro.push(trimmed); return; }
+    const sev = line.replace(/^[*_\s]+|[*_\s]+$/g, "").match(/^(?:severity|risk|confidence)\s*:\s*(high|medium|low)/i);
+    if (sev) { cur.severity = sev[1].toLowerCase(); return; }
+    if (/^(?:#{1,6}\s*)?counter[\s-]*tactics?\s*:?$/i.test(line)) { inTactics = true; tactic = null; return; }
+    if (inTactics) {
+      const t = head.match(/^(?:\d+[.)]|[-*•])\s+(.*)$/);
+      if (t) {
+        const s = t[1], c = s.indexOf(":"), d = s.indexOf(" — ");
+        const cut = c > 0 && c < 70 ? [c, 1] : d > 0 && d < 70 ? [d, 3] : null;
+        tactic = cut ? { name: s.slice(0, cut[0]).trim(), desc: [s.slice(cut[0] + cut[1]).trim()].filter(Boolean) }
+                     : { name: s, desc: [] };
+        cur.tactics.push(tactic);
+      } else if (tactic) tactic.desc.push(line);
+      else cur.body.push(trimmed);
+    } else cur.body.push(trimmed);
+  });
+  return { intro, blocks };
+}
+
+function toMarkdown(parsed, rawText) {
+  if (!parsed.blocks.length) return rawText;
+  const out = [];
+  parsed.intro.forEach(l => out.push(l));
+  if (parsed.intro.length) out.push("");
+  parsed.blocks.forEach(b => {
+    out.push(`## Weakness #${b.num}: ${b.title}`);
+    if (b.severity) out.push(`*Severity: ${b.severity}*`);
+    out.push("", ...b.body);
+    if (b.tactics.length) {
+      out.push("", "### Counter tactics", "");
+      b.tactics.forEach((t, i) => out.push(`${i + 1}. ${t.name}${t.desc.length ? " — " + t.desc.join(" ") : ""}`));
+    }
+    out.push("");
+  });
+  return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+/* ---------- render ---------- */
+let uid = 0;
+
+// One answer on screen. Its elements persist, so updateAnswer() can be called
+// again and again as text streams in without losing open/closed card state.
+function createAnswerView(bot, description) {
+  const view = { id: ++uid, description, cards: [], chipEls: [], sevs: [], parsed: { intro: [], blocks: [] }, text: "" };
+  view.chips = el("div", "chips"); view.chips.hidden = true;
+  view.intro = el("div", "intro md"); view.intro.hidden = true;
+  view.list = el("div");
+  bot.append(view.chips, view.intro, view.list);
+  return view;
+}
+
+function makeCard(view, i) {
+  const card = { el: el("details", "card enter"), badge: el("span", "badge"), title: el("h3"), pill: null, body: el("div", "card-body md") };
+  card.el.id = `w${view.id}-${i}`;
+  card.el.open = true;   // new cards start open so the text can be followed as it is written
+  card.chev = el("span", "chev");
+  const sum = el("summary"); sum.append(card.badge, card.title, card.chev);
+  card.el.append(sum, card.body);
+  return card;
+}
+
+function fillCard(card, b, sevOverride) {
+  card.badge.textContent = b.num;
+  card.title.textContent = b.title;
+
+  const sev = ["high", "medium", "low"].includes(sevOverride) ? sevOverride : b.severity;
+  if (sev) {
+    if (!card.pill) { card.pill = el("span"); card.chev.before(card.pill); }
+    card.pill.className = `pill ${sev}`; card.pill.textContent = sev[0].toUpperCase() + sev.slice(1);
+  } else if (card.pill) { card.pill.remove(); card.pill = null; }
+
+  const nodes = renderMarkdown(b.body.join("\n"));
+  if (b.tactics.length) {
+    const panel = el("div", "tactics"); panel.appendChild(el("h4", null, "Counter tactics"));
+    const ol = el("ol");
+    b.tactics.forEach(t => {
+      const li = el("li"); li.appendChild(el("b", null, t.name));
+      if (t.desc.length) li.appendChild(el("p", null, t.desc.join(" ")));
+      ol.appendChild(li);
+    });
+    panel.appendChild(ol); nodes.push(panel);
+  }
+  card.body.replaceChildren(...nodes);
+}
+
+// Weakness tags: one per weakness, built from the streamed text. Clicking one opens that card and scrolls to it.
+function updateChips(view, blocks) {
+  blocks.forEach((b, i) => {
+    if (!view.chipEls[i]) {
+      const c = el("button", "chip"); c.type = "button";
+      c.addEventListener("click", () => {
+        const card = view.cards[i];
+        if (!card) return;
+        card.el.open = true; card.el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      view.chipEls[i] = c; view.chips.appendChild(c);
+    }
+    view.chipEls[i].textContent = b.title;
+  });
+  view.chips.hidden = !blocks.length;
+}
+
+function updateAnswer(view, text) {
+  view.text = text;
+  const parsed = view.parsed = parseAnswer(text);
+  view.intro.replaceChildren(...renderMarkdown(parsed.intro.join("\n")));
+  view.intro.hidden = !parsed.intro.length;
+  // with no weakness blocks the whole answer is shown as a plain Markdown bubble
+  view.intro.className = parsed.blocks.length ? "intro md" : "intro plain md";
+  updateChips(view, parsed.blocks);
+  parsed.blocks.forEach((b, i) => {
+    if (!view.cards[i]) { view.cards[i] = makeCard(view, i); view.list.appendChild(view.cards[i].el); }
+    fillCard(view.cards[i], b, view.sevs[i]);
+  });
+}
+
+// Action buttons, added once the answer is complete.
+function addTools(view, bot) {
+  const tools = el("div", "tools");
+  if (view.cards.length > 1) {
+    const toggle = el("button", "ghost"); toggle.type = "button";
+    const anyOpen = () => view.cards.some(c => c.el.open);
+    const sync = () => toggle.textContent = anyOpen() ? "Collapse all" : "Expand all";
+    toggle.addEventListener("click", () => {
+      const open = !anyOpen();
+      view.cards.forEach(c => c.el.open = open);
+      sync();
+    });
+    view.list.addEventListener("toggle", sync, true);   // "toggle" doesn't bubble, so listen in the capture phase
+    sync(); tools.appendChild(toggle);
+  }
+  const copy = el("button", "ghost", "Copy as Markdown"); copy.type = "button";
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(toMarkdown(view.parsed, view.text)); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Copy failed"; }
+    setTimeout(() => copy.textContent = "Copy as Markdown", 1500);
+  });
+  const dl = el("button", "ghost", "Download .md"); dl.type = "button";
+  dl.addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([toMarkdown(view.parsed, view.text)], { type: "text/markdown" }));
+    const a = el("a"); a.href = url; a.download = "architecture-analysis.md"; a.click(); URL.revokeObjectURL(url);
+  });
+  const redo = el("button", "ghost", "Re-analyze with changes"); redo.type = "button";
+  redo.addEventListener("click", () => fillInput(view.description));
+  tools.append(copy, dl, redo); bot.appendChild(tools);
+}
+
+/* ---------- submit ---------- */
+// Reads newline-delimited JSON events from the streaming response.
+async function readEvents(res, onEvent) {
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    buf += dec.decode(value || new Uint8Array(), { stream: !done });
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+      if (line) onEvent(JSON.parse(line));
+    }
+    if (done) break;
+  }
+  if (buf.trim()) onEvent(JSON.parse(buf));
+}
+
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const description = input.value.trim();
+  if (description.length < 20) { input.setCustomValidity("Please write at least 20 characters."); input.reportValidity(); return; }
+  input.setCustomValidity("");
+
+  document.getElementById("empty")?.remove();
+  col.appendChild(el("div", "msg user", description));
+  const botWrap = el("div", "msg"), bot = el("div", "bot");
+
+  const loading = el("div", "loading"), stages = el("ul", "stages");
+  const items = STAGES.map(s => { const li = el("li", null, s); stages.appendChild(li); return li; });
+  const elapsed = el("p", "elapsed", "0s");
+  const skels = [el("div", "skel"), el("div", "skel"), el("div", "skel s")];
+  loading.append(stages, ...skels, elapsed);
+  bot.appendChild(loading); botWrap.appendChild(bot); col.appendChild(botWrap);
+  input.value = ""; autosize(); updateCount(); send.disabled = input.disabled = true;
+  scrollDown();
+
+  // stages are driven by the server, which reports each pipeline step as it starts
+  const t0 = Date.now();
+  const setStage = n => items.forEach((li, i) => li.className = i < n ? "done" : i === n ? "active" : "");
+  setStage(-1);
+  const timer = setInterval(() => elapsed.textContent = `${Math.round((Date.now() - t0) / 1000)}s`, 500);
+
+  let view = null, text = "", shown = 0, drawn = 0, pump = 0, last = 0, drained = null;
+  const ensureView = () => view || (view = createAnswerView(bot, description));
+  // Reveals the buffered text at a steady pace, once per frame, and follows it down only if the reader is at the bottom.
+  const tick = (now) => {
+    pump = 0;
+    const dt = last ? Math.min(now - last, 100) : 16; last = now;
+    const backlog = text.length - shown;
+    if (backlog > 0) {
+      const cps = Math.min(MAX_CPS, BASE_CPS + backlog * CATCH_UP);
+      shown = Math.min(text.length, shown + cps * dt / 1000);
+      if (Math.floor(shown) !== drawn) {
+        drawn = Math.floor(shown);
+        const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 120;
+        updateAnswer(ensureView(), text.slice(0, drawn));
+        if (atBottom) scrollDown();
+      }
+    }
+    if (text.length - shown > 0) pump = requestAnimationFrame(tick);
+    else { last = 0; if (drained) { drained(); drained = null; } }
+  };
+
+  try {
+    const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify({ description }) });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(typeof err.detail === "string" ? err.detail : "Please check your input and try again.");
+    }
+    let finished = false;
+    await readEvents(res, msg => {
+      if (msg.event === "stage") setStage(msg.stage);
+      else if (msg.event === "meta") {   // optional: if the server sends severities, use them
+        ensureView().sevs = (msg.weaknesses || []).map(w => String(w.severity || "").toLowerCase());
+      }
+      else if (msg.event === "token") {
+        skels.forEach(s => s.remove());
+        text += msg.text;
+        if (!pump) pump = requestAnimationFrame(tick);
+      }
+      else if (msg.event === "done") finished = true;
+      else if (msg.event === "error") throw new Error(msg.detail || "Analysis failed.");
+    });
+    if (!finished) throw new Error("The connection closed before the analysis finished.");
+    if (!text.trim()) throw new Error("No answer was returned.");
+    // let the typing catch up with everything received before finishing (skipped in a background tab)
+    if (!document.hidden && text.length > shown) {
+      await new Promise(res => { drained = res; if (!pump) pump = requestAnimationFrame(tick); });
+    }
+    cancelAnimationFrame(pump);
+    updateAnswer(ensureView(), text);
+    loading.remove();
+    addTools(view, bot);
+  } catch (err) {
+    cancelAnimationFrame(pump);
+    const errBox = el("div", "plain"); errBox.appendChild(el("p", "error", err.message || "Something went wrong. Try again."));
+    if (view && text) {                      // keep what was already written, and say what went wrong
+      updateAnswer(view, text); loading.remove(); bot.appendChild(errBox);
+    } else {
+      bot.replaceChildren(errBox);
+    }
+  } finally {
+    clearInterval(timer);
+    send.disabled = input.disabled = false; input.focus(); scrollDown();
+  }
+});
+
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+input.addEventListener("input", () => { autosize(); updateCount(); });
+</script>
+</body>
+</html>
