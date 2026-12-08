@@ -173,18 +173,6 @@ def stream_final_answer(chunks, ontology, architecture_description: str) -> Iter
         if text:
             yield text
 
-def generate_final_answer(chunks, ontology, architecture_description: str):
-    """Non-streaming version: returns the complete answer."""
-
-    try:
-        response = llm.invoke(build_final_messages(chunks, ontology, architecture_description))
-
-        return response.content
-
-    except Exception as e:
-        print(f"❌ Answer generation failed: {e}")
-        return "Sorry, I encountered an error while generating the answer."
-
 def build_annotation_filter(annotation_ids: List[str]) -> models.Filter:
     return models.Filter(
         must=[
@@ -212,25 +200,3 @@ def dedupe_chunks(chunks):
 
 def split_semicolon(value: str) -> list[str]:
     return [x.strip() for x in value.split(";") if x.strip()]
-
-if __name__ == '__main__':
-
-    all_weaknesses_csv = initialize_environment()
-
-    identified_weaknesses = identify_architecture_weaknesses(all_weaknesses_csv, architecture_context)
-
-    print(identified_weaknesses)
-
-    # Pass only the top 3 weaknesses (LLM ordered the weaknesses based on relevance to the architecture)
-    ontology, weaknesses_chunks = construct_ontology(identified_weaknesses[:3], architecture_context)
-
-    ontology, tactics_chunks = add_counter_tactics(ontology, architecture_context)
-
-    all_chunks = dedupe_chunks(weaknesses_chunks + tactics_chunks)
-
-    # Print the answer as it is generated
-    for piece in stream_final_answer(all_chunks, ontology, architecture_context):
-        print(piece, end="", flush=True)
-    print()
-
-    database.client.close()
