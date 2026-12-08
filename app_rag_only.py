@@ -1,4 +1,4 @@
-import json
+import json, time, query_log, constants
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, StreamingResponse
@@ -6,6 +6,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import retrieval_pipeline_UI_rag_only as pipeline
+
+query_log.init_db()
 
 app = FastAPI()
 
@@ -25,26 +27,42 @@ class AnalyzeRequest(BaseModel):
 def event(**kw) -> str:
     return json.dumps(kw) + "\n"  # one JSON object per line (NDJSON)
 
+def chunk_ids(chunks) -> list[str]:
+    # langchain-qdrant puts the point id in metadata["_id"] (check your version)
+    return [str(c.metadata.get("_id", "")) for c in chunks]
 
 def analyze_stream(description: str):
-    """Yields events: stage, token (answer text), done / error."""
+    t0 = time.perf_counter()
+    status, error, ids, parts = "incomplete", None, [], []
     try:
-        # Stage 0: retrieve the top matching chunks
         yield event(event="stage", stage=STAGE_RETRIEVE)
         chunks = pipeline.retrieve(description)
+        ids = chunk_ids(chunks)
         if not chunks:
+            parts.append(NO_INFO)
             yield event(event="token", text=NO_INFO)
             yield event(event="done")
+            status = "ok"
             return
 
-        # Stage 1: final answer, streamed token by token
         yield event(event="stage", stage=STAGE_ANSWER)
         for text in pipeline.stream_final_answer(chunks, description):
+            parts.append(text)
             yield event(event="token", text=text)
 
+        status = "ok"
         yield event(event="done")
     except Exception as e:
+        status, error = "error", str(e)
         yield event(event="error", detail=f"Analysis failed: {e}")
+    finally:
+        # also runs if the client disconnects mid-stream (status stays "incomplete")
+        query_log.log_request(
+            description=description, retrieved_ids=ids, response="".join(parts),
+            status=status, error=error, latency_ms=int((time.perf_counter() - t0) * 1000),
+            collection=pipeline.COLLECTION_NAME, top_k=pipeline.TOP_K,
+            model=getattr(constants.chat_model, "model_name", "unknown"),
+        )
 
 
 # A plain `def` generator is iterated in FastAPI's thread pool, so the slow LLM

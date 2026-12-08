@@ -1,19 +1,25 @@
 import json
+import time
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-import retrieval_pipeline_UI as pipeline  # your existing script, saved as pipeline.py (see the edits below)
+import constants
+import query_log
+import retrieval_pipeline_UI as pipeline
 
 app = FastAPI()
+query_log.init_db()
 
-# Local Qdrant (path=...) allows one client at a time, and the monitor files are
-# overwritten on every run, so process one analysis at a time.
-# lock = threading.Lock()
+PIPELINE = "ontology"  # how this app's requests are labelled in the log
 
 NO_INFO = "I do not have enough information to analyze this architecture."
+
+# How many of the identified weaknesses (most relevant first) get analyzed. Change it here;
+# the log records the value, so the log page always shows the number that was used.
+TOP_WEAKNESSES = 3
 
 # Stage numbers the frontend shows (index.html: STAGES), in pipeline order.
 STAGE_IDENTIFY, STAGE_COUNTER, STAGE_ANSWER = 0, 1, 2
@@ -27,16 +33,38 @@ def event(**kw) -> str:
     return json.dumps(kw) + "\n"  # one JSON object per line (NDJSON)
 
 
+def ontology_for_log(identified: list, ontology: dict) -> dict:
+    """What the log keeps: every weakness ID the model identified, plus the weaknesses
+    that were analyzed (the top TOP_WEAKNESSES) with the counter tactics mapped to each of them."""
+    return {
+        "identified": identified,
+        "top_n": TOP_WEAKNESSES,
+        "weaknesses": [
+            {
+                "id": wid,
+                "name": w["name"],
+                "tactics": [{"id": tid, "name": t["name"]} for tid, t in w.get("tactics", {}).items()],
+            }
+            for wid, w in ontology.items()
+        ],
+    }
+
+
 def analyze_stream(description: str):
     """Yields events: stage, meta (weakness names), token (answer text), done / error."""
-    # with lock:
+    t0 = time.perf_counter()
+    status, error = "incomplete", None
+    identified, ontology, chunks, parts = [], {}, [], []
     try:
         # Stage 0: identify_architecture_weaknesses (plus the ontology build that follows it)
         yield event(event="stage", stage=STAGE_IDENTIFY)
         weaknesses_csv = pipeline.initialize_environment()
-        ids = pipeline.identify_architecture_weaknesses(weaknesses_csv, description)
-        ontology, weakness_chunks = pipeline.construct_ontology(ids[:3], description)
+        identified = pipeline.identify_architecture_weaknesses(weaknesses_csv, description)
+        ontology, weakness_chunks = pipeline.construct_ontology(identified[:TOP_WEAKNESSES], description)
+        chunks = weakness_chunks
         if not ontology:
+            parts.append(NO_INFO)
+            status = "ok"
             yield event(event="token", text=NO_INFO)
             yield event(event="done")
             return
@@ -50,11 +78,30 @@ def analyze_stream(description: str):
         yield event(event="stage", stage=STAGE_ANSWER)
         yield event(event="meta", weaknesses=[{"id": k, "name": v["name"]} for k, v in ontology.items()])
         for text in pipeline.stream_final_answer(chunks, ontology, description):
+            parts.append(text)
             yield event(event="token", text=text)
 
+        status = "ok"
         yield event(event="done")
     except Exception as e:
+        status, error = "error", str(e)
         yield event(event="error", detail=f"Analysis failed: {e}")
+    finally:
+        # also runs if the client disconnects mid-stream (status stays "incomplete");
+        # whatever was gathered before a failure is still logged
+        query_log.log_request(
+            description=description,
+            retrieved_ids=query_log.chunk_ids(chunks),
+            response="".join(parts),
+            status=status,
+            error=error,
+            latency_ms=int((time.perf_counter() - t0) * 1000),
+            collection=constants.db_name,
+            top_k=None,  # this pipeline retrieves per weakness/tactic, not one top_k
+            model=query_log.model_name(constants.chat_model),
+            pipeline=PIPELINE,
+            ontology=ontology_for_log(identified, ontology) if identified else None,
+        )
 
 
 # A plain `def` generator is iterated in FastAPI's thread pool, so the slow LLM
