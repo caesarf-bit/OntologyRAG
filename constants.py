@@ -7,10 +7,6 @@ import os
 
 load_dotenv()
 
-# Keys
-
-llama_api_key = "llx-Hwx7sARDIyvqEpPdGfqJ4Fb297g1girgIdZeqfI7Hynkoqd7"
-
 # Directories
 
 ## Security Documents
