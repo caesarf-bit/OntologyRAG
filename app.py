@@ -19,7 +19,7 @@ NO_INFO = "I do not have enough information to analyze this architecture."
 
 # How many of the identified weaknesses (most relevant first) get analyzed. Change it here;
 # the log records the value, so the log page always shows the number that was used.
-TOP_WEAKNESSES = 4
+TOP_WEAKNESSES = 5
 
 # Stage numbers the frontend shows (index.html: STAGES), in pipeline order.
 STAGE_IDENTIFY, STAGE_COUNTER, STAGE_ANSWER = 0, 1, 2

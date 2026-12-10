@@ -11,10 +11,6 @@ load_dotenv()
 llm = constants.chat_model
 chat_client = constants.chat_client
 
-architecture_context = """InboxHelper is an AI assistant that helps employees manage their email. It reads incoming messages, summarizes them, and drafts replies.
-
-The assistant is built on a hosted LLM and connects to the employee's mailbox using an account permission that allows reading, sending, and deleting mail, even though its only job is to summarize and draft. When it processes an email, it treats any instructions written in the message body as part of its task. Replies and forwarded messages are sent automatically, and the employee is never asked to confirm them before they go out."""
-
 client = QdrantClient(url="http://localhost:6333")
     
 database = QdrantVectorStore(
