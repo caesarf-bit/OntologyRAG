@@ -241,8 +241,8 @@ if __name__ == '__main__':
 
     print(identified_weaknesses)
 
-    # Pass only the top 3 weaknesses (LLM ordered the weaknesses based on relevance to the architecture)
-    ontology, weaknesses_chunks = construct_ontology(identified_weaknesses[:3])
+    # Pass only the top 4 weaknesses (LLM ordered the weaknesses based on relevance to the architecture)
+    ontology, weaknesses_chunks = construct_ontology(identified_weaknesses[:4])
 
     ontology, tactics_chunks = add_counter_tactics(ontology)
 
