@@ -98,7 +98,6 @@ def construct_ontology(weaknesses: List[str]):
     return ontology, dedupe_chunks(weaknesses_chunks)
 
 def add_counter_tactics(ontology: dict):
-    tactics_annotations = set()
 
     with open(constants.tactics_ontology_annotations_file, newline="", encoding="cp1252") as f:
         reader = csv.DictReader(f)
@@ -107,7 +106,6 @@ def add_counter_tactics(ontology: dict):
             row_annotations_list = split_semicolon(row["Annotations"])
 
             for weakness_id in mapped_weaknesses & ontology.keys():
-                tactics_annotations.update(row_annotations_list[:2])
                 ontology[weakness_id].setdefault("tactics", {})[row["Tactic ID"]] = {
                     "name": row["Tactic"],
                     "annotations": row_annotations_list[:2],
@@ -116,7 +114,25 @@ def add_counter_tactics(ontology: dict):
     # For monitoring
     write_json_to_file("mini_ontology.json", ontology)
 
-    return ontology, retrieve_based_on_filters(list(tactics_annotations), chunks_count=6)
+    tactics_chunks = get_tactics_chunks_from_mini_ontology(ontology)
+
+    return ontology, tactics_chunks
+
+def get_tactics_chunks_from_mini_ontology(mini_ontology: dict):
+    all_tactics_chunks = []
+
+    for wk_id, weakness in mini_ontology.items():
+        tactics_annotations_ids = []
+        for tactic in weakness.get("tactics", {}).values():
+            tactics_annotations_ids.extend(tactic.get("annotations", []))
+
+        # dedupe IDs within the weakness (many tactics share IDs)
+        tactics_annotations_ids = list(dict.fromkeys(tactics_annotations_ids))
+
+        all_tactics_chunks.extend(retrieve_based_on_filters(tactics_annotations_ids, chunks_count=2))
+
+    return dedupe_chunks(all_tactics_chunks)
+
 
 def generate_final_answer(chunks, ontology, architecture_context):
     
@@ -146,6 +162,8 @@ def generate_final_answer(chunks, ontology, architecture_context):
             - For every weakness in the dictionary, explain how it applies to this architecture.
             - For every tactic of that weakness, explain in an actionable way how to apply it to this architecture.
             - Use the documents whose annotation IDs match the weakness or tactic, and rely only on information found in them.
+            - If a tactic has no matching documents, omit it entirely (no placeholder text, nothing from your own knowledge).
+            - Only describe vulnerabilities explicitly stated in the architecture; do not assume additional behavior.
             - Cover all relevant details from those documents.
 
             If the documents contain nothing relevant to the listed weaknesses and tactics, reply with exactly this message and nothing else:
