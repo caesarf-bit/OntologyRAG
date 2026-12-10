@@ -33,7 +33,7 @@ You receive:
     2. Retrieved documents, which represent the evidence for AI architecture security. 
 
 Task:
-    - Identify the top 4 weaknesses relevant to the given architecture.
+    - Identify at most 5 most relevant weaknesses to the given architecture.
     - For every weakness, explain how it applies to the architecture.
     - For every weakness, give counter tactics on how to mitigate them.
     - For every tactic, explain in an actionable way how to apply it to this architecture.
