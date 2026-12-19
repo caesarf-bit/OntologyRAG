@@ -11,7 +11,7 @@ load_dotenv()
 
 QDRANT_URL = "http://localhost:6333"
 COLLECTION_NAME = "cybersecurity_chunks_rag_only"
-TOP_K = 10
+TOP_K = 35
 
 # The monitor files are overwritten on every call, so keep this off while several
 # users are testing at the same time. Turn it on for single-user debugging.
@@ -30,13 +30,13 @@ SYSTEM_PROMPT = """You are the final step in a RAG system. Answer directly, Trea
 
 You receive:
     1. An AI system architecture.
-    2. Retrieved documents, which represent the evidence for AI architecture security. 
+    2. Retrieved documents, which represent the evidence for AI architecture security. Each document carries a source name in its metadata.
 
 Task:
-    - Identify at most 5 most relevant weaknesses to the given architecture.
-    - For every weakness, explain how it applies to the architecture.
-    - For every weakness, give counter tactics on how to mitigate them.
-    - For every tactic, explain in an actionable way how to apply it to this architecture.
+    - Identify all relevant weaknesses to the given architecture.
+    - For each weakness, explain how it applies to the architecture.
+    - For each weakness, give counter tactics on how to mitigate them.
+    - For each tactic, explain in an actionable way how to apply it to this architecture.
     - Rely only on information found in the retrieved documents.
     - Only describe vulnerabilities explicitly stated in the architecture; do not assume additional behavior.
     - Cover all relevant details from those documents.
@@ -52,7 +52,8 @@ Weakness #1: <weakness name>
 Counter tactics:
 1. <tactic name>
 <how to apply it>
-..."""
+...
+Source: <only the source names of the documents used for this weakness and its tactics (separated with a comma)>"""
 
 
 def retrieve(query: str) -> List[Document]:
@@ -63,13 +64,15 @@ def retrieve(query: str) -> List[Document]:
 
 
 def build_messages(chunks: List[Document], query: str):
-    prompt_text = f"""Based on the following documents, answer this question: {query}
+    prompt_text = f"""Provide the weaknesses and counter tactics for the following architecture:\n
+        Architecture Description:
+        {query}\n\n
 
-        CONTENT TO ANALYZE:"""
+        Documents:"""
 
     for i, chunk in enumerate(chunks):
         prompt_text += f"\n--- Document {i+1} ---\n"
-        prompt_text += f"TEXT:\n{chunk.page_content}\n\n"
+        prompt_text += f"{chunk}\n\n"
 
     prompt_text += "Use the information above to answer the question directly and naturally."
 

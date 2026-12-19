@@ -98,6 +98,11 @@
   .tactics li b { display: block; }
   .tactics li p { margin: 2px 0 0; }
 
+  /* sources line, shown after the tactics box */
+  .sources { margin: 14px 0 0; font-size: .85rem; color: var(--muted); }
+  .sources b { color: var(--ink); font-weight: 600; margin-right: 4px; }
+  .sources .dot { color: var(--accent); margin: 0 7px; }
+
   .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 6px 14px;
            font-size: .85rem; font-weight: 600; }
@@ -207,21 +212,39 @@ function updateCount() {
 }
 
 /* ---------- parse the plain-text answer into weakness blocks ---------- */
+// Source names are separated by ";" or ● / • when present; otherwise by commas that are not inside parentheses.
+const splitSources = s => (/[;●•]/.test(s) ? s.split(/\s*[;●•]\s*/) : s.split(/,(?![^(]*\))/))
+  .map(x => x.replace(/^[-*\s]+/, "").replace(/[.\s]+$/, "").trim()).filter(Boolean);
+
+// A "Source:" label can sit at the start of a line or inline after a sentence; split such a line in two.
+const splitSourceLabel = line => {
+  const m = line.match(/(?:^|\s)Sources?\s*:\s*/i);
+  if (!m) return [line];
+  const before = line.slice(0, m.index).trim();
+  return [...(before ? [before] : []), "Source: " + line.slice(m.index + m[0].length)];
+};
+
 function parseAnswer(text) {
   const intro = [], blocks = [];
-  let cur = null, inTactics = false, tactic = null;
-  text.split("\n").forEach(raw => {
-    const line = raw.trim().replace(/\*\*/g, "");
+  let cur = null, inTactics = false, tactic = null, inSources = false;
+  text.split("\n").flatMap(raw => splitSourceLabel(raw.trim().replace(/\*\*/g, ""))).forEach(line => {
     if (!line) return;
     if (/^Weakness #\d+/i.test(line)) {
       const m = line.match(/^Weakness #(\d+)\s*[:.\-–—]?\s*(.*)$/i);
-      cur = { num: m[1], title: m[2] || line, body: [], tactics: [], severity: null };
-      blocks.push(cur); inTactics = false; tactic = null; return;
+      cur = { num: m[1], title: m[2] || line, body: [], tactics: [], severity: null, sources: [] };
+      blocks.push(cur); inTactics = false; tactic = null; inSources = false; return;
     }
     if (!cur) { intro.push(line); return; }
     const sev = line.match(/^(?:severity|risk|confidence)\s*:\s*(high|medium|low)/i);
     if (sev) { cur.severity = sev[1].toLowerCase(); return; }
-    if (/^Counter tactics:?$/i.test(line)) { inTactics = true; tactic = null; return; }
+
+    // "Source: ..." / "Sources: ..." line, plus any continuation lines after it
+    const src = line.match(/^Sources?\s*:\s*(.*)$/i);
+    if (src) { cur.sources.push(...splitSources(src[1])); inSources = true; return; }
+    if (inSources && !/^Counter tactics:?$/i.test(line) && !/^\d+\.\s/.test(line)) { cur.sources.push(...splitSources(line)); return; }
+    if (inSources) inSources = false;
+
+    if (/^Counter tactics:?$/i.test(line)) { inTactics = true; inSources = false; tactic = null; return; }
     if (inTactics) {
       const t = line.match(/^\d+\.\s+(.*)$/);
       if (t) {
@@ -247,6 +270,7 @@ function toMarkdown(parsed) {
       out.push("", "### Counter tactics", "");
       b.tactics.forEach((t, i) => out.push(`${i + 1}. **${t.name}**${t.desc.length ? " — " + t.desc.join(" ") : ""}`));
     }
+    if (b.sources.length) out.push("", `*Sources: ${[...new Set(b.sources)].join(" ● ")}*`);
     out.push("");
   });
   return out.join("\n").trim() + "\n";
@@ -313,6 +337,19 @@ function fillCard(card, b, sevOverride) {
     });
     panel.appendChild(ol); nodes.push(panel);
   }
+
+  // Sources: <source> ● <source> ● ...  (after the tactics box)
+  const uniq = [...new Set(b.sources)];
+  if (uniq.length) {
+    const p = el("p", "sources");
+    p.appendChild(el("b", null, "Sources:"));
+    uniq.forEach((s, i) => {
+      if (i) p.appendChild(el("span", "dot", "●"));
+      p.appendChild(document.createTextNode(s));
+    });
+    nodes.push(p);
+  }
+
   card.body.replaceChildren(...nodes);
 }
 

@@ -156,15 +156,16 @@ def generate_final_answer(chunks, ontology, architecture_context):
             You receive:
             1. An AI system architecture.
             2. A dictionary of weaknesses that the architecture has. Each weakness has a name, a list of annotation IDs, and a list of mitigation tactics (each with its own name and annotation IDs).
-            3. Retrieved documents. Each document begins with annotation IDs, which tell you the segment that addresses the weakness or the tactic.
+            3. Retrieved documents. Each document begins with annotation IDs, which tell you the segment that addresses the weakness or the tactic, and carries a source name in its metadata.
 
             Task:
-            - For every weakness in the dictionary, explain how it applies to this architecture.
-            - For every tactic of that weakness, explain in an actionable way how to apply it to this architecture.
+            - For each weakness in the dictionary, explain how it applies to this architecture.
+            - For each tactic of that weakness, explain in an actionable way how to apply it to this architecture.
             - Use the documents whose annotation IDs match the weakness or tactic, and rely only on information found in them.
             - If a tactic has no matching documents, omit it entirely (no placeholder text, nothing from your own knowledge).
             - Only describe vulnerabilities explicitly stated in the architecture; do not assume additional behavior.
             - Cover all relevant details from those documents.
+            - Do not skip any weakness.
 
             If the documents contain nothing relevant to the listed weaknesses and tactics, reply with exactly this message and nothing else:
             I do not have enough information to analyze this architecture.
@@ -177,7 +178,8 @@ def generate_final_answer(chunks, ontology, architecture_context):
             Counter tactics:
             <tactic name>
             <how to apply it>
-            ..."""
+            ...
+            Source: <only the source names of the documents used for this weakness and its tactics (separated with a comma)>"""
         )
         message = HumanMessage(content=prompt_text)
 

@@ -12,7 +12,7 @@ llm = constants.chat_model
 chat_client = constants.chat_client
 
 client = QdrantClient(url="http://localhost:6333")
-    
+
 database = QdrantVectorStore(
     client=client,
     collection_name=constants.db_name,
@@ -27,12 +27,12 @@ def initialize_environment():
 
 def identify_architecture_weaknesses(all_weaknesses_csv: str, architecture_description: str) -> List[str]:
     with chat_client.messages.stream(
-        model="anthropic.claude-haiku-5-5",
+        model="anthropic.claude-sonnet-5-5",
         max_tokens=2048,
         system="""You are a helpful assistant identifying the weaknesses of a given AI system architecture.
                 Your task is to respond ONLY with the ID(s) of the weakness(es) that are relevant to the architecture. Nothing else.
                 Output exactly one line: the IDs separated by commas, with no other text. Example output: WK-XXXX, WK-YYYY.
-                Once you have identified the weaknesses, order them from most to least relevant to the architecture, so that the first weakness is the one that is most relevant to the given architecture.""",
+                Once you have identified only the relevant weaknesses, order them from most to least relevant to the architecture, so that the first weakness is the one that is most relevant to the given architecture.""",
         messages=[{
             "role": "user",
             "content": [
@@ -81,10 +81,10 @@ def construct_ontology(weaknesses, architecture_description: str):
         row = rows_by_id.get(weakness)
         if row is not None:
             row_annotations_list = split_semicolon(row["Annotations"])
-            weaknesses_chunks.extend(retrieve_based_on_filters(row_annotations_list[:2], chunks_count=2, query=architecture_description))
+            weaknesses_chunks.extend(retrieve_based_on_filters(row_annotations_list[:5], chunks_count=2, query=architecture_description))
             ontology[weakness] = {
                 "name": row["Weakness"],
-                "annotations": row_annotations_list[:2],
+                "annotations": row_annotations_list[:5],
             }
 
     return ontology, dedupe_chunks(weaknesses_chunks)
@@ -100,7 +100,7 @@ def add_counter_tactics(ontology: dict, architecture_description: str):
             for weakness_id in mapped_weaknesses & ontology.keys():
                 ontology[weakness_id].setdefault("tactics", {})[row["Tactic ID"]] = {
                     "name": row["Tactic"],
-                    "annotations": row_annotations_list[:2],
+                    "annotations": row_annotations_list[:5],
                 }
 
     tactics_chunks = get_tactics_chunks_from_mini_ontology(ontology, architecture_description)
@@ -142,15 +142,16 @@ def build_final_messages(chunks, ontology, architecture_description: str):
         You receive:
         1. An AI system architecture.
         2. A dictionary of weaknesses that the architecture has. Each weakness has a name, a list of annotation IDs, and a list of mitigation tactics (each with its own name and annotation IDs).
-        3. Retrieved documents. Each document begins with annotation IDs, which tell you the segment that addresses the weakness or the tactic.
+        3. Retrieved documents. Each document begins with annotation IDs, which tell you the segment that addresses the weakness or the tactic, and carries a source name in its metadata.
 
         Task:
-        - For every weakness in the dictionary, explain how it applies to this architecture.
-        - For every tactic of that weakness, explain in an actionable way how to apply it to this architecture.
+        - For each weakness in the dictionary, explain how it applies to this architecture.
+        - For each weakness, select only the tactics that are actually applicable to this architecture (this may be all of them or some of them), and explain in an actionable way how to apply each selected tactic. Do not include in your response the ones that are not applicable or do not have supporting material.
         - Use the documents whose annotation IDs match the weakness or tactic, and rely only on information found in them.
         - If a tactic has no matching documents, omit it entirely (no placeholder text, nothing from your own knowledge).
         - Only describe vulnerabilities explicitly stated in the architecture; do not assume additional behavior.
         - Cover all relevant details from those documents.
+        - Do not skip any weakness.
 
         If the documents contain nothing relevant to the listed weaknesses and tactics, reply with exactly this message and nothing else:
         I do not have enough information to analyze this architecture.
@@ -163,7 +164,8 @@ def build_final_messages(chunks, ontology, architecture_description: str):
         Counter tactics:
         1. <tactic name>
         <how to apply it>
-        ..."""
+        ...
+        Source: <only the source names of the documents used for this weakness and its tactics (separated with a comma)>"""
     )
     return [system_message, HumanMessage(content=prompt_text)]
 

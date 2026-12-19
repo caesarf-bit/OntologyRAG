@@ -13,13 +13,13 @@ import retrieval_pipeline_UI as pipeline
 app = FastAPI()
 query_log.init_db()
 
-PIPELINE = "ontology"  # how this app's requests are labelled in the log
+PIPELINE = "annotation-driven"  # how this app's requests are labelled in the log
 
 NO_INFO = "I do not have enough information to analyze this architecture."
 
 # How many of the identified weaknesses (most relevant first) get analyzed. Change it here;
 # the log records the value, so the log page always shows the number that was used.
-TOP_WEAKNESSES = 5
+TOP_WEAKNESSES = 25
 
 # Stage numbers the frontend shows (index.html: STAGES), in pipeline order.
 STAGE_IDENTIFY, STAGE_COUNTER, STAGE_ANSWER = 0, 1, 2
