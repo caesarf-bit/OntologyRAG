@@ -38,11 +38,12 @@ def init_db() -> None:
             top_k         INTEGER,         -- NULL when the pipeline has no single top_k
             model         TEXT,            -- the chat model
             pipeline      TEXT DEFAULT 'rag_only',   -- rag_only | ontology
-            ontology      TEXT             -- JSON: identified weaknesses + counter tactics (ontology pipeline)
+            ontology      TEXT,            -- JSON: identified weaknesses + counter tactics (ontology pipeline)
+            flagged       INTEGER DEFAULT 0          -- 1 = marked in the log viewer for analysis
         )""")
-    # older databases get the new columns; their existing rows count as 'rag_only'
+    # older databases get the new columns; their existing rows count as 'rag_only' / not flagged
     cols = {row[1] for row in c.execute("PRAGMA table_info(requests)")}
-    for name, ddl in (("pipeline", "TEXT DEFAULT 'rag_only'"), ("ontology", "TEXT")):
+    for name, ddl in (("pipeline", "TEXT DEFAULT 'rag_only'"), ("ontology", "TEXT"), ("flagged", "INTEGER DEFAULT 0")):
         if name not in cols:
             try:
                 c.execute(f"ALTER TABLE requests ADD COLUMN {name} {ddl}")

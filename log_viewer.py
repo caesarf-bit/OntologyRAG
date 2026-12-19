@@ -7,12 +7,15 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from pydantic import BaseModel
 
 load_dotenv()
 if not os.environ.get("LOG_USER") or not os.environ.get("LOG_PASSWORD"):
     raise SystemExit("Set LOG_USER and LOG_PASSWORD (e.g. in .env) before starting the log viewer.")
 
-from query_log import DB_PATH  # the file the apps write to
+from query_log import DB_PATH, init_db  # the file the apps write to
+
+init_db()  # makes sure the `flagged` column exists before the read-only connections are used
 security = HTTPBasic()
 
 
@@ -34,7 +37,7 @@ def db() -> sqlite3.Connection:
 
 
 def db_write() -> sqlite3.Connection:
-    # only used by the delete endpoint; everything else stays read-only
+    # only used by the delete and flag endpoints; everything else stays read-only
     return sqlite3.connect(DB_PATH, timeout=10)
 
 
@@ -43,7 +46,7 @@ def index():
     return FileResponse("static/logs.html")
 
 
-def build_where(q: str, status: str, collection: str):
+def build_where(q: str, status: str, collection: str, flagged: str = ""):
     where, args = "WHERE 1=1", []
     if q:
         like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
@@ -55,16 +58,19 @@ def build_where(q: str, status: str, collection: str):
     if collection:
         where += " AND collection = ?"
         args.append(collection)
+    if flagged:
+        where += " AND flagged = 1"
     return where, args
 
 
 @app.get("/api/logs")
-def list_logs(q: str = "", status: str = "", collection: str = "", limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0)):
-    where, args = build_where(q, status, collection)
+def list_logs(q: str = "", status: str = "", collection: str = "", flagged: str = "",
+              limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0)):
+    where, args = build_where(q, status, collection, flagged)
     with db() as c:
         total = c.execute(f"SELECT COUNT(*) FROM requests {where}", args).fetchone()[0]
         rows = c.execute(
-            f"SELECT id, created_at, substr(description, 1, 160) AS description, status, latency_ms "
+            f"SELECT id, created_at, substr(description, 1, 160) AS description, status, latency_ms, flagged "
             f"FROM requests {where} ORDER BY created_at DESC LIMIT ? OFFSET ?",
             args + [limit, offset],
         ).fetchall()
@@ -90,7 +96,25 @@ def get_log(rid: str):
     d = dict(r)
     d["retrieved_ids"] = json.loads(d["retrieved_ids"])
     d["ontology"] = json.loads(d["ontology"]) if d.get("ontology") else None
+    d["flagged"] = bool(d.get("flagged"))
     return d
+
+
+class FlagBody(BaseModel):
+    flagged: bool
+
+
+@app.patch("/api/logs/{rid}/flag")
+def flag_log(rid: str, body: FlagBody):
+    c = db_write()
+    try:
+        n = c.execute("UPDATE requests SET flagged = ? WHERE id = ?", (int(body.flagged), rid)).rowcount
+        c.commit()
+    finally:
+        c.close()
+    if not n:
+        raise HTTPException(404, "Not found")
+    return {"id": rid, "flagged": body.flagged}
 
 
 @app.delete("/api/logs/{rid}")
@@ -107,9 +131,9 @@ def delete_log(rid: str):
 
 
 @app.delete("/api/logs")
-def delete_logs(q: str = "", status: str = "", collection: str = ""):
+def delete_logs(q: str = "", status: str = "", collection: str = "", flagged: str = ""):
     """Deletes every record matching the given filters (no filters = all records)."""
-    where, args = build_where(q, status, collection)
+    where, args = build_where(q, status, collection, flagged)
     c = db_write()
     try:
         deleted = c.execute(f"DELETE FROM requests {where}", args).rowcount
