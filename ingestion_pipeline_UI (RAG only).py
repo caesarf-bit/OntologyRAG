@@ -133,6 +133,7 @@ def create_vector_store(documents):
         collection_name=constants.db_name_rag_only,
         url="http://localhost:6333",
         distance=Distance.COSINE,
+        force_recreate=True
     )
 
     print("✅ Chunks stored in cybersecurity_chunks_rag_only")
