@@ -5,9 +5,9 @@
 monitor/
 
 # Database
+qdrant_storage/
 db/
 docs/pdf
-qdrant_storage/
 
 # Cache
 __pycache__/
