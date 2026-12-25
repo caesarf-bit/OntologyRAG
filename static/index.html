@@ -220,10 +220,9 @@ const REF_LABELS = ["CISCO Techniques", "MITRE ATLAS Techniques", "ENISA Threats
 // Names are separated by ";" or ● / • when present; otherwise by commas that are not inside parentheses.
 const splitRefs = s => (/[;●•]/.test(s) ? s.split(/\s*[;●•]\s*/) : s.split(/,(?![^(]*\))/))
   .map(x => x.replace(/^[-*\s]+/, "").replace(/[.\s]+$/, "").trim())
-  .filter(x => x && !/^(none|n\/a|not applicable)\b/i.test(x));
+  .filter(Boolean);   // drop only empty pieces
 
-// Technique and threat lines keep only real ids (they contain a digit), so text like "No relevant ids" is dropped.
-const refItems = (label, value) => splitRefs(value).filter(x => label === "Other Sources" || /\d/.test(x));
+const refItems = (label, value) => splitRefs(value).filter(x => !/^none$/i.test(x));
 
 // A label can start a line or follow other text on the same line; put each one on its own line.
 const REF_INLINE = new RegExp(`(?:^|\\s)(${REF_LABELS.join("|")})\\s*:\\s*`, "gi");
