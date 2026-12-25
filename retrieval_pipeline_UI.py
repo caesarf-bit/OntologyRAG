@@ -1,6 +1,6 @@
 import constants, csv, json
 
-from typing import Iterator, List
+from typing import Any, Iterator, List
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient, models
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -23,6 +23,10 @@ cisco_techniques_guide = {}
 mitre_techniques_guide = {}
 enisa_threats_guide = {}
 
+MAX_WEAKNESSES_PER_CALL = 9
+
+NO_INFO = "I do not have enough information to analyze this architecture."
+
 def initialize_environment():   
 
     all_weaknesses_csv = constants.weaknesses_annotations_file.read_text(encoding="utf-8")
@@ -32,7 +36,7 @@ def initialize_environment():
 def identify_architecture_weaknesses(all_weaknesses_csv: str, architecture_description: str) -> List[str]:
     # TODO CHANGE TO SONNET 5.5 
     with chat_client.messages.stream(
-        model="anthropic.claude-haiku-5-5",
+        model="anthropic.claude-sonnet-5-5",
         max_tokens=2048,
         system="""You are a helpful assistant identifying the weaknesses of a given AI system architecture.
                 Your task is to respond ONLY with the ID(s) of the weakness(es) that are relevant to the architecture. Nothing else.
@@ -179,7 +183,7 @@ def add_mitre_techniques_to_tactics(dictionary: dict):
     techniques_by_tactic = {
         tactic_id: []
         for weakness in dictionary.values()
-        for tactic_id in weakness["tactics"]
+        for tactic_id in weakness.get("tactics", {})  # no KeyError without tactics
     }
 
     with open(constants.mitre_techniques_file, newline="", encoding="cp1252") as f:
@@ -197,7 +201,7 @@ def add_mitre_techniques_to_tactics(dictionary: dict):
             techniques_by_tactic[tactic_id].append(technique_id)
 
     for weakness in dictionary.values():
-        for tactic_id, tactic in weakness["tactics"].items():
+        for tactic_id, tactic in weakness.get("tactics", {}).items():
             if techniques_by_tactic[tactic_id]:
                 tactic["mitre techniques"] = techniques_by_tactic[tactic_id]
 
@@ -218,8 +222,59 @@ def get_tactics_chunks_from_dictionary(dictionary: dict, architecture_descriptio
 
     return dedupe_chunks(all_tactics_chunks)
 
-def build_final_messages(chunks, dictionary, architecture_description: str):
+
+def split_dictionary(dictionary: dict) -> List[dict]:
+    if len(dictionary) <= MAX_WEAKNESSES_PER_CALL:
+        return [dictionary]
+    items = list(dictionary.items())
+    half = (len(items) + 1) // 2  # 14 -> 7 + 7, 15 -> 8 + 7
+    return [dict(items[:half]), dict(items[half:])]
+
+
+def chunks_for_batch(chunks, batch: dict):
+    wanted = set()
+    for weakness in batch.values():
+        wanted.update(weakness.get("annotations", []))
+        for tactic in weakness.get("tactics", {}).values():
+            wanted.update(tactic.get("annotations", []))
+
+    selected = []
+    for chunk in chunks:
+        annotations = chunk.metadata.get("annotations", [])
+        if isinstance(annotations, str):
+            annotations = [annotations]
+        if wanted.intersection(annotations):
+            selected.append(chunk)
+    return selected
+
+
+def guides_for_batch(batch: dict):
+    cisco, mitre, enisa = {}, {}, {}
+    for weakness in batch.values():
+        for i in weakness.get("cisco techniques", []):
+            cisco[i] = cisco_techniques_guide[i]
+        for i in weakness.get("mitre techniques", []):
+            mitre[i] = mitre_techniques_guide[i]
+        for i in weakness.get("enisa threats", []):
+            enisa[i] = enisa_threats_guide[i]
+        for tactic in weakness.get("tactics", {}).values():
+            for i in tactic.get("mitre techniques", []):
+                mitre[i] = mitre_techniques_guide[i]
+    return cisco, mitre, enisa
+
+def write_json_to_file(file_name: str, content: Any, directory: str = constants.retrieval_monitor_files_dir):
+    with open(f"{directory}/{file_name}", "w", encoding="utf-8") as f:
+        json.dump(content, f, indent=2, ensure_ascii=False)
+
+
+def build_final_messages(chunks, dictionary, architecture_description: str, start_number: int = 1, file_prefix: str = ""):
     """Builds the system + human messages for the final answer step."""
+
+    cisco_guide, mitre_guide, enisa_guide = guides_for_batch(dictionary)
+
+    # Monitoring: what this LLM call receives
+    write_json_to_file(f"{file_prefix}_dictionary.json", dictionary)
+    write_json_to_file(f"{file_prefix}_guides.json", {"cisco": cisco_guide, "mitre": mitre_guide, "enisa": enisa_guide})
 
     # Build the text prompt
     prompt_text = f"""Provide the weaknesses and counter tactics for the following architecture:\n
@@ -227,16 +282,17 @@ def build_final_messages(chunks, dictionary, architecture_description: str):
     {architecture_description}\n\n
 
     Dictionary:\n{json.dumps(dictionary, indent=2, ensure_ascii=False)}\n
-    CISCO Guide:\n{json.dumps(cisco_techniques_guide, indent=2, ensure_ascii=False)}\n
-    MITRE Guide:\n{json.dumps(mitre_techniques_guide, indent=2, ensure_ascii=False)}\n
-    ENISA Guide:\n{json.dumps(enisa_threats_guide, indent=2, ensure_ascii=False)}\n"""
+    CISCO Guide:\n{json.dumps(cisco_guide, indent=2, ensure_ascii=False)}\n
+    MITRE Guide:\n{json.dumps(mitre_guide, indent=2, ensure_ascii=False)}\n
+    ENISA Guide:\n{json.dumps(enisa_guide, indent=2, ensure_ascii=False)}\n"""
 
     prompt_text += "\nDocuments:"
     for i, chunk in enumerate(chunks, start=1):
         prompt_text += f"\n--- {i} ---\n{chunk}"
 
+
     system_message = SystemMessage(
-        content="""You are the final step in a RAG system. Answer directly, Treat the provided context as your internal knowledge base. Do not expose or refer to the retrieval process, the existence of retrieved documents, or the fact that specific information was provided to you. Never mention annotation IDs too.
+        content=f"""You are the final step in a RAG system. Answer directly, Treat the provided context as your internal knowledge base. Do not expose or refer to the retrieval process, the existence of retrieved documents, or the fact that specific information was provided to you. Never mention annotation IDs too.
 
         You receive:
         1. An AI system architecture.
@@ -246,28 +302,30 @@ def build_final_messages(chunks, dictionary, architecture_description: str):
 
         Task:
         - For each weakness in the dictionary, explain how it applies to this architecture.
-        - For each tactic of that weakness, explain in an actionable way how to apply it to this architecture.
+        - For each weakness, select only the tactics that are actually applicable to this architecture (this may be all of them or some of them), and explain in an actionable way how to apply each selected tactic. Do not include in your response the ones that are not applicable or do not have supporting material.
         - Use the documents whose annotation IDs match the weakness or tactic, and rely only on information found in them.
+        - Enrich your response with techniques and threats guides.
         - If a tactic has no matching documents, omit it entirely (no placeholder text, nothing from your own knowledge).
         - Only describe vulnerabilities explicitly stated in the architecture; do not assume additional behavior.
         - Cover all relevant details from the given knowledge.
         - Do not skip any weakness.
+        - Follow the order of the dictionary. Number the first weakness #{start_number} and count up from there.
 
         If the documents contain nothing relevant to the listed weaknesses and tactics, reply with exactly this message and nothing else:
-        I do not have enough information to analyze this architecture.
+        {NO_INFO}
 
         Format (repeat for each weakness):
 
-        Weakness #1: <weakness name>
+        Weakness #{start_number}: <weakness name>
         <how it applies to the architecture>
 
         Counter tactics:
         1. <tactic name>
         <how to apply it>
         ...
-        CISCO Techniques: <comma separated ids of the CISCO techniques relevant to the weakness (mentioned in the dictionary)>
-        MITRE ATLAS Techniques: <comma separated ids of the MITRE techniques relevant to the weakness and its tactics (mentioned in the dictionary)>
-        ENISA Threats: <comma separated ids of the ENISA threats relevant to the weakness (mentioned in the dictionary)>
+        CISCO Techniques: <comma separated ids of the CISCO techniques relevant to the weakness (mentioned in the dictionary), otherwise: None>
+        MITRE ATLAS Techniques: <comma separated ids of the MITRE techniques relevant to the weakness and its tactics (mentioned in the dictionary), otherwise: None>
+        ENISA Threats: <comma separated ids of the ENISA threats relevant to the weakness (mentioned in the dictionary), otherwise: None>
         Other Sources: <comma separated source names of the documents used for this weakness and its tactics>"""
     )
     return [system_message, HumanMessage(content=prompt_text)]
@@ -284,12 +342,40 @@ def _content_to_text(content) -> str:
             parts.append(block.get("text", ""))
     return "".join(parts)
 
+
 def stream_final_answer(chunks, dictionary, architecture_description: str) -> Iterator[str]:
     """Yields the final answer piece by piece, as the model generates it."""
-    for piece in llm.stream(build_final_messages(chunks, dictionary, architecture_description)):
-        text = _content_to_text(piece.content)
-        if text:
+    start_number = 1
+    answered = False
+
+    for call_number, batch in enumerate(split_dictionary(dictionary), start=1):
+        messages = build_final_messages(
+            chunks_for_batch(chunks, batch), batch, architecture_description, start_number,
+            file_prefix=f"call{call_number}",
+        )
+        held, passing = "", False
+
+        for piece in llm.stream(messages):
+            text = _content_to_text(piece.content)
+            if not text:
+                continue
+            if not passing:
+                # hold back the start until we know it is not the "no information" message
+                held += text
+                start = held.strip()
+                if NO_INFO.startswith(start) or start.startswith(NO_INFO):
+                    continue
+                passing = True
+                if answered:
+                    yield "\n\n"  # separator between the two answers
+                answered = True
+                text = held
             yield text
+
+        start_number += len(batch)
+
+    if not answered:
+        yield NO_INFO
 
 def build_annotation_filter(annotation_ids: List[str]) -> models.Filter:
     return models.Filter(

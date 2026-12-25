@@ -17,10 +17,6 @@ PIPELINE = "annotation-driven"  # how this app's requests are labelled in the lo
 
 NO_INFO = "I do not have enough information to analyze this architecture."
 
-# How many of the identified weaknesses (most relevant first) get analyzed. Change it here;
-# the log records the value, so the log page always shows the number that was used.
-TOP_WEAKNESSES = 25
-
 # Stage numbers the frontend shows (index.html: STAGES), in pipeline order.
 STAGE_IDENTIFY, STAGE_COUNTER, STAGE_ANSWER = 0, 1, 2
 
@@ -35,10 +31,9 @@ def event(**kw) -> str:
 
 def dictionary_for_log(identified: list, dictionary: dict) -> dict:
     """What the log keeps: every weakness ID the model identified, plus the weaknesses
-    that were analyzed (the top TOP_WEAKNESSES) with the counter tactics mapped to each of them."""
+    that were analyzed with the counter tactics mapped to each of them."""
     return {
         "identified": identified,
-        "top_n": TOP_WEAKNESSES,
         "weaknesses": [
             {
                 "id": wid,
@@ -60,7 +55,7 @@ def analyze_stream(description: str):
         yield event(event="stage", stage=STAGE_IDENTIFY)
         weaknesses_csv = pipeline.initialize_environment()
         identified = pipeline.identify_architecture_weaknesses(weaknesses_csv, description)
-        dictionary, weakness_chunks = pipeline.construct_dictionary(identified[:TOP_WEAKNESSES], description)
+        dictionary, weakness_chunks = pipeline.construct_dictionary(identified, description)
         chunks = weakness_chunks
         if not dictionary:
             parts.append(NO_INFO)

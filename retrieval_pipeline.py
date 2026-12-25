@@ -265,7 +265,7 @@ def generate_final_answer(chunks, dictionary, architecture_context):
 
             Task:
             - For each weakness in the dictionary, explain how it applies to this architecture.
-            - For each tactic of that weakness, explain in an actionable way how to apply it to this architecture.
+            - For each weakness, select only the tactics that are actually applicable to this architecture (this may be all of them or some of them), and explain in an actionable way how to apply each selected tactic. Do not include in your response the ones that are not applicable or do not have supporting material.
             - Use the documents whose annotation IDs match the weakness or tactic, and rely only on information found in them.
             - If a tactic has no matching documents, omit it entirely (no placeholder text, nothing from your own knowledge).
             - Only describe vulnerabilities explicitly stated in the architecture; do not assume additional behavior.
