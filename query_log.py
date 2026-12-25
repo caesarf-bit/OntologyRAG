@@ -37,13 +37,13 @@ def init_db() -> None:
             collection    TEXT,
             top_k         INTEGER,         -- NULL when the pipeline has no single top_k
             model         TEXT,            -- the chat model
-            pipeline      TEXT DEFAULT 'rag_only',   -- rag_only | ontology
-            ontology      TEXT,            -- JSON: identified weaknesses + counter tactics (ontology pipeline)
+            pipeline      TEXT DEFAULT 'rag_only',   -- rag_only | dictionary
+            dictionary      TEXT,            -- JSON: identified weaknesses + counter tactics (dictionary pipeline)
             flagged       INTEGER DEFAULT 0          -- 1 = marked in the log viewer for analysis
         )""")
     # older databases get the new columns; their existing rows count as 'rag_only' / not flagged
     cols = {row[1] for row in c.execute("PRAGMA table_info(requests)")}
-    for name, ddl in (("pipeline", "TEXT DEFAULT 'rag_only'"), ("ontology", "TEXT"), ("flagged", "INTEGER DEFAULT 0")):
+    for name, ddl in (("pipeline", "TEXT DEFAULT 'rag_only'"), ("dictionary", "TEXT"), ("flagged", "INTEGER DEFAULT 0")):
         if name not in cols:
             try:
                 c.execute(f"ALTER TABLE requests ADD COLUMN {name} {ddl}")
@@ -55,18 +55,18 @@ def init_db() -> None:
 def log_request(*, description: str, retrieved_ids: List[str], response: str,
                 status: str, error: Optional[str], latency_ms: int,
                 collection: str, top_k: Optional[int], model: str,
-                pipeline: str = "rag_only", ontology: Optional[dict] = None) -> None:
+                pipeline: str = "rag_only", dictionary: Optional[dict] = None) -> None:
     try:
         c = _conn()
         c.execute(
             """INSERT INTO requests
                (id, created_at, description, retrieved_ids, response, status, error,
-                latency_ms, collection, top_k, model, pipeline, ontology)
+                latency_ms, collection, top_k, model, pipeline, dictionary)
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (str(uuid.uuid4()), datetime.now(timezone.utc).isoformat(), description,
              json.dumps(retrieved_ids), response, status, error, latency_ms,
              collection, top_k, model, pipeline,
-             json.dumps(ontology, ensure_ascii=False) if ontology else None),
+             json.dumps(dictionary, ensure_ascii=False) if dictionary else None),
         )
         c.commit()
     except Exception as e:  # logging must never break the request

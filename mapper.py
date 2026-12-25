@@ -34,9 +34,9 @@ TACTICS_FILE_HEADERS = [
 
 def initialize_environment():
      
-    weaknesses_csv_files = sorted(constants.ontology_weaknesses_directory.glob("*.csv"))
+    weaknesses_csv_files = sorted(constants.curated_weaknesses_directory.glob("*.csv"))
 
-    tactics_csv_files = sorted(constants.ontology_tactics_directory.glob("*.csv"))
+    tactics_csv_files = sorted(constants.curated_tactics_directory.glob("*.csv"))
 
     annotations_file = constants.annotations_file
 
@@ -197,7 +197,7 @@ def append_annotations_for_weakness(matching_annotations: list[str], weakness: W
         annotations=matching_annotations
     )
 
-    path = constants.weaknesses_ontology_annotations_file
+    path = constants.weaknesses_annotations_file
     write_header = not path.exists() or path.stat().st_size == 0
 
     with path.open("a", newline="", encoding="utf-8") as f:
@@ -222,7 +222,7 @@ def append_annotations_for_tactic(matching_annotations: list[str], tactic: Tacti
         annotations=matching_annotations
     )
 
-    path = constants.tactics_ontology_annotations_file
+    path = constants.tactics_annotations_file
     write_header = not path.exists() or path.stat().st_size == 0
 
     with path.open("a", newline="", encoding="utf-8") as f:

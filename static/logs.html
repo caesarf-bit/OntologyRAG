@@ -253,7 +253,7 @@ function section(title, content, action) {
   if (action) h.appendChild(action);
   s.append(h, content); return s;
 }
-function ontologySection(o) {
+function dictionarySection(o) {
   const box = el("div");
   const n = o.top_n ?? (o.weaknesses || []).length;   // older entries didn't record the limit
   box.appendChild(el("p", "wk-note", "Identified by the model, most relevant first: " +
@@ -303,7 +303,7 @@ async function showDetail(id) {
     });
     box.append(back, meta,
       section("Architecture description", el("pre", null, r.description), copyButton(() => r.description)),
-      ...(r.ontology ? [ontologySection(r.ontology)] : []),
+      ...(r.dictionary  ? [dictionarySection(r.dictionary )] : []),
       section(`Retrieved chunk IDs (${r.retrieved_ids.length})`, (() => {
         const ol = el("ol", "ids");
         r.retrieved_ids.forEach(i => ol.appendChild(el("li", null, i || "(no id)")));

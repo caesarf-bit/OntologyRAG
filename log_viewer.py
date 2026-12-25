@@ -95,7 +95,7 @@ def get_log(rid: str):
         raise HTTPException(404, "Not found")
     d = dict(r)
     d["retrieved_ids"] = json.loads(d["retrieved_ids"])
-    d["ontology"] = json.loads(d["ontology"]) if d.get("ontology") else None
+    d["dictionary"] = json.loads(d["dictionary"]) if d.get("dictionary") else None
     d["flagged"] = bool(d.get("flagged"))
     return d
 

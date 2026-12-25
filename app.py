@@ -33,7 +33,7 @@ def event(**kw) -> str:
     return json.dumps(kw) + "\n"  # one JSON object per line (NDJSON)
 
 
-def ontology_for_log(identified: list, ontology: dict) -> dict:
+def dictionary_for_log(identified: list, dictionary: dict) -> dict:
     """What the log keeps: every weakness ID the model identified, plus the weaknesses
     that were analyzed (the top TOP_WEAKNESSES) with the counter tactics mapped to each of them."""
     return {
@@ -45,7 +45,7 @@ def ontology_for_log(identified: list, ontology: dict) -> dict:
                 "name": w["name"],
                 "tactics": [{"id": tid, "name": t["name"]} for tid, t in w.get("tactics", {}).items()],
             }
-            for wid, w in ontology.items()
+            for wid, w in dictionary.items()
         ],
     }
 
@@ -54,15 +54,15 @@ def analyze_stream(description: str):
     """Yields events: stage, meta (weakness names), token (answer text), done / error."""
     t0 = time.perf_counter()
     status, error = "incomplete", None
-    identified, ontology, chunks, parts = [], {}, [], []
+    identified, dictionary, chunks, parts = [], {}, [], []
     try:
-        # Stage 0: identify_architecture_weaknesses (plus the ontology build that follows it)
+        # Stage 0: identify_architecture_weaknesses (plus the dictionary build that follows it)
         yield event(event="stage", stage=STAGE_IDENTIFY)
         weaknesses_csv = pipeline.initialize_environment()
         identified = pipeline.identify_architecture_weaknesses(weaknesses_csv, description)
-        ontology, weakness_chunks = pipeline.construct_ontology(identified[:TOP_WEAKNESSES], description)
+        dictionary, weakness_chunks = pipeline.construct_dictionary(identified[:TOP_WEAKNESSES], description)
         chunks = weakness_chunks
-        if not ontology:
+        if not dictionary:
             parts.append(NO_INFO)
             status = "ok"
             yield event(event="token", text=NO_INFO)
@@ -71,13 +71,13 @@ def analyze_stream(description: str):
 
         # Stage 1: add_counter_tactics
         yield event(event="stage", stage=STAGE_COUNTER)
-        ontology, tactic_chunks = pipeline.add_counter_tactics(ontology, description)
+        dictionary, tactic_chunks = pipeline.add_counter_tactics(dictionary, description)
         chunks = pipeline.dedupe_chunks(weakness_chunks + tactic_chunks)
 
         # Stage 2: final answer, streamed token by token
         yield event(event="stage", stage=STAGE_ANSWER)
-        yield event(event="meta", weaknesses=[{"id": k, "name": v["name"]} for k, v in ontology.items()])
-        for text in pipeline.stream_final_answer(chunks, ontology, description):
+        yield event(event="meta", weaknesses=[{"id": k, "name": v["name"]} for k, v in dictionary.items()])
+        for text in pipeline.stream_final_answer(chunks, dictionary, description):
             parts.append(text)
             yield event(event="token", text=text)
 
@@ -100,7 +100,7 @@ def analyze_stream(description: str):
             top_k=None,  # this pipeline retrieves per weakness/tactic, not one top_k
             model=query_log.model_name(constants.chat_model),
             pipeline=PIPELINE,
-            ontology=ontology_for_log(identified, ontology) if identified else None,
+            dictionary=dictionary_for_log(identified, dictionary) if identified else None,
         )
 
 

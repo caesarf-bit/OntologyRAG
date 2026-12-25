@@ -27,12 +27,15 @@ persist_directory_rag_only = "db/dbrag/"
 db_name = "cybersecurity_chunks"
 db_name_rag_only = "cybersecurity_chunks_rag_only"
 
-## Ontology & Annotations
+## Curated Knowledge & Annotations
 annotations_file = Path("./csv/Annotations/Annotations.csv")
-ontology_weaknesses_directory = Path("./csv/Ontology/Weaknesses")
-ontology_tactics_directory = Path("./csv/Ontology/Tactics")
-weaknesses_ontology_annotations_file = Path("./csv/Ontology + Annotations/Annotations-enriched Weaknesses.csv")
-tactics_ontology_annotations_file = Path("./csv/Ontology + Annotations/Annotations-enriched Tactics.csv")
+curated_weaknesses_directory = Path("./csv/Curated Knowledge/Weaknesses")
+curated_tactics_directory = Path("./csv/Curated Knowledge/Tactics")
+weaknesses_annotations_file = Path("./csv/Mapped/Annotations-enriched Weaknesses.csv")
+tactics_annotations_file = Path("./csv/Mapped/Annotations-enriched Tactics.csv")
+cisco_ai_techniques_file = Path("./csv/Techniques/cisco_ai_techniques + WK.csv")
+mitre_techniques_file = Path("./csv/Techniques/MITRE_ATLAS_2026 + WK, MT.csv")
+enisa_threats_file = Path("./csv/Threats/enisa_threats + WK.csv")
 
 
 # Models
@@ -46,6 +49,7 @@ embedding_model = HuggingFaceEmbeddings(model_name="BAAI/bge-m3",
 openai_chat_model = ChatOpenAI(model="openai.gpt-5.4-mini", temperature=0)
 
 anthropic_chat_model = ChatOpenAI(model="anthropic.claude-haiku-5-5", temperature=0)
+# anthropic_chat_model = ChatOpenAI(model="anthropic.claude-haiku-5-5", reasoning_effort="high", temperature=0)
 
 anthropic_chat_model_advanced = ChatOpenAI(model="anthropic.claude-sonnet-5-5", temperature=0)
 
