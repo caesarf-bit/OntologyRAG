@@ -1,6 +1,5 @@
 from pathlib import Path
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_openai import ChatOpenAI
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from anthropic import Anthropic
 from dotenv import load_dotenv
 import os
@@ -41,9 +40,7 @@ enisa_threats_file = Path("./csv/Threats/enisa_threats + WK.csv")
 # Models
 
 ## Embedding Model
-embedding_model = HuggingFaceEmbeddings(model_name="BAAI/bge-m3",
-    model_kwargs={"device": "cpu"},
-    encode_kwargs={"normalize_embeddings": True})
+embedding_model = OpenAIEmbeddings(model="openai.text-embedding-3-small")
 
 ## Chat Models
 openai_chat_model = ChatOpenAI(model="openai.gpt-5.4-mini", temperature=0)
