@@ -112,6 +112,8 @@
   .sources { margin: 14px 0 0; font-size: .85rem; color: var(--muted); }
   .sources b { color: var(--ink); font-weight: 600; margin-right: 4px; }
   .sources .dot { color: var(--accent); margin: 0 7px; }
+  .sources { overflow-wrap: anywhere; }
+  .card-body .sources a { color: var(--accent); font-weight: 600; }
 
   .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 6px 14px;
@@ -260,10 +262,61 @@ function renderMarkdown(text) {
   return nodes;
 }
 
+/* ---------- full names for "Other Sources" ---------- */
+// [short name, name shown on the card, link opened when the name is clicked]
+const SOURCES = [
+  ["ISACA", "Cybersecurity Recommendations for Securing AI Agents (ISACA, 2026)"],
+  ["Microsoft", "Microsoft - Taxonomy of Failure Mode in Agentic AI Systems"],
+  ["IBM", "IBM - Agentic security Manage risk in autonomous workflows"],
+  ["AWS", "AWS - Security for agentic AI on AWS AWS Prescriptive Guidance"],
+  ["Google", "Google - Building secure multi-agent systems on Google Cloud"],
+  ["OpenAI", "OpenAI - Agent security in the enterprise"],
+  ["martinfowler", "martinfowler", "https://martinfowler.com/articles/agentic-ai-security.html"],
+  ["alice.io", "alice.io", "https://alice.io/blog/ai-skills-security"],
+  ["akto.io", "akto.io", "https://www.akto.io/blog/agentic-ai-security-vulnerabilities"],
+  ["manzambi", "manzambi", "https://www.manzambi.com/writing/secure-by-design-agentic-v1/?utm_source=chatgpt.com"],
+  ["dsvgroup", "dsvgroup", "https://dsvgroup.medium.com/agentic-ai-security-risks-core-architecture-and-practical-solutions-ba293a2946ff"],
+  ["darinor", "darinor", "https://www.darinor.com/agent-security?utm_source=chatgpt.com"],
+  ["tanium", "tanium", "https://www.tanium.com/blog/what-is-agentic-ai-security"],
+  ["OWASP Agentic AI (ASI)", "OWASP Top 10 for Agentic Applications"],
+  ["OWASP LLM", "OWASP Top 10 for LLM Applications"],
+  ["OWASP ML", "OWASP Machine Learning Security Top 10"],
+  ["MITRE ATLAS", "Adversarial Threat Landscape for Artificial-Intelligence Systems"],
+  ["NIST", "AI Risk Management Framework (AI RMF), Generative AI Profile, and Adversarial Machine Learning Taxonomy"],
+  ["Cisco", "Cisco AI Security resources and guidance"],
+  ["ENISA", "European Union Agency for Cybersecurity AI cybersecurity publications"],
+  ["Yupeng", "Yupeng - Artificial Intelligence Security: Threats and Countermeasures"],
+  ["Anshuman", "Anshuman - Agentic AI Security: Threats, Defenses, Evaluation, and Open Challenges"],
+  ["martin", "martin - From threat to trust: assessing security risks of agentic AI systems"],
+  ["petar", "petar - Threats and vulnerabilities in artificial intelligence and agentic AI models"],
+  ["asif", "asif - A Survey on Agentic Security: Applications, Threats and Defenses"],
+  ["shaona", "shaona - A Safety and Security Framework for Real-World Agentic Systems"],
+  ["vineeth", "vineeth - Securing Agentic AI: A Comprehensive Threat Model and Mitigation Framework for Generative AI Agents"],
+  ["juhee", "juhee - The Attack and Defense Landscape of Agentic AI: A Comprehensive Survey"],
+  ["adabara", "adabara - Trustworthy agentic AI systems: a cross-layer review of architectures, threat models, and governance strategies for real-world deployment"],
+];
+// Other spellings of the same source.
+const ALIASES = { "OWASP Agentic AI": "OWASP Agentic AI (ASI)", "OWASP ASI": "OWASP Agentic AI (ASI)", "OWASP Agentic": "OWASP Agentic AI (ASI)" };
+
+// Matches a name at the start of an item, so "Google" matches but "Googlers" does not.
+const SOURCE_KEYS = [...SOURCES.map(x => [x[0], x]), ...Object.entries(ALIASES).map(([a, k]) => [a, SOURCES.find(x => x[0] === k)])]
+  .sort((a, b) => b[0].length - a[0].length)
+  .map(([key, source]) => [new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "i"), source]);
+
+function sourceName(item) {
+  const hit = SOURCE_KEYS.find(([re]) => re.test(item));
+  if (!hit) return item;                                   // not in the list: keep as written
+  const codes = item.match(/\b(?:LLM|ASI|ML)\d{2}(?::\d{4})?\b/g);   // keep entry IDs such as LLM01
+  return codes ? `${hit[1][1]} (${codes.join(", ")})` : hit[1][1];
+}
+
+// Card name -> link, for the sources that have one.
+const SOURCE_URLS = new Map(SOURCES.filter(x => x[2]).map(([, name, url]) => [name, url]));
+
 /* ---------- sources helpers ---------- */
 // Source names are separated by ";" or ● / • when present; otherwise by commas that are not inside parentheses.
 const splitSources = s => (/[;●•]/.test(s) ? s.split(/\s*[;●•]\s*/) : s.split(/,(?![^(]*\))/))
-  .map(x => x.replace(/^[-*\s]+/, "").replace(/[.\s]+$/, "").trim()).filter(Boolean);
+  .map(x => x.replace(/^[-*\s]+/, "").replace(/[.\s]+$/, "").trim()).filter(Boolean).map(sourceName);
 
 // A "Source:" label can sit at the start of a line or inline after a sentence; split such a line in two.
 // (Markdown bold around the label is tolerated; the text before the label keeps its own formatting.)
@@ -341,7 +394,7 @@ function toMarkdown(parsed, rawText) {
       out.push("", "### Counter tactics", "");
       b.tactics.forEach((t, i) => out.push(`${i + 1}. ${t.name}${t.desc.length ? " — " + t.desc.join(" ") : ""}`));
     }
-    if (b.sources.length) out.push("", `*Sources: ${[...new Set(b.sources)].join(" ● ")}*`);
+    if (b.sources.length) out.push("", `*Sources: ${[...new Set(b.sources)].map(s => SOURCE_URLS.has(s) ? `[${s}](${SOURCE_URLS.get(s)})` : s).join(" ● ")}*`);
     out.push("");
   });
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
@@ -400,7 +453,10 @@ function fillCard(card, b, sevOverride) {
     p.appendChild(el("b", null, "Sources:"));
     uniq.forEach((s, i) => {
       if (i) p.appendChild(el("span", "dot", "●"));
-      p.appendChild(document.createTextNode(s));
+      const url = SOURCE_URLS.get(s);
+      if (!url) { p.appendChild(document.createTextNode(s)); return; }
+      const a = el("a", null, s); a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      p.appendChild(a);
     });
     nodes.push(p);
   }

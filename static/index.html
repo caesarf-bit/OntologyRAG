@@ -104,6 +104,7 @@
   .sources b { color: var(--ink); font-weight: 600; white-space: nowrap; }
   .sources .id { white-space: nowrap; }
   .sources .dot { color: var(--accent); margin: 0 3px; }
+  .sources a { color: var(--accent); font-weight: 600; }
 
   .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 6px 14px;
@@ -213,6 +214,57 @@ function updateCount() {
   count.className = n >= 20 ? "ok" : "";
 }
 
+/* ---------- full names for "Other Sources" ---------- */
+// [short name, name shown on the card, link opened when the name is clicked]
+const SOURCES = [
+  ["ISACA", "Cybersecurity Recommendations for Securing AI Agents (ISACA, 2026)"],
+  ["Microsoft", "Microsoft - Taxonomy of Failure Mode in Agentic AI Systems"],
+  ["IBM", "IBM - Agentic security Manage risk in autonomous workflows"],
+  ["AWS", "AWS - Security for agentic AI on AWS AWS Prescriptive Guidance"],
+  ["Google", "Google - Building secure multi-agent systems on Google Cloud"],
+  ["OpenAI", "OpenAI - Agent security in the enterprise"],
+  ["martinfowler", "martinfowler", "https://martinfowler.com/articles/agentic-ai-security.html"],
+  ["alice.io", "alice.io", "https://alice.io/blog/ai-skills-security"],
+  ["akto.io", "akto.io", "https://www.akto.io/blog/agentic-ai-security-vulnerabilities"],
+  ["manzambi", "manzambi", "https://www.manzambi.com/writing/secure-by-design-agentic-v1/?utm_source=chatgpt.com"],
+  ["dsvgroup", "dsvgroup", "https://dsvgroup.medium.com/agentic-ai-security-risks-core-architecture-and-practical-solutions-ba293a2946ff"],
+  ["darinor", "darinor", "https://www.darinor.com/agent-security?utm_source=chatgpt.com"],
+  ["tanium", "tanium", "https://www.tanium.com/blog/what-is-agentic-ai-security"],
+  ["OWASP Agentic AI (ASI)", "OWASP Top 10 for Agentic Applications"],
+  ["OWASP LLM", "OWASP Top 10 for LLM Applications"],
+  ["OWASP ML", "OWASP Machine Learning Security Top 10"],
+  ["MITRE ATLAS", "Adversarial Threat Landscape for Artificial-Intelligence Systems"],
+  ["NIST", "AI Risk Management Framework (AI RMF), Generative AI Profile, and Adversarial Machine Learning Taxonomy"],
+  ["Cisco", "Cisco AI Security resources and guidance"],
+  ["ENISA", "European Union Agency for Cybersecurity AI cybersecurity publications"],
+  ["Yupeng", "Yupeng - Artificial Intelligence Security: Threats and Countermeasures"],
+  ["Anshuman", "Anshuman - Agentic AI Security: Threats, Defenses, Evaluation, and Open Challenges"],
+  ["martin", "martin - From threat to trust: assessing security risks of agentic AI systems"],
+  ["petar", "petar - Threats and vulnerabilities in artificial intelligence and agentic AI models"],
+  ["asif", "asif - A Survey on Agentic Security: Applications, Threats and Defenses"],
+  ["shaona", "shaona - A Safety and Security Framework for Real-World Agentic Systems"],
+  ["vineeth", "vineeth - Securing Agentic AI: A Comprehensive Threat Model and Mitigation Framework for Generative AI Agents"],
+  ["juhee", "juhee - The Attack and Defense Landscape of Agentic AI: A Comprehensive Survey"],
+  ["adabara", "adabara - Trustworthy agentic AI systems: a cross-layer review of architectures, threat models, and governance strategies for real-world deployment"],
+];
+// Other spellings of the same source.
+const ALIASES = { "OWASP Agentic AI": "OWASP Agentic AI (ASI)", "OWASP ASI": "OWASP Agentic AI (ASI)", "OWASP Agentic": "OWASP Agentic AI (ASI)" };
+
+// Matches a name at the start of an item, so "Google" matches but "Googlers" does not.
+const SOURCE_KEYS = [...SOURCES.map(x => [x[0], x]), ...Object.entries(ALIASES).map(([a, k]) => [a, SOURCES.find(x => x[0] === k)])]
+  .sort((a, b) => b[0].length - a[0].length)
+  .map(([key, source]) => [new RegExp(`^${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9])`, "i"), source]);
+
+function sourceName(item) {
+  const hit = SOURCE_KEYS.find(([re]) => re.test(item));
+  if (!hit) return item;                                   // not in the list: keep as written
+  const codes = item.match(/\b(?:LLM|ASI|ML)\d{2}(?::\d{4})?\b/g);   // keep entry IDs such as LLM01
+  return codes ? `${hit[1][1]} (${codes.join(", ")})` : hit[1][1];
+}
+
+// Card name -> link, for the sources that have one.
+const SOURCE_URLS = new Map(SOURCES.filter(x => x[2]).map(([, name, url]) => [name, url]));
+
 /* ---------- parse the plain-text answer into weakness blocks ---------- */
 // The reference lines, in the order they are shown on a card.
 const REF_LABELS = ["CISCO Techniques", "MITRE ATLAS Techniques", "ENISA Threats", "Other Sources"];
@@ -222,7 +274,8 @@ const splitRefs = s => (/[;●•]/.test(s) ? s.split(/\s*[;●•]\s*/) : s.spl
   .map(x => x.replace(/^[-*\s]+/, "").replace(/[.\s]+$/, "").trim())
   .filter(Boolean);   // drop only empty pieces
 
-const refItems = (label, value) => splitRefs(value).filter(x => !/^none$/i.test(x));
+const refItems = (label, value) => splitRefs(value).filter(x => !/^none$/i.test(x))
+  .map(x => label === "Other Sources" ? sourceName(x) : x);
 
 // A label can start a line or follow other text on the same line; put each one on its own line.
 const REF_INLINE = new RegExp(`(?:^|\\s)(${REF_LABELS.join("|")})\\s*:\\s*`, "gi");
@@ -282,7 +335,7 @@ function toMarkdown(parsed) {
       b.tactics.forEach((t, i) => out.push(`${i + 1}. **${t.name}**${t.desc.length ? " — " + t.desc.join(" ") : ""}`));
     }
     REF_LABELS.forEach(label => {
-      if (b.refs[label].length) out.push("", `*${label}: ${[...new Set(b.refs[label])].join(" ● ")}*`);
+      if (b.refs[label].length) out.push("", `*${label}: ${[...new Set(b.refs[label])].map(s => label === "Other Sources" && SOURCE_URLS.has(s) ? `[${s}](${SOURCE_URLS.get(s)})` : s).join(" ● ")}*`);
     });
     out.push("");
   });
@@ -360,7 +413,10 @@ function fillCard(card, b, sevOverride) {
     p.append(el("b", null, `${label}:`), " ");   // real spaces let the line wrap between items
     uniq.forEach((s, i) => {
       if (i) p.append("\u00a0", el("span", "dot", "●"), " ");   // the dot stays with the item before it
-      p.appendChild(el("span", label === "Other Sources" ? null : "id", s));
+      const url = label === "Other Sources" && SOURCE_URLS.get(s);
+      const item = el(url ? "a" : "span", label === "Other Sources" ? null : "id", s);
+      if (url) { item.href = url; item.target = "_blank"; item.rel = "noopener noreferrer"; }
+      p.appendChild(item);
     });
     refs.appendChild(p);
   });
@@ -378,6 +434,7 @@ function updateAnswer(view, text) {
     if (!view.cards[i]) { view.cards[i] = makeCard(view, i); view.list.appendChild(view.cards[i].el); }
     fillCard(view.cards[i], b, view.sevs[i]);
   });
+
 }
 
 // Action buttons, added once the answer is complete.
