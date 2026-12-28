@@ -54,7 +54,7 @@ def identify_architecture_weaknesses(all_weaknesses_csv: str, architecture_descr
                     },
                     "title": "weaknesses.csv",
                     "context": "CSV file listing AI architecture weaknesses. The first row contains the column headers.",
-                    "cache_control": {"type": "ephemeral", "ttl": "1h"},
+                    "cache_control": {"type": "ephemeral", "ttl": "5m"},
                 },
                 {
                     "type": "text",
