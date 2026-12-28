@@ -23,6 +23,7 @@ STAGE_IDENTIFY, STAGE_COUNTER, STAGE_ANSWER = 0, 1, 2
 
 class AnalyzeRequest(BaseModel):
     description: str = Field(min_length=20, max_length=8000)
+    participant_id: str = Field(default="", pattern=r"^[0-9]{0,3}$")  # optional, up to 3 digits
 
 
 def event(**kw) -> str:
@@ -45,7 +46,7 @@ def dictionary_for_log(identified: list, dictionary: dict) -> dict:
     }
 
 
-def analyze_stream(description: str):
+def analyze_stream(description: str, participant_id: str = ""):
     """Yields events: stage, meta (weakness names), token (answer text), done / error."""
     t0 = time.perf_counter()
     status, error = "incomplete", None
@@ -86,6 +87,7 @@ def analyze_stream(description: str):
         # whatever was gathered before a failure is still logged
         query_log.log_request(
             description=description,
+            participant_id=participant_id or None,
             retrieved_ids=query_log.chunk_ids(chunks),
             response="".join(parts),
             status=status,
@@ -104,7 +106,7 @@ def analyze_stream(description: str):
 @app.post("/api/analyze")
 def analyze_endpoint(req: AnalyzeRequest):
     return StreamingResponse(
-        analyze_stream(req.description.strip()),
+        analyze_stream(req.description.strip(), req.participant_id),
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},  # keep proxies from buffering
     )

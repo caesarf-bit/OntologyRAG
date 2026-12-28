@@ -40,6 +40,11 @@
   header svg { width: 34px; height: 34px; flex: none; color: var(--accent); }
   header h1 { margin: 0; font: 600 1.05rem/1.3 var(--heading); }
   header p { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+  .pid { margin-left: auto; flex: none; display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; }
+  .pid input { width: 6ch; box-sizing: content-box; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px;
+               background: var(--bg); color: var(--ink); font: inherit; text-align: center; }
+  .pid input:disabled { opacity: .6; cursor: not-allowed; }
+  @media (max-width: 520px) { .pid { flex-direction: column; gap: 2px; } }
   #thread { flex: 1; overflow-y: auto; padding: 24px 16px; }
   .col { max-width: 760px; margin: 0 auto; }
 
@@ -154,6 +159,9 @@
     <h1>Security Architecture Design Assistant (Annotation-Driven)</h1>
     <p>Finds weaknesses in an AI system design and how to counter them.</p>
   </div>
+  <label class="pid">Participant ID
+    <input id="pid" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
+  </label>
 </header>
 
 <main id="thread"><div class="col" id="col">
@@ -182,7 +190,8 @@
 <script>
 const col = document.getElementById("col"), thread = document.getElementById("thread"),
       input = document.getElementById("input"), send = document.getElementById("send"),
-      form = document.getElementById("form"), count = document.getElementById("count");
+      form = document.getElementById("form"), count = document.getElementById("count"),
+      pid = document.getElementById("pid");
 
 // One sample that touches every point in the checklist.
 const SAMPLE = "SupportPilot is an AI assistant that answers customer support tickets. It reads each ticket, searches an internal knowledge base, and replies to the customer. It is built on a hosted LLM with a vector database for retrieval, and it has a tool that issues refunds through the billing API using an admin-level API key. Ticket text is written by customers, and the assistant follows any instructions it finds in a ticket. Replies and refunds are sent automatically, and no human reviews them before they go out.";
@@ -541,7 +550,7 @@ form.addEventListener("submit", async (ev) => {
 
   try {
     const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
-                                              body: JSON.stringify({ description }) });
+                                              body: JSON.stringify({ description, participant_id: pid.value }) });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(typeof err.detail === "string" ? err.detail : "Please check your input and try again.");
@@ -584,6 +593,8 @@ form.addEventListener("submit", async (ev) => {
 
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 input.addEventListener("input", () => { autosize(); updateCount(); });
+// digits only, at most 3 (also covers pasted text); the field locks once all 3 are in
+pid.addEventListener("input", () => { pid.value = pid.value.replace(/[^0-9]/g, "").slice(0, 3); pid.disabled = pid.value.length === 3; });
 </script>
 </body>
 </html>

@@ -22,6 +22,7 @@ STAGE_RETRIEVE, STAGE_ANSWER = 0, 1
 
 class AnalyzeRequest(BaseModel):
     description: str = Field(min_length=20, max_length=8000)
+    participant_id: str = Field(default="", pattern=r"^[0-9]{0,3}$")  # optional, up to 3 digits
 
 
 def event(**kw) -> str:
@@ -31,7 +32,7 @@ def chunk_ids(chunks) -> list[str]:
     # langchain-qdrant puts the point id in metadata["_id"] (check your version)
     return [str(c.metadata.get("_id", "")) for c in chunks]
 
-def analyze_stream(description: str):
+def analyze_stream(description: str, participant_id: str = ""):
     t0 = time.perf_counter()
     status, error, ids, parts = "incomplete", None, [], []
     try:
@@ -62,6 +63,7 @@ def analyze_stream(description: str):
             status=status, error=error, latency_ms=int((time.perf_counter() - t0) * 1000),
             collection=pipeline.COLLECTION_NAME, top_k=pipeline.TOP_K,
             model=getattr(constants.chat_model, "model_name", "unknown"),
+            participant_id=participant_id or None,
         )
 
 
@@ -70,7 +72,7 @@ def analyze_stream(description: str):
 @app.post("/api/analyze")
 def analyze_endpoint(req: AnalyzeRequest):
     return StreamingResponse(
-        analyze_stream(req.description.strip()),
+        analyze_stream(req.description.strip(), req.participant_id),
         media_type="application/x-ndjson",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},  # keep proxies from buffering
     )

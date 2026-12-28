@@ -46,7 +46,7 @@ def index():
     return FileResponse("static/logs.html")
 
 
-def build_where(q: str, status: str, collection: str, flagged: str = ""):
+def build_where(q: str, status: str, collection: str, flagged: str = "", participant_id: str = ""):
     where, args = "WHERE 1=1", []
     if q:
         like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
@@ -60,13 +60,17 @@ def build_where(q: str, status: str, collection: str, flagged: str = ""):
         args.append(collection)
     if flagged:
         where += " AND flagged = 1"
+    if participant_id:
+        where += " AND participant_id = ?"  # exact match
+        args.append(participant_id)
     return where, args
 
 
 @app.get("/api/logs")
 def list_logs(q: str = "", status: str = "", collection: str = "", flagged: str = "",
+              participant_id: str = "",
               limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0)):
-    where, args = build_where(q, status, collection, flagged)
+    where, args = build_where(q, status, collection, flagged, participant_id)
     with db() as c:
         total = c.execute(f"SELECT COUNT(*) FROM requests {where}", args).fetchone()[0]
         rows = c.execute(
@@ -131,9 +135,10 @@ def delete_log(rid: str):
 
 
 @app.delete("/api/logs")
-def delete_logs(q: str = "", status: str = "", collection: str = "", flagged: str = ""):
+def delete_logs(q: str = "", status: str = "", collection: str = "", flagged: str = "",
+                participant_id: str = ""):
     """Deletes every record matching the given filters (no filters = all records)."""
-    where, args = build_where(q, status, collection, flagged)
+    where, args = build_where(q, status, collection, flagged, participant_id)
     c = db_write()
     try:
         deleted = c.execute(f"DELETE FROM requests {where}", args).rowcount

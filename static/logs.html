@@ -98,6 +98,7 @@
   <div class="list-pane">
     <div class="filters">
       <input id="q" type="search" placeholder="Search description or response…" aria-label="Search logs">
+      <input id="participant" type="search" inputmode="numeric" maxlength="3" placeholder="Participant ID" aria-label="Participant ID filter">
       <select id="status" aria-label="Status filter">
         <option value="">Any status</option><option>ok</option><option>error</option><option>incomplete</option>
       </select>
@@ -124,8 +125,8 @@
 const $ = id => document.getElementById(id);
 const PAGE = 30;
 let offset = 0, total = 0, loaded = 0, current = null, timer = 0;
-let lastFilters = { q: "", status: "", collection: "", flagged: "" };   // the filters of the list on screen
-const filtersActive = () => !!(lastFilters.q || lastFilters.status || lastFilters.collection || lastFilters.flagged);
+let lastFilters = { q: "", status: "", collection: "", flagged: "", participant_id: "" };   // the filters of the list on screen
+const filtersActive = () => !!(lastFilters.q || lastFilters.status || lastFilters.collection || lastFilters.flagged || lastFilters.participant_id);
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -143,7 +144,7 @@ async function api(url) {
 
 async function loadList(reset) {
   if (reset) { offset = 0; loaded = 0; $("rows").replaceChildren(); }
-  lastFilters = { q: $("q").value.trim(), status: $("status").value, collection: $("collection").value, flagged: $("flagged").value };
+  lastFilters = { q: $("q").value.trim(), status: $("status").value, collection: $("collection").value, flagged: $("flagged").value, participant_id: $("participant").value };
   const params = new URLSearchParams({ ...lastFilters, limit: PAGE, offset });
   try {
     const data = await api("/api/logs?" + params);
@@ -298,7 +299,7 @@ async function showDetail(id) {
     meta.append(el("span", `pill ${r.status}`, r.status), el("span", null, fmt(r.created_at)),
                 el("span", null, `${r.latency_ms} ms`),
                 ...(r.top_k != null ? [el("span", null, `top_k ${r.top_k}`)] : []));
-    [["pipeline", r.pipeline], ["collection", r.collection], ["chat model", r.model]].forEach(([k, v]) => {
+    [["participant ID", r.participant_id || "not set"], ["pipeline", r.pipeline], ["collection", r.collection], ["chat model", r.model]].forEach(([k, v]) => {
       const s = el("span", null, k + " "); s.appendChild(el("code", null, v || "unknown")); meta.appendChild(s);
     });
     box.append(back, meta,
@@ -334,6 +335,10 @@ function route() {
 }
 
 $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => loadList(true), 300); });
+$("participant").addEventListener("input", () => {
+  $("participant").value = $("participant").value.replace(/[^0-9]/g, "").slice(0, 3);
+  clearTimeout(timer); timer = setTimeout(() => loadList(true), 300);
+});
 $("status").addEventListener("change", () => loadList(true));
 $("collection").addEventListener("change", () => loadList(true));
 $("flagged").addEventListener("change", () => loadList(true));
