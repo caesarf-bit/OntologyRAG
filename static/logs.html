@@ -299,17 +299,18 @@ async function showDetail(id) {
     meta.append(el("span", `pill ${r.status}`, r.status), el("span", null, fmt(r.created_at)),
                 el("span", null, `${r.latency_ms} ms`),
                 ...(r.top_k != null ? [el("span", null, `top_k ${r.top_k}`)] : []));
-    [["participant ID", r.participant_id || "not set"], ["pipeline", r.pipeline], ["collection", r.collection], ["chat model", r.model]].forEach(([k, v]) => {
+    [["participant ID", r.participant_id || "not set"], ["pipeline", r.pipeline], ...(r.pipeline === "llm_only" ? [] : [["collection", r.collection]]), ["chat model", r.model]].forEach(([k, v]) => {
       const s = el("span", null, k + " "); s.appendChild(el("code", null, v || "unknown")); meta.appendChild(s);
     });
     box.append(back, meta,
       section("Architecture description", el("pre", null, r.description), copyButton(() => r.description)),
       ...(r.dictionary  ? [dictionarySection(r.dictionary )] : []),
-      section(`Retrieved chunk IDs (${r.retrieved_ids.length})`, (() => {
+      // the llm_only pipeline retrieves nothing, so it has no chunk section
+      ...(r.pipeline === "llm_only" ? [] : [section(`Retrieved chunk IDs (${r.retrieved_ids.length})`, (() => {
         const ol = el("ol", "ids");
         r.retrieved_ids.forEach(i => ol.appendChild(el("li", null, i || "(no id)")));
         return ol;
-      })(), copyButton(() => r.retrieved_ids.join("\n"))),
+      })(), copyButton(() => r.retrieved_ids.join("\n")))]),
       section("Response", el("pre", null, r.response || "(empty)"), copyButton(() => r.response || "")));
     if (r.error) box.appendChild(section("Error", el("pre", "err-text", r.error)));
     const dl = el("button", null, "Download as JSON"); dl.type = "button";
