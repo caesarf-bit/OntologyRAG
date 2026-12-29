@@ -23,7 +23,7 @@ cisco_techniques_guide = {}
 mitre_techniques_guide = {}
 enisa_threats_guide = {}
 
-MAX_WEAKNESSES_PER_CALL = 9
+MAX_WEAKNESSES_PER_CALL = 7
 
 NO_INFO = "I do not have enough information to analyze this architecture."
 
