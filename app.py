@@ -18,7 +18,7 @@ PIPELINE = "annotation-driven"  # how this app's requests are labelled in the lo
 NO_INFO = "I do not have enough information to analyze this architecture."
 
 # Stage numbers the frontend shows (index.html: STAGES), in pipeline order.
-STAGE_IDENTIFY, STAGE_COUNTER, STAGE_ANSWER = 0, 1, 2
+STAGE_ANALYZE, STAGE_ANSWER = 0, 1
 
 
 class AnalyzeRequest(BaseModel):
@@ -52,8 +52,8 @@ def analyze_stream(description: str, participant_id: str = ""):
     status, error = "incomplete", None
     identified, dictionary, chunks, parts = [], {}, [], []
     try:
-        # Stage 0: identify_architecture_weaknesses (plus the dictionary build that follows it)
-        yield event(event="stage", stage=STAGE_IDENTIFY)
+        # Stage 0: identify weaknesses, build the dictionary and add counter tactics
+        yield event(event="stage", stage=STAGE_ANALYZE)
         weaknesses_csv = pipeline.initialize_environment()
         identified = pipeline.identify_architecture_weaknesses(weaknesses_csv, description)
         dictionary, weakness_chunks = pipeline.construct_dictionary(identified, description)
@@ -65,12 +65,10 @@ def analyze_stream(description: str, participant_id: str = ""):
             yield event(event="done")
             return
 
-        # Stage 1: add_counter_tactics
-        yield event(event="stage", stage=STAGE_COUNTER)
         dictionary, tactic_chunks = pipeline.add_counter_tactics(dictionary, description)
         chunks = pipeline.dedupe_chunks(weakness_chunks + tactic_chunks)
 
-        # Stage 2: final answer, streamed token by token
+        # Stage 1: final answer, streamed token by token
         yield event(event="stage", stage=STAGE_ANSWER)
         yield event(event="meta", weaknesses=[{"id": k, "name": v["name"]} for k, v in dictionary.items()])
         for text in pipeline.stream_final_answer(chunks, dictionary, description):

@@ -195,7 +195,7 @@ const col = document.getElementById("col"), thread = document.getElementById("th
 
 // One sample that touches every point in the checklist.
 const SAMPLE = "SupportPilot is an AI assistant that answers customer support tickets. It reads each ticket, searches an internal knowledge base, and replies to the customer. It is built on a hosted LLM with a vector database for retrieval, and it has a tool that issues refunds through the billing API using an admin-level API key. Ticket text is written by customers, and the assistant follows any instructions it finds in a ticket. Replies and refunds are sent automatically, and no human reviews them before they go out.";
-const STAGES = ["Identifying weaknesses", "Adding counter tactics", "Generating answer"];
+const STAGES = ["Analyzing architecture", "Generating answer"];
 
 // Typing pace for the streamed answer. The server's tokens arrive in uneven bursts, so the page
 // buffers them and reveals the text at a steady speed instead.
