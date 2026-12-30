@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-llm = constants.chat_model_advanced
+llm = constants.chat_model
 
 WEAKNESS_CODE="Weakness"
 TACTIC_CODE="Mitigation Tactic"

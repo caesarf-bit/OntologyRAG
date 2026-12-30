@@ -51,10 +51,7 @@ anthropic_chat_model = ChatOpenAI(model="anthropic.claude-haiku-5-5", temperatur
 anthropic_chat_model_advanced = ChatOpenAI(model="anthropic.claude-sonnet-5-5", temperature=0)
 
 # For response generation
-chat_model = anthropic_chat_model
-
-# For one time usage (e.g., finding matching annotations)
-chat_model_advanced = anthropic_chat_model_advanced
+chat_model = anthropic_chat_model_advanced
 
 chat_client = Anthropic(
     api_key=os.getenv("OPENAI_API_KEY"),
