@@ -403,7 +403,9 @@ function toMarkdown(parsed, rawText) {
       out.push("", "### Counter tactics", "");
       b.tactics.forEach((t, i) => out.push(`${i + 1}. ${t.name}${t.desc.length ? " — " + t.desc.join(" ") : ""}`));
     }
+    /** WHEN REMOVING REFERENCES **/
     if (b.sources.length) out.push("", `*Sources: ${[...new Set(b.sources)].map(s => SOURCE_URLS.has(s) ? `[${s}](${SOURCE_URLS.get(s)})` : s).join(" ● ")}*`);
+    /** WHEN REMOVING REFERENCES **/
     out.push("");
   });
   return out.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
@@ -455,6 +457,7 @@ function fillCard(card, b, sevOverride) {
     panel.appendChild(ol); nodes.push(panel);
   }
 
+  /** WHEN REMOVING REFERENCES **/
   // Sources: <source> ● <source> ● ...  (after the tactics box)
   const uniq = [...new Set(b.sources)];
   if (uniq.length) {
@@ -469,6 +472,7 @@ function fillCard(card, b, sevOverride) {
     });
     nodes.push(p);
   }
+  /** WHEN REMOVING REFERENCES **/
 
   card.body.replaceChildren(...nodes);
 }
