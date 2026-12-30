@@ -100,7 +100,8 @@
   .tactics li::before { content: counter(t); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%;
                         border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center;
                         font-size: .75rem; font-weight: 700; }
-  .tactics li b { display: block; }
+  /* .tactics li b { display: block; } */
+  .tactics li b { display: block; font-weight: normal; }
   .tactics li p { margin: 2px 0 0; }
 
   /* reference lines (techniques, threats, other sources), shown after the tactics box */
@@ -341,7 +342,8 @@ function toMarkdown(parsed) {
     b.body.forEach(l => out.push("", l));
     if (b.tactics.length) {
       out.push("", "### Counter tactics", "");
-      b.tactics.forEach((t, i) => out.push(`${i + 1}. **${t.name}**${t.desc.length ? " — " + t.desc.join(" ") : ""}`));
+      // b.tactics.forEach((t, i) => out.push(`${i + 1}. **${t.name}**${t.desc.length ? " — " + t.desc.join(" ") : ""}`));
+      b.tactics.forEach((t, i) => out.push(`${i + 1}. ${t.name}`, ...tacticLines(t).map(l => `\n   ${l}`)));
     }
     /** WHEN REMOVING REFERENCES **/
     REF_LABELS.forEach(label => {
@@ -353,6 +355,7 @@ function toMarkdown(parsed) {
   return out.join("\n").trim() + "\n";
 }
 
+const tacticLines = t => t.desc.map(l => l.replace(/^[-*•]\s+/, ""));
 /* ---------- render ---------- */
 let uid = 0;
 
@@ -409,7 +412,8 @@ function fillCard(card, b, sevOverride) {
     const ol = el("ol");
     b.tactics.forEach(t => {
       const li = el("li"); li.appendChild(el("b", null, t.name));
-      if (t.desc.length) li.appendChild(el("p", null, t.desc.join(" ")));
+      // if (t.desc.length) li.appendChild(el("p", null, t.desc.join(" ")));
+      tacticLines(t).forEach(l => li.appendChild(el("p", null, l)));
       ol.appendChild(li);
     });
     panel.appendChild(ol); nodes.push(panel);
