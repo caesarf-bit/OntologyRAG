@@ -258,8 +258,7 @@ function dictionarySection(o) {
   const box = el("div");
   const n = o.top_n ?? (o.weaknesses || []).length;   // older entries didn't record the limit
   box.appendChild(el("p", "wk-note", "Identified by the model, most relevant first: " +
-                     ((o.identified || []).join(", ") || "none") + ". " +
-                     (n === 1 ? "Only the top weakness is analyzed." : `The top ${n} are analyzed.`)));
+                     ((o.identified || []).join(", ") || "none") + ". "));
   (o.weaknesses || []).forEach(w => {
     const wk = el("div", "wk"), t = el("div");
     t.append(el("code", null, w.id), " ", el("strong", null, w.name));
