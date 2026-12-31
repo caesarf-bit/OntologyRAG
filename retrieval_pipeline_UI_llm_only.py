@@ -30,14 +30,24 @@ Counter tactics:
 ..."""
 
 
-def build_messages(query: str):
+def build_messages(query: str, images: list[dict] | None = None):
     prompt_text = f"""Identify the relevant weaknesses to the following AI system architecture, and provide tactics for them.
 
 Architecture Description:
 {query}"""
 
     system_message = SystemMessage(content=SYSTEM_PROMPT)
-    message = HumanMessage(content=prompt_text)
+    content = prompt_text
+    if images:
+        # same wording and image format as the other two pipelines
+        system_message.content += """
+
+        The attached images support the architecture description."""
+        content = [
+            {"type": "image_url", "image_url": {"url": f"data:{image['media_type']};base64,{image['data']}"}}
+            for image in images
+        ] + [{"type": "text", "text": prompt_text}]
+    message = HumanMessage(content=content)
 
     if WRITE_MONITOR_FILES:
         with open(f"{constants.retrieval_monitor_files_dir}/prompt.txt", "w", encoding="utf-8") as f:
@@ -53,9 +63,9 @@ def _as_text(content: Any) -> str:
     return "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
 
 
-def stream_final_answer(query: str) -> Iterator[str]:
+def stream_final_answer(query: str, images: list[dict] | None = None) -> Iterator[str]:
     """Yields the answer text piece by piece as the LLM produces it."""
-    system_message, message = build_messages(query)
+    system_message, message = build_messages(query, images)
     for part in constants.chat_model.stream([system_message, message]):
         text = _as_text(part.content)
         if text:

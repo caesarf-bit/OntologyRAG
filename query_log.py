@@ -41,11 +41,12 @@ def init_db() -> None:
             dictionary      TEXT,            -- JSON: identified weaknesses + counter tactics (dictionary pipeline)
             flagged       INTEGER DEFAULT 0          -- 1 = marked in the log viewer for analysis
             ,participant_id TEXT                     -- up to 3 digits, text so that "007" stays "007"
+            ,image_attached INTEGER DEFAULT 0        -- 1 = the request came with an image
         )""")
     # older databases get the new columns; their existing rows count as 'rag_only' / not flagged
     cols = {row[1] for row in c.execute("PRAGMA table_info(requests)")}
     for name, ddl in (("pipeline", "TEXT DEFAULT 'rag_only'"), ("dictionary", "TEXT"), ("flagged", "INTEGER DEFAULT 0"),
-                      ("participant_id", "TEXT")):
+                      ("participant_id", "TEXT"), ("image_attached", "INTEGER DEFAULT 0")):
         if name not in cols:
             try:
                 c.execute(f"ALTER TABLE requests ADD COLUMN {name} {ddl}")
@@ -58,19 +59,19 @@ def log_request(*, description: str, retrieved_ids: List[str], response: str,
                 status: str, error: Optional[str], latency_ms: int,
                 collection: str, top_k: Optional[int], model: str,
                 pipeline: str = "rag_only", dictionary: Optional[dict] = None,
-                participant_id: Optional[str] = None) -> None:
+                participant_id: Optional[str] = None, image_attached: bool = False) -> None:
     try:
         c = _conn()
         c.execute(
             """INSERT INTO requests
                (id, created_at, description, retrieved_ids, response, status, error,
-                latency_ms, collection, top_k, model, pipeline, dictionary, participant_id)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                latency_ms, collection, top_k, model, pipeline, dictionary, participant_id, image_attached)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (str(uuid.uuid4()), datetime.now(timezone.utc).isoformat(), description,
              json.dumps(retrieved_ids), response, status, error, latency_ms,
              collection, top_k, model, pipeline,
              json.dumps(dictionary, ensure_ascii=False) if dictionary else None,
-             participant_id),
+             participant_id, int(image_attached)),
         )
         c.commit()
     except Exception as e:  # logging must never break the request

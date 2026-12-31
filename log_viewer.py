@@ -101,6 +101,7 @@ def get_log(rid: str):
     d["retrieved_ids"] = json.loads(d["retrieved_ids"])
     d["dictionary"] = json.loads(d["dictionary"]) if d.get("dictionary") else None
     d["flagged"] = bool(d.get("flagged"))
+    d["image_attached"] = bool(d.get("image_attached"))
     return d
 
 

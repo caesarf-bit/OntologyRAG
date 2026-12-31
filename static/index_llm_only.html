@@ -150,6 +150,19 @@
   .hint .ok { color: var(--accent); font-weight: 600; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+  /* image attachments */
+  #attach { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .thumbs img { display: block; width: 72px; height: 56px; object-fit: contain; background: #fff;
+                border: 1px solid var(--line); border-radius: 8px; }
+  #previews { max-width: 760px; margin: 0 auto 10px; }
+  #previews:empty { display: none; }
+  .thumb { position: relative; }
+  .thumb button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; padding: 0; border-radius: 50%; line-height: 1; }
+  .user .thumbs { margin-top: 8px; }
+  #imgerror { max-width: 760px; margin: 0 auto 6px; font-size: .85rem; }
+  #form.dragging { outline: 2px dashed var(--accent); outline-offset: -6px; }
+
   @media (prefers-reduced-motion: no-preference) {
     .card.enter { animation: rise .22s ease-out both; }
     .skel { animation: shimmer 1.4s linear infinite; }
@@ -189,11 +202,15 @@
 </div></main>
 
 <form id="form">
+  <div class="thumbs" id="previews"></div>
+  <p class="error" id="imgerror" role="alert" hidden></p>
   <div class="row">
+    <input id="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+    <button id="attach" type="button">Add image</button>
     <textarea id="input" rows="2" minlength="20" placeholder="Describe your architecture…" aria-label="Architecture description"></textarea>
     <button id="send" type="submit">Analyze</button>
   </div>
-  <div class="hint"><span>Enter to send, Shift+Enter for a new line</span><span id="count">0 / 20 characters minimum</span></div>
+  <div class="hint"><span>Enter to send, Shift+Enter for a new line. You can paste or drop diagrams.</span><span id="count">0 / 20 characters minimum</span></div>
 </form>
 
 <script>
@@ -219,6 +236,79 @@ function el(tag, cls, text) {
   return e;
 }
 function scrollDown() { thread.scrollTop = thread.scrollHeight; }
+
+/* ---------- image attachments ---------- */
+const fileInput = document.getElementById("file"), attach = document.getElementById("attach"),
+      previews = document.getElementById("previews"), imgError = document.getElementById("imgerror");
+const MAX_IMAGES = 4, MAX_IMAGE_BYTES = 3750000, MAX_EDGE = 2000;   // app.py enforces the count and size
+let images = [];    // [{ media_type, data, url }]
+let pending = 0;    // images still being prepared
+
+// Downscales large images and re-encodes them, so they stay within the model's limits.
+async function prepareImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = el("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);   // diagrams with transparency stay readable
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  const bytes = url => (url.length - url.indexOf(",") - 1) * 3 / 4;
+  let media_type = "image/png", url = canvas.toDataURL(media_type);
+  if (bytes(url) > MAX_IMAGE_BYTES) { media_type = "image/jpeg"; url = canvas.toDataURL(media_type, 0.85); }
+  if (bytes(url) > MAX_IMAGE_BYTES) throw new Error("too large");
+  return { media_type, url, data: url.slice(url.indexOf(",") + 1) };
+}
+
+function showImageError(text) { imgError.textContent = text; imgError.hidden = !text; }
+
+async function addImages(files) {
+  if (input.disabled) return;   // an analysis is running
+  showImageError("");
+  for (const file of files) {
+    if (images.length + pending >= MAX_IMAGES) { showImageError(`You can attach up to ${MAX_IMAGES} images.`); break; }
+    pending++;
+    try { images.push(await prepareImage(file)); renderPreviews(); }
+    catch { showImageError(`Could not add ${file.name || "the image"}. Use a PNG, JPEG, GIF or WebP file.`); }
+    finally { pending--; }
+  }
+}
+
+function thumbnail(image, i) {
+  const img = el("img"); img.src = image.url; img.alt = `Attached image ${i + 1}`;
+  return img;
+}
+
+function renderPreviews() {
+  previews.replaceChildren(...images.map((image, i) => {
+    const box = el("div", "thumb"), remove = el("button", null, "×");
+    remove.type = "button"; remove.disabled = input.disabled; remove.setAttribute("aria-label", `Remove image ${i + 1}`);
+    remove.addEventListener("click", () => { images.splice(i, 1); showImageError(""); renderPreviews(); });
+    box.append(thumbnail(image, i), remove);
+    return box;
+  }));
+}
+
+attach.addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => { addImages([...fileInput.files]); fileInput.value = ""; });
+const imageFiles = list => [...list].filter(f => f.type.startsWith("image/"));
+input.addEventListener("paste", e => {
+  const files = imageFiles(e.clipboardData.files);
+  if (!files.length) return;
+  if (!e.clipboardData.getData("text")) e.preventDefault();
+  addImages(files);
+});
+// accept drops anywhere on the page, and keep the browser from opening the file instead
+const hasFiles = e => e.dataTransfer.types.includes("Files");
+window.addEventListener("dragover", e => { if (hasFiles(e)) { e.preventDefault(); form.classList.add("dragging"); } });
+window.addEventListener("dragleave", e => { if (!e.relatedTarget) form.classList.remove("dragging"); });
+window.addEventListener("drop", e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); form.classList.remove("dragging");
+  addImages(imageFiles(e.dataTransfer.files));
+});
 
 /* ---------- input helpers ---------- */
 document.getElementById("sample").addEventListener("click", () => fillInput(SAMPLE));
@@ -383,8 +473,8 @@ let uid = 0;
 
 // One answer on screen. Its elements persist, so updateAnswer() can be called
 // again and again as text streams in without losing open/closed card state.
-function createAnswerView(bot, description) {
-  const view = { id: ++uid, description, cards: [], chipEls: [], sevs: [], parsed: { intro: [], blocks: [] }, text: "" };
+function createAnswerView(bot, description, images) {
+  const view = { id: ++uid, description, images, cards: [], chipEls: [], sevs: [], parsed: { intro: [], blocks: [] }, text: "" };
   view.chips = el("div", "chips"); view.chips.hidden = true;
   view.intro = el("div", "intro md"); view.intro.hidden = true;
   view.list = el("div");
@@ -500,7 +590,7 @@ function addTools(view, bot) {
     const a = el("a"); a.href = url; a.download = "architecture-analysis.md"; a.click(); URL.revokeObjectURL(url);
   });
   const redo = el("button", "ghost", "Re-analyze with changes"); redo.type = "button";
-  redo.addEventListener("click", () => fillInput(view.description));
+  redo.addEventListener("click", () => { images = [...view.images]; renderPreviews(); fillInput(view.description); });
   tools.append(copy, dl, redo); bot.appendChild(tools);
 }
 
@@ -527,9 +617,13 @@ form.addEventListener("submit", async (ev) => {
   const description = input.value.trim();
   if (description.length < 20) { input.setCustomValidity("Please write at least 20 characters."); input.reportValidity(); return; }
   input.setCustomValidity("");
+  if (pending) return;          // an image is still being prepared
+  const sent = images; images = []; renderPreviews(); showImageError("");
 
   document.getElementById("empty")?.remove();
-  col.appendChild(el("div", "msg user", description));
+  const userMsg = el("div", "msg user", description);
+  if (sent.length) { const row = el("div", "thumbs"); row.append(...sent.map(thumbnail)); userMsg.appendChild(row); }
+  col.appendChild(userMsg);
   const botWrap = el("div", "msg"), bot = el("div", "bot");
 
   const loading = el("div", "loading"), stages = el("ul", "stages");
@@ -538,7 +632,7 @@ form.addEventListener("submit", async (ev) => {
   const skels = [el("div", "skel"), el("div", "skel"), el("div", "skel s")];
   loading.append(stages, ...skels, elapsed);
   bot.appendChild(loading); botWrap.appendChild(bot); col.appendChild(botWrap);
-  input.value = ""; autosize(); updateCount(); send.disabled = input.disabled = true;
+  input.value = ""; autosize(); updateCount(); send.disabled = attach.disabled = input.disabled = true;
   scrollDown();
 
   // stages are driven by the server, which reports each pipeline step as it starts
@@ -548,7 +642,7 @@ form.addEventListener("submit", async (ev) => {
   const timer = setInterval(() => elapsed.textContent = `${Math.round((Date.now() - t0) / 1000)}s`, 500);
 
   let view = null, text = "", shown = 0, drawn = 0, pump = 0, last = 0, drained = null;
-  const ensureView = () => view || (view = createAnswerView(bot, description));
+  const ensureView = () => view || (view = createAnswerView(bot, description, sent));
   // Reveals the buffered text at a steady pace, once per frame, and follows it down only if the reader is at the bottom.
   const tick = (now) => {
     pump = 0;
@@ -570,7 +664,8 @@ form.addEventListener("submit", async (ev) => {
 
   try {
     const res = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" },
-                                              body: JSON.stringify({ description, participant_id: pid.value }) });
+                                              body: JSON.stringify({ description, participant_id: pid.value,
+                                                                     images: sent.map(({ media_type, data }) => ({ media_type, data })) }) });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(typeof err.detail === "string" ? err.detail : "Please check your input and try again.");
@@ -609,7 +704,7 @@ form.addEventListener("submit", async (ev) => {
     }
   } finally {
     clearInterval(timer);
-    send.disabled = input.disabled = false; input.focus(); scrollDown();
+    send.disabled = attach.disabled = input.disabled = false; input.focus(); scrollDown();
   }
 });
 
