@@ -298,7 +298,7 @@ async function showDetail(id) {
     meta.append(el("span", `pill ${r.status}`, r.status), el("span", null, fmt(r.created_at)),
                 el("span", null, `${r.latency_ms} ms`),
                 ...(r.top_k != null ? [el("span", null, `top_k ${r.top_k}`)] : []));
-    [["participant ID", r.participant_id || "not set"], ["pipeline", r.pipeline], ...(r.pipeline === "llm_only" ? [] : [["collection", r.collection]]), ["chat model", r.model], ["image attached", String(r.image_attached)]].forEach(([k, v]) => {
+    [["participant ID", r.participant_id || "not set"], ["configuration", r.pipeline], ...(r.pipeline === "llm_only" ? [] : [["collection", r.collection]]), ["chat model", r.model], ["image attached", String(r.image_attached)]].forEach(([k, v]) => {
       const s = el("span", null, k + " "); s.appendChild(el("code", null, v || "unknown")); meta.appendChild(s);
     });
     box.append(back, meta,
